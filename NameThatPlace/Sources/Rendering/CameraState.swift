@@ -85,10 +85,14 @@ import Observation
         zoomScale = newScale
     }
 
-    /// Animates the camera from a departing place to an arriving place with an intermediate
-    /// pull-back that shows both places simultaneously, giving a sense of geographic travel.
+    /// Animates the camera from a departing place to an arriving place, briefly showing
+    /// both places simultaneously before zooming in on the destination.
     ///
-    /// When `departing` is nil (first node), falls straight through to `animateTo`.
+    /// When `departing` is nil (first node) or the union frame is not meaningfully wider
+    /// than the arriving frame, falls through to a plain `animateTo`.
+    ///
+    /// TODO: Replace the two-phase approach with a single continuous arc once animation
+    /// timing is being tuned holistically (route trail, markers, etc.).
     func travelTo(_ arriving: BoundingBox, from departing: BoundingBox? = nil) async {
         guard let departing else {
             await animateTo(arriving, duration: 1.2)
