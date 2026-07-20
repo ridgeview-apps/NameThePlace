@@ -1,21 +1,19 @@
 import Foundation
 
-enum QuestionType: String, Codable, Sendable {
-  case mcqCountryName
-}
+enum QuestionType: String, Codable, Sendable { case mcqCountryName }
 
 /// Explicit camera framing for a node, overriding the default bbox-derived frame.
 struct CameraFrame: Codable, Sendable {
-  let bbox: BoundingBox
-  /// Symmetric padding applied to all four sides as a fraction of the bbox dimensions.
-  let paddingFraction: Double
+    let bbox: BoundingBox
+    /// Symmetric padding applied to all four sides as a fraction of the bbox dimensions.
+    let paddingFraction: Double
 }
 
 struct Node: Codable, Sendable {
-  let placeId: String
-  let questionType: QuestionType
-  /// When set, overrides the automatic bbox framing derived from the place's geometry.
-  let cameraOverride: CameraFrame?
-  /// When set, restricts distractor selection to this explicit pool instead of the default nearest-N algorithm.
-  let distractorPoolOverride: [String]?
+    let placeId: String
+    let questionType: QuestionType
+    /// When set, overrides the automatic bbox framing derived from the place's geometry.
+    let cameraOverride: CameraFrame?
+    /// When set, restricts distractor selection to this explicit pool instead of the default nearest-N algorithm.
+    let distractorPoolOverride: [String]?
 }
