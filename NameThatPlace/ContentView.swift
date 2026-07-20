@@ -1,24 +1,11 @@
-//
-//  ContentView.swift
-//  NameThatPlace
-//
-//  Created by Shilan Patel on 20/07/2026.
-//
-
 import SwiftUI
 
-struct ContentView: View {
+struct RootView: View {
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
-        }
-        .padding()
+        Text("TODO - Placeholder")
     }
 }
 
 #Preview {
-    ContentView()
+    RootView()
 }

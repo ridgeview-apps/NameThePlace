@@ -1,0 +1,49 @@
+# Xcode
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcworkspace/contents.xcworkspacedata
+DerivedData/
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.xccheckout
+*.moved-aside
+*.xcuserstate
+
+# Build products
+build/
+Products/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# CocoaPods (not used, but guard against accidental init)
+Pods/
+Podfile.lock
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+*.icloud
+
+# Instruments
+*.trace
+
+# Crashlytics
+crashlytics-build.properties
+
+# fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+
+# Natural Earth source shapefiles — only bundled/processed assets belong in the repo
+*.shp
+*.dbf
+*.shx
+*.prj
+*.cpg

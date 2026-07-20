@@ -1,0 +1,106 @@
+import Foundation
+
+struct PlaceLoader {
+  enum LoaderError: Error {
+    case resourceNotFound(String)
+    case unsupportedGeometryType(String)
+    case malformedProperties(String)
+  }
+
+  /// Loads and parses a GeoJSON FeatureCollection from the app bundle into a Place dictionary keyed by place ID.
+  static func places(fromResource resource: String, withExtension ext: String = "geojson") throws
+    -> [String: Place]
+  {
+    guard let url = Bundle.main.url(forResource: resource, withExtension: ext) else {
+      throw LoaderError.resourceNotFound("\(resource).\(ext)")
+    }
+    let data = try Data(contentsOf: url)
+    let collection = try JSONDecoder().decode(GeoJSONFeatureCollection.self, from: data)
+    var result: [String: Place] = [:]
+    for feature in collection.features {
+      let place = try feature.toPlace()
+      result[place.id] = place
+    }
+    return result
+  }
+
+  /// Loads and parses a Course JSON file from the app bundle.
+  static func course(fromResource resource: String) throws -> Course {
+    guard let url = Bundle.main.url(forResource: resource, withExtension: "json") else {
+      throw LoaderError.resourceNotFound("\(resource).json")
+    }
+    let data = try Data(contentsOf: url)
+    return try JSONDecoder().decode(Course.self, from: data)
+  }
+}
+
+// MARK: - GeoJSON decoding (private)
+
+private struct GeoJSONFeatureCollection: Decodable {
+  let features: [GeoJSONFeature]
+}
+
+private struct GeoJSONFeature: Decodable {
+  let properties: PlaceProperties
+  let geometry: GeoJSONGeometry?
+
+  func toPlace() throws -> Place {
+    guard properties.centroid.count == 2, properties.bbox.count == 4 else {
+      throw PlaceLoader.LoaderError.malformedProperties(properties.id)
+    }
+    let centroid = Coordinate(latitude: properties.centroid[1], longitude: properties.centroid[0])
+    // GeoJSON bbox convention: [minLon, minLat, maxLon, maxLat]
+    let bbox = BoundingBox(
+      minLatitude: properties.bbox[1],
+      maxLatitude: properties.bbox[3],
+      minLongitude: properties.bbox[0],
+      maxLongitude: properties.bbox[2]
+    )
+    let kind = PlaceKind(rawValue: properties.kind) ?? .country
+    let tiered = TieredGeometry(high: geometry?.polygons, mid: nil, low: nil)
+    return Place(
+      id: properties.id, name: properties.name, kind: kind, centroid: centroid, bbox: bbox,
+      geometry: tiered)
+  }
+
+  struct PlaceProperties: Decodable {
+    let id: String
+    let name: String
+    let kind: String
+    let centroid: [Double]  // [lon, lat]
+    let bbox: [Double]  // [minLon, minLat, maxLon, maxLat]
+  }
+}
+
+private struct GeoJSONGeometry: Decodable {
+  let polygons: [Polygon]
+
+  init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    let type = try container.decode(String.self, forKey: .type)
+
+    switch type {
+    case "Polygon":
+      let rings = try container.decode([[[Double]]].self, forKey: .coordinates)
+      polygons = [GeoJSONGeometry.makePolygon(from: rings)]
+    case "MultiPolygon":
+      let allPolygons = try container.decode([[[[Double]]]].self, forKey: .coordinates)
+      polygons = allPolygons.map { GeoJSONGeometry.makePolygon(from: $0) }
+    default:
+      throw PlaceLoader.LoaderError.unsupportedGeometryType(type)
+    }
+  }
+
+  private static func makePolygon(from rings: [[[Double]]]) -> Polygon {
+    guard !rings.isEmpty else { return Polygon(exterior: []) }
+    let toCoord = { (pair: [Double]) in Coordinate(latitude: pair[1], longitude: pair[0]) }
+    let exterior = rings[0].map(toCoord)
+    let holes = rings.dropFirst().map { $0.map(toCoord) }
+    return Polygon(exterior: exterior, holes: Array(holes))
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case type
+    case coordinates
+  }
+}

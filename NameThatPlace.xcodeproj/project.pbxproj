@@ -10,10 +10,29 @@
 		31195F60300E57D300058090 /* NameThatPlace.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NameThatPlace.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		31195F7C300E591300058090 /* Exceptions for "docs" folder in "NameThatPlace" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				CLAUDE.md,
+				"name-that-place-design-doc.md",
+			);
+			target = 31195F5F300E57D300058090 /* NameThatPlace */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		31195F62300E57D300058090 /* NameThatPlace */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = NameThatPlace;
+			sourceTree = "<group>";
+		};
+		31195F79300E58EF00058090 /* docs */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				31195F7C300E591300058090 /* Exceptions for "docs" folder in "NameThatPlace" target */,
+			);
+			path = docs;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -32,6 +51,7 @@
 		31195F57300E57D300058090 = {
 			isa = PBXGroup;
 			children = (
+				31195F79300E58EF00058090 /* docs */,
 				31195F62300E57D300058090 /* NameThatPlace */,
 				31195F61300E57D300058090 /* Products */,
 			);
@@ -62,6 +82,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				31195F62300E57D300058090 /* NameThatPlace */,
+				31195F79300E58EF00058090 /* docs */,
 			);
 			name = NameThatPlace;
 			packageProductDependencies = (
@@ -261,6 +282,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -293,6 +315,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

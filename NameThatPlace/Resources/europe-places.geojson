@@ -1,0 +1,105 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "id": "ISL", "name": "Iceland",        "kind": "country", "centroid": [-18.56,  64.90], "bbox": [-24.55, 63.40, -13.50, 66.55] },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "IRL", "name": "Ireland",        "kind": "country", "centroid": [ -8.00,  53.00], "bbox": [-10.55, 51.45,  -6.00, 55.40] },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "GBR", "name": "United Kingdom", "kind": "country", "centroid": [ -2.00,  54.00], "bbox": [ -8.65, 49.90,   1.75, 60.85] },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "PRT", "name": "Portugal",       "kind": "country", "centroid": [ -8.00,  39.50], "bbox": [ -9.55, 36.85,  -6.20, 42.20] },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "ESP", "name": "Spain",          "kind": "country", "centroid": [ -3.75,  40.00], "bbox": [ -9.30, 35.95,   4.30, 43.80] },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "FRA", "name": "France",         "kind": "country", "centroid": [  2.35,  46.50], "bbox": [ -5.15, 42.35,   8.25, 51.10] },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "BEL", "name": "Belgium",        "kind": "country", "centroid": [  4.50,  50.50], "bbox": [  2.55, 49.50,   6.40, 51.50] },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "NLD", "name": "Netherlands",    "kind": "country", "centroid": [  5.25,  52.35], "bbox": [  3.35, 50.75,   7.25, 53.60] },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "DEU", "name": "Germany",        "kind": "country", "centroid": [ 10.00,  51.00], "bbox": [  5.85, 47.30,  15.05, 55.05] },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "CHE", "name": "Switzerland",    "kind": "country", "centroid": [  8.25,  46.80], "bbox": [  6.00, 45.80,  10.50, 47.80] },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "AUT", "name": "Austria",        "kind": "country", "centroid": [ 14.50,  47.50], "bbox": [  9.55, 46.40,  17.15, 49.00] },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "ITA", "name": "Italy",          "kind": "country", "centroid": [ 12.60,  42.50], "bbox": [  6.65, 36.60,  18.55, 47.10] },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "DNK", "name": "Denmark",        "kind": "country", "centroid": [ 10.00,  56.00], "bbox": [  8.00, 54.55,  15.25, 57.75] },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "NOR", "name": "Norway",         "kind": "country", "centroid": [  8.50,  64.00], "bbox": [  4.55, 57.95,  31.10, 71.20] },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "SWE", "name": "Sweden",         "kind": "country", "centroid": [ 18.00,  63.00], "bbox": [ 11.00, 55.35,  24.15, 69.05] },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "FIN", "name": "Finland",        "kind": "country", "centroid": [ 25.00,  64.50], "bbox": [ 19.10, 59.85,  31.60, 70.10] },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "POL", "name": "Poland",         "kind": "country", "centroid": [ 19.50,  52.00], "bbox": [ 14.10, 49.00,  24.15, 54.90] },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "CZE", "name": "Czechia",        "kind": "country", "centroid": [ 15.50,  49.75], "bbox": [ 12.10, 48.55,  18.85, 51.05] },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "SVK", "name": "Slovakia",       "kind": "country", "centroid": [ 19.00,  48.75], "bbox": [ 16.85, 47.75,  22.55, 49.60] },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "HUN", "name": "Hungary",        "kind": "country", "centroid": [ 19.50,  47.00], "bbox": [ 16.10, 45.75,  22.90, 48.60] },
+      "geometry": null
+    }
+  ]
+}
