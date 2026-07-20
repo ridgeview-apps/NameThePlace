@@ -4,6 +4,7 @@ struct RootView: View {
     @State private var camera = CameraState()
     @State private var session: CourseSession?
     @State private var mapPlaces: [Place] = []
+    @State private var backgroundPlaces: [Place] = []
     @State private var overviewBBox = BoundingBox(
         minLatitude: -60, maxLatitude: 75, minLongitude: -130, maxLongitude: 60)
     @State private var selectedCourseResource: String?
@@ -16,7 +17,7 @@ struct RootView: View {
         ZStack(alignment: .bottom) {
             MapView(
                 places: mapPlaces, visualStates: visualStates, trailCentroids: session?.trailCentroids ?? [],
-                camera: camera)
+                backgroundPlaces: backgroundPlaces, camera: camera)
 
             if selectedCourseResource == nil {
                 CourseSelectView { resource in
@@ -41,7 +42,7 @@ struct RootView: View {
                         if h > 0 { camera.panelHeight = h }
                     }
             }
-        }.overlay(alignment: .topTrailing) { returnToCurrentButton }.animation(
+        }.overlay(alignment: .topTrailing) { returnToCurrentButton }.task { await loadBackground() }.animation(
             .spring(duration: 0.35), value: session?.state
         ).animation(.spring(duration: 0.35), value: selectedCourseResource).ignoresSafeArea().onChange(
             of: session?.state
@@ -116,6 +117,10 @@ struct RootView: View {
             session = newSession
             newSession.start()
         } catch { selectedCourseResource = nil }
+    }
+
+    private func loadBackground() async {
+        if let places = try? PlaceLoader.places(fromResource: "world-land") { backgroundPlaces = Array(places.values) }
     }
 
     private func returnToCourseSelect() {

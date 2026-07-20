@@ -5,13 +5,16 @@ struct MapView: View {
     let visualStates: [String: PlaceVisualState]
     /// Ordered centroids from the first visited node to the current one, used to draw the route trail.
     let trailCentroids: [Coordinate]
+    /// World-scale context layer rendered under course countries for geographic orientation.
+    let backgroundPlaces: [Place]
     var camera: CameraState
 
     @State private var lastDragTranslation: CGSize = .zero
     @State private var lastMagnification: CGFloat = 1.0
 
-    // Ocean fill — a calm physical-map blue.
     private static let oceanColor = Color(red: 0.53, green: 0.73, blue: 0.87)
+    private static let backgroundFill = Color(red: 0.76, green: 0.80, blue: 0.74, opacity: 0.5)
+    private static let backgroundStroke = Color.white.opacity(0.2)
 
     var body: some View {
         // Canvas rendering closures execute outside the @Observable tracking window,
@@ -22,6 +25,7 @@ struct MapView: View {
         GeometryReader { geo in
             Canvas { context, size in
                 drawOcean(context: context, size: size)
+                drawBackground(context: context)
                 drawPlaces(context: context)
                 drawTrail(context: context)
                 drawVisitedIcons(context: context)
@@ -35,6 +39,17 @@ struct MapView: View {
 
     private func drawOcean(context: GraphicsContext, size: CGSize) {
         context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Self.oceanColor))
+    }
+
+    private func drawBackground(context: GraphicsContext) {
+        for place in backgroundPlaces {
+            let polygons = place.geometry.polygons(forZoomScale: camera.zoomScale)
+            for polygon in polygons {
+                let path = makePath(for: polygon)
+                context.fill(path, with: .color(Self.backgroundFill), style: FillStyle(eoFill: true))
+                context.stroke(path, with: .color(Self.backgroundStroke), style: StrokeStyle(lineWidth: 0.3))
+            }
+        }
     }
 
     private func drawPlaces(context: GraphicsContext) {
