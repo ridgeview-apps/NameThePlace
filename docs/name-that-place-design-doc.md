@@ -129,6 +129,10 @@ Future refinement: use `horizontalSizeClass` to switch to a side-by-side layout 
 
 MVP: multiple choice ("Name the country," 4 options). Candidate future types: tap-the-country-on-the-map, type-the-name, capital-to-country matching. Open question: whether a node supports multiple question types (rotating/random) or is locked to one type per course.
 
+**"Name the capital" question type.** Camera frames the country polygon; a star/pulse marker appears at the capital's location within the shape; MCQ options are city names. Works for countries where country ≠ capital (Italy → Rome, Germany → Berlin). The polygon provides visual context; the player identifies the shape and recalls the capital.
+
+**City-states (micro-states) cannot use this flow.** Vatican City, Monaco, San Marino and similar places are both too small to frame as a polygon and self-referential as capital questions — "what is the capital of Vatican City?" is trivially Vatican City. The meaningful question for a city-state is different: *"Which city-state is located here?"* — show a pin in geographic context (the surrounding region at moderate zoom), ask the player to identify it by name. This is a location/identification question, not a capital question, and requires no visible polygon. Micro-states belong in a dedicated course type with pin-based visuals; forcing them into a polygon-framing MCQ is the wrong question type. They are also poor candidates for "Name the country" MCQ courses for the same polygon-visibility reason — prefer excluding them from those routes and reserving them for location-identification or future tap-to-locate question types.
+
 ## 13. Extensibility to Other Domains
 
 The engine/renderer split (§3) is designed so a "Name that king/queen" (chronological succession) or "Name that element" (periodic table / atomic number adjacency) game could reuse the course/node/distractor/mastery machinery with a different renderer. Open question, not yet resolved: how literally the "linear travel through space" metaphor generalizes to non-spatial domains — worth validating with a rough second-domain sketch before the engine's abstractions get too map-specific.
