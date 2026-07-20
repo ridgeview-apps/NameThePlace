@@ -16,7 +16,13 @@ struct RootView: View {
 
             if let session, isPanelVisible(session.state), let question = session.currentQuestion {
                 QuestionPanelView(question: question) { placeId in session.submitAnswer(placeId) }.padding(.bottom, 48)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(.move(edge: .bottom).combined(with: .opacity)).onGeometryChange(for: CGFloat.self) {
+                        $0.size.height
+                    } action: { h in
+                        // Keep the last non-zero height so framingNode transitions (when the
+                        // panel is hidden) still frame with panel awareness.
+                        if h > 0 { camera.panelHeight = h }
+                    }
             }
         }.animation(.spring(duration: 0.35), value: session?.state).ignoresSafeArea().task { await loadAndStart() }
             .onChange(of: session?.state) { _, newState in

@@ -13,17 +13,21 @@ import Observation
     /// Higher values = more zoomed in. At 2 800 on a 390pt-wide phone, western Europe
     /// roughly fills the screen.
     var zoomScale: Double
-    /// Drawable area available to the map renderer, excluding any overlaid UI panels.
-    /// The owning view should update this whenever the safe-area or panel layout changes.
+    /// Full drawable area of the map canvas (typically the full screen).
     var viewportSize: CGSize
+    /// Height in points of any UI panel anchored to the bottom of the viewport (e.g. the
+    /// question panel). Framing targets the visible area above this panel so the subject
+    /// country is never hidden behind it. Set to 0 when no panel is present.
+    var panelHeight: CGFloat
 
     init(
         center: Coordinate = Coordinate(latitude: 54.0, longitude: 15.0), zoomScale: Double = 2_800.0,
-        viewportSize: CGSize = .zero
+        viewportSize: CGSize = .zero, panelHeight: CGFloat = 0
     ) {
         self.center = center
         self.zoomScale = zoomScale
         self.viewportSize = viewportSize
+        self.panelHeight = panelHeight
     }
 
     // MARK: - Projection
@@ -60,12 +64,18 @@ import Observation
             return (center, zoomScale)
         }
 
-        let frameCenter = MapProjection.coordinate(for: CGPoint(x: worldRect.midX, y: worldRect.midY))
+        // Frame within the visible area above the panel, not the full viewport.
+        let visibleHeight = viewportSize.height - panelHeight
         let available = CGSize(
             width: viewportSize.width * (1.0 - 2.0 * paddingFraction),
-            height: viewportSize.height * (1.0 - 2.0 * paddingFraction))
-        let frameScale = min(available.width / worldRect.width, available.height / worldRect.height)
-        return (frameCenter, max(minZoomScale, frameScale))
+            height: visibleHeight * (1.0 - 2.0 * paddingFraction))
+        let frameScale = max(minZoomScale, min(available.width / worldRect.width, available.height / worldRect.height))
+
+        // Shift the camera center south so the bbox center projects to the middle of the
+        // visible area (not the full viewport). yOffset is in world units: positive = south.
+        let yOffset = panelHeight / 2.0 / frameScale
+        let frameCenter = MapProjection.coordinate(for: CGPoint(x: worldRect.midX, y: worldRect.midY + yOffset))
+        return (frameCenter, frameScale)
     }
 
     /// Applies framing immediately with no animation.
