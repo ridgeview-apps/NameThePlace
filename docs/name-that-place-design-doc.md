@@ -143,3 +143,31 @@ The engine/renderer split (§3) is designed so a "Name that king/queen" (chronol
 ## 15. Suggested MVP Scope
 
 One hardcoded Europe route. Custom `Canvas` renderer with Natural Earth 10m polygons for that continent only. Four-option MCQ. Scripted camera transitions (framing + travel-between-nodes). No persistence/mastery tracking yet. Goal: validate the rendering/gesture/performance stack — the riskiest technical unknown — before investing in the full data pipeline, course JSON tooling, or spaced-repetition system.
+
+## 16. Implementation Notes
+
+Decisions made during the MVP that constrain future work and aren't obvious from the code:
+
+**Capital coordinates as centroid.** The `centroid` field on `Place` stores the capital city's coordinates, not the geographic centroid. This was chosen so the route trail connects capital-to-capital (more natural for a geography game) and so the data is ready for a "Name that capital" question type without a schema change. The data pipeline script at `/tmp/build_europe_geojson.py` documents the capital coordinates for all 20 European countries.
+
+**Canvas re-render tracking.** SwiftUI `Canvas` rendering closures execute outside the `@Observable` tracking window, so they don't register read dependencies. Reading `camera.center` and `camera.zoomScale` explicitly in the view `body` — not inside the Canvas closure — is what causes re-renders when the camera moves. Do not move these reads inside the Canvas closure, and do not remove them as "unused."
+
+**Panel height on CameraState.** `CameraState.panelHeight` stores the last non-zero measured panel height so that `travelTo` transitions (which occur while the panel is hidden/transitioning out) still frame with panel awareness. It is updated via `.onGeometryChange` on `QuestionPanelView`. If the panel's size changes (e.g. different question text wraps differently), this will self-correct on the next panel appearance.
+
+**Log-space zoom interpolation.** The camera animation loop uses `exp(lerp(log(startZoom), log(targetZoom), t))` rather than linear zoom. Linear zoom interpolation feels snappy/jerky at close zoom levels because equal steps in zoom scale are not equal in perceptual distance. Log-space is perceptually uniform — do not change this to linear.
+
+**Two-phase node transition.** The current `travelTo` implementation zooms to the union bbox of the departing and arriving frames, then zooms to the arriving frame — two sequential animations with a pause between them. This was chosen over a smooth single-arc implementation (which was prototyped and reverted for complexity). See §17 for the deferred smooth arc work.
+
+**Natural Earth ADM0_A3 vs. ISO_A3.** France and Norway have `ISO_A3 = -99` in the Natural Earth 10m dataset — this is a known data issue. The pipeline must filter on `ADM0_A3`, not `ISO_A3`. Documented in the pipeline script.
+
+## 17. Deferred: Animation Pass
+
+These items were deliberately deferred during the MVP to avoid complexity. They should be tackled together as a focused animation pass once the core gameplay loop is stable.
+
+**Smooth node-to-node camera arc.** The current two-phase transition has a visible pause between the zoom-out and zoom-in. The intended behavior (§6) is a single continuous arc — one easeInOut curve that zooms out through the intermediate bbox and eases into the arriving frame with no stop. A sine-arc prototype was explored and reverted (search git history for context). A cleaner approach: drive a single `t ∈ [0, 1]` timeline, derive zoom from a bell-curve-shaped zoom schedule (peaks at midpoint), and interpolate center along a great-circle arc from the departure centroid to the arrival centroid. See also the smartness condition in §6: adjacent hops where the zoom-out already reveals the destination may not need any arc — the pull-back can be skipped entirely.
+
+**Progressive trail reveal.** The route trail currently appears fully drawn at each node; there is no reveal animation. The intended behavior is that each new trail segment draws itself progressively as the camera travels to the next node — synchronized with the camera's travel animation. This requires the trail drawing to be parameterized by the same `t` value driving the camera, or by a separate animation timeline that starts when the camera departs.
+
+**Current-place pulse/glow.** The current-node marker (white ring + orange fill at the capital centroid, §7) is static. A subtle, looping pulse or soft glow would make it stand out at low zoom without relying solely on color. Implement as a repeating animation on an outer ring radius/opacity, driven from a `@State` animation in `MapView` or by a periodic `TimelineView`.
+
+**Animation timing / speed tuning.** Transition durations and easing curves have not been calibrated holistically — they were chosen to be "roughly right" during development. A single tuning pass over all durations (zoom-out phase, zoom-in phase, panel slide, feedback pause) should happen once all animations are in their final form. The user noted the zoom speed may be too fast; confirm against feel on a real device.
