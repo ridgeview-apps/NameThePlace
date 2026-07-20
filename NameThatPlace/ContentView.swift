@@ -4,6 +4,9 @@ struct RootView: View {
     @State private var camera = CameraState()
     @State private var session: CourseSession?
     @State private var mapPlaces: [Place] = []
+    @State private var overviewBBox = BoundingBox(
+        minLatitude: -60, maxLatitude: 75, minLongitude: -130, maxLongitude: 60)
+    @State private var selectedCourseResource: String?
 
     private static let feedbackPauseDuration: Duration = .seconds(1.5)
 
@@ -15,11 +18,19 @@ struct RootView: View {
                 places: mapPlaces, visualStates: visualStates, trailCentroids: session?.trailCentroids ?? [],
                 camera: camera)
 
+            if selectedCourseResource == nil {
+                CourseSelectView { resource in
+                    selectedCourseResource = resource
+                    Task { await loadAndStart(courseResource: resource) }
+                }.transition(.scale(scale: 0.92).combined(with: .opacity))
+            }
+
             if let session, session.state == .finished {
                 CourseCompleteView(
                     courseTitle: session.courseTitle, correctCount: session.correctPlaceIds.count,
-                    totalCount: session.totalNodeCount, missedNames: session.missedPlaceNames
-                ) { session.restart() }.transition(.scale(scale: 0.92).combined(with: .opacity))
+                    totalCount: session.totalNodeCount, missedNames: session.missedPlaceNames,
+                    onReplay: { session.restart() }, onChooseCourse: { returnToCourseSelect() }
+                ).transition(.scale(scale: 0.92).combined(with: .opacity))
             }
 
             if let session, isPanelVisible(session.state), let question = session.currentQuestion {
@@ -27,14 +38,14 @@ struct RootView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity)).onGeometryChange(for: CGFloat.self) {
                         $0.size.height
                     } action: { h in
-                        // Keep the last non-zero height so framingNode transitions (when the
-                        // panel is hidden) still frame with panel awareness.
                         if h > 0 { camera.panelHeight = h }
                     }
             }
         }.overlay(alignment: .topTrailing) { returnToCurrentButton }.animation(
             .spring(duration: 0.35), value: session?.state
-        ).ignoresSafeArea().task { await loadAndStart() }.onChange(of: session?.state) { _, newState in
+        ).animation(.spring(duration: 0.35), value: selectedCourseResource).ignoresSafeArea().onChange(
+            of: session?.state
+        ) { _, newState in
             guard let newState else { return }
             handleStateChange(newState)
         }
@@ -87,26 +98,40 @@ struct RootView: View {
                 try? await Task.sleep(for: Self.feedbackPauseDuration)
                 session?.continueToNext()
             }
-        case .finished: Task { await camera.animateTo(Self.europeBBox, paddingFraction: 0.05, duration: 1.5) }
+        case .finished: Task { await camera.animateTo(overviewBBox, paddingFraction: 0.05, duration: 1.5) }
         default: break
         }
     }
 
     // MARK: - Data loading
 
-    private func loadAndStart() async {
+    private func loadAndStart(courseResource: String) async {
         do {
-            let course = try PlaceLoader.course(fromResource: "europe-countries")
-            let placesById = try PlaceLoader.places(fromResource: "europe-places")
+            let course = try PlaceLoader.course(fromResource: courseResource)
+            let placesById = try PlaceLoader.places(fromResource: course.placesResource)
+            overviewBBox = computedOverviewBBox(for: placesById)
             mapPlaces = Array(placesById.values)
+            camera.frame(overviewBBox, paddingFraction: 0.05)
             let newSession = CourseSession(course: course, places: placesById)
             session = newSession
             newSession.start()
-        } catch { camera.frame(Self.europeBBox, paddingFraction: 0.05) }
+        } catch { selectedCourseResource = nil }
     }
 
-    private static let europeBBox = BoundingBox(
-        minLatitude: 34.0, maxLatitude: 72.0, minLongitude: -26.0, maxLongitude: 35.0)
+    private func returnToCourseSelect() {
+        session = nil
+        selectedCourseResource = nil
+    }
+
+    private func computedOverviewBBox(for places: [String: Place]) -> BoundingBox {
+        let bboxes = places.values.map(\.bbox)
+        let pad = 4.0
+        return BoundingBox(
+            minLatitude: (bboxes.map(\.minLatitude).min() ?? 0) - pad,
+            maxLatitude: (bboxes.map(\.maxLatitude).max() ?? 0) + pad,
+            minLongitude: (bboxes.map(\.minLongitude).min() ?? 0) - pad,
+            maxLongitude: (bboxes.map(\.maxLongitude).max() ?? 0) + pad)
+    }
 }
 
 #Preview { RootView() }

@@ -2,6 +2,7 @@
   "id": "europe-countries-v1",
   "title": "Countries of Europe",
   "region": "europe",
+  "placesResource": "europe-places",
   "nodes": [
     { "placeId": "ISL", "questionType": "mcqCountryName" },
     { "placeId": "IRL", "questionType": "mcqCountryName" },
