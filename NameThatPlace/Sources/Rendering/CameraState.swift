@@ -1,12 +1,11 @@
 import CoreGraphics
+import Foundation
 import Observation
 
 /// Live camera state for the map renderer.
 ///
 /// Both pinch/pan gestures and scripted node-to-node transitions mutate this object,
-/// so they always compose and render through the same code path. Callers drive
-/// animation by wrapping mutations in `withAnimation` — no separate animation
-/// state is needed here.
+/// so they always compose and render through the same code path.
 @Observable final class CameraState {
     /// Geographic coordinate at the center of the viewport.
     var center: Coordinate
@@ -69,13 +68,42 @@ import Observation
         return (frameCenter, max(minZoomScale, frameScale))
     }
 
-    /// Applies framing immediately (no animation). Wrap in `withAnimation` at the call
-    /// site for smooth scripted transitions.
+    /// Applies framing immediately with no animation.
     func frame(_ bbox: BoundingBox, paddingFraction: Double = 0.15) {
         let (newCenter, newScale) = frameParameters(for: bbox, paddingFraction: paddingFraction)
         center = newCenter
         zoomScale = newScale
     }
+
+    /// Smoothly animates the camera to frame `bbox` over `duration` seconds.
+    ///
+    /// Canvas does not participate in SwiftUI's animation system, so this drives the
+    /// transition manually: it interpolates `center` and `zoomScale` at ~60 fps using
+    /// a wall-clock easeInOut curve, triggering a re-render on each frame.
+    func animateTo(_ bbox: BoundingBox, paddingFraction: Double = 0.15, duration: Double = 1.0) async {
+        let (targetCenter, targetZoom) = frameParameters(for: bbox, paddingFraction: paddingFraction)
+        let startLat = center.latitude
+        let startLon = center.longitude
+        // Interpolate zoom in log space so halving and doubling feel equal in speed.
+        let startLogZoom = log(zoomScale)
+        let targetLogZoom = log(targetZoom)
+        let startDate = Date()
+
+        while true {
+            let elapsed = Date().timeIntervalSince(startDate)
+            guard elapsed < duration else { break }
+            let t = easeInOut(elapsed / duration)
+            center = Coordinate(
+                latitude: startLat + (targetCenter.latitude - startLat) * t,
+                longitude: startLon + (targetCenter.longitude - startLon) * t)
+            zoomScale = exp(startLogZoom + (targetLogZoom - startLogZoom) * t)
+            try? await Task.sleep(nanoseconds: 16_000_000)  // ~60 fps
+        }
+        center = targetCenter
+        zoomScale = targetZoom
+    }
+
+    private func easeInOut(_ t: Double) -> Double { t < 0.5 ? 2 * t * t : 1 - pow(-2 * t + 2, 2) / 2 }
 
     // MARK: - Gesture support
 
