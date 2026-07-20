@@ -99,6 +99,15 @@ enum SessionState: Equatable {
         return node.cameraOverride?.bbox ?? places[node.placeId]?.bbox
     }
 
+    /// The framing bbox of the node immediately before the current one, used by the renderer
+    /// to compute the intermediate pull-back frame during a node-to-node transition.
+    var previousFrameBBox: BoundingBox? {
+        let prevIndex = currentNodeIndex - 1
+        guard prevIndex >= 0 else { return nil }
+        let prevNode = course.nodes[prevIndex]
+        return prevNode.cameraOverride?.bbox ?? places[prevNode.placeId]?.bbox
+    }
+
     var totalNodeCount: Int { course.nodes.count }
 
     /// Fraction of nodes completed, in [0, 1].

@@ -85,6 +85,24 @@ import Observation
         zoomScale = newScale
     }
 
+    /// Animates the camera from a departing place to an arriving place with an intermediate
+    /// pull-back that shows both places simultaneously, giving a sense of geographic travel.
+    ///
+    /// When `departing` is nil (first node), falls straight through to `animateTo`.
+    func travelTo(_ arriving: BoundingBox, from departing: BoundingBox? = nil) async {
+        guard let departing else {
+            await animateTo(arriving, duration: 1.2)
+            return
+        }
+        let union = BoundingBox(
+            minLatitude: min(departing.minLatitude, arriving.minLatitude),
+            maxLatitude: max(departing.maxLatitude, arriving.maxLatitude),
+            minLongitude: min(departing.minLongitude, arriving.minLongitude),
+            maxLongitude: max(departing.maxLongitude, arriving.maxLongitude))
+        await animateTo(union, paddingFraction: 0.2, duration: 0.7)
+        await animateTo(arriving, duration: 1.0)
+    }
+
     /// Smoothly animates the camera to frame `bbox` over `duration` seconds.
     ///
     /// Canvas does not participate in SwiftUI's animation system, so this drives the

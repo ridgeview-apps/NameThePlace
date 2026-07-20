@@ -5,7 +5,6 @@ struct RootView: View {
     @State private var session: CourseSession?
     @State private var mapPlaces: [Place] = []
 
-    private static let frameAnimationDuration: Double = 1.0
     private static let feedbackPauseDuration: Duration = .seconds(1.5)
 
     // MARK: - Body
@@ -56,8 +55,9 @@ struct RootView: View {
         switch state {
         case .framingNode:
             guard let bbox = session?.currentFrameBBox else { return }
+            let previousBBox = session?.previousFrameBBox
             Task {
-                await camera.animateTo(bbox, duration: Self.frameAnimationDuration)
+                await camera.travelTo(bbox, from: previousBBox)
                 session?.showQuestion()
             }
         case .answered:
