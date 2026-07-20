@@ -32,11 +32,12 @@ struct RootView: View {
                         if h > 0 { camera.panelHeight = h }
                     }
             }
-        }.animation(.spring(duration: 0.35), value: session?.state).ignoresSafeArea().task { await loadAndStart() }
-            .onChange(of: session?.state) { _, newState in
-                guard let newState else { return }
-                handleStateChange(newState)
-            }
+        }.overlay(alignment: .topTrailing) { returnToCurrentButton }.animation(
+            .spring(duration: 0.35), value: session?.state
+        ).ignoresSafeArea().task { await loadAndStart() }.onChange(of: session?.state) { _, newState in
+            guard let newState else { return }
+            handleStateChange(newState)
+        }
     }
 
     // MARK: - Derived state
@@ -55,6 +56,18 @@ struct RootView: View {
         switch state {
         case .questionShown, .answered: return true
         default: return false
+        }
+    }
+
+    @ViewBuilder private var returnToCurrentButton: some View {
+        if let session, session.state != .idle, session.state != .finished, let bbox = session.currentFrameBBox {
+            Button {
+                Task { await camera.animateTo(bbox, duration: 0.7) }
+            } label: {
+                Image(systemName: "location.circle.fill").font(.system(size: 26)).symbolRenderingMode(.palette)
+                    .foregroundStyle(.white, .orange).padding(10).background(.regularMaterial, in: Circle()).shadow(
+                        radius: 4)
+            }.padding(.top, 60).padding(.trailing, 16).transition(.scale.combined(with: .opacity))
         }
     }
 
