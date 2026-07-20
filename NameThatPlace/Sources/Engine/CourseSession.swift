@@ -114,12 +114,28 @@ enum SessionState: Equatable {
         return course.nodes[0...currentNodeIndex].compactMap { places[$0.placeId]?.centroid }
     }
 
+    var courseTitle: String { course.title }
     var totalNodeCount: Int { course.nodes.count }
+
+    /// Place names for nodes the player answered incorrectly, in route order.
+    var missedPlaceNames: [String] {
+        course.nodes.compactMap { node in missedPlaceIds.contains(node.placeId) ? places[node.placeId]?.name : nil }
+    }
 
     /// Fraction of nodes completed, in [0, 1].
     var progress: Double {
         guard totalNodeCount > 0 else { return 0 }
         return Double(currentNodeIndex) / Double(totalNodeCount)
+    }
+
+    /// Resets all progress and restarts the course from the first node.
+    func restart() {
+        correctPlaceIds = []
+        missedPlaceIds = []
+        recentlyAnsweredPlaceId = nil
+        currentQuestion = nil
+        setCurrentNode(at: 0)
+        state = .framingNode
     }
 
     // MARK: - Private helpers

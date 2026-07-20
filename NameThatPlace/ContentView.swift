@@ -15,6 +15,13 @@ struct RootView: View {
                 places: mapPlaces, visualStates: visualStates, trailCentroids: session?.trailCentroids ?? [],
                 camera: camera)
 
+            if let session, session.state == .finished {
+                CourseCompleteView(
+                    courseTitle: session.courseTitle, correctCount: session.correctPlaceIds.count,
+                    totalCount: session.totalNodeCount, missedNames: session.missedPlaceNames
+                ) { session.restart() }.transition(.scale(scale: 0.92).combined(with: .opacity))
+            }
+
             if let session, isPanelVisible(session.state), let question = session.currentQuestion {
                 QuestionPanelView(question: question) { placeId in session.submitAnswer(placeId) }.padding(.bottom, 48)
                     .transition(.move(edge: .bottom).combined(with: .opacity)).onGeometryChange(for: CGFloat.self) {
@@ -67,6 +74,7 @@ struct RootView: View {
                 try? await Task.sleep(for: Self.feedbackPauseDuration)
                 session?.continueToNext()
             }
+        case .finished: Task { await camera.animateTo(Self.europeBBox, paddingFraction: 0.05, duration: 1.5) }
         default: break
         }
     }
