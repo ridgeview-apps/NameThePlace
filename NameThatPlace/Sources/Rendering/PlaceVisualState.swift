@@ -1,0 +1,34 @@
+import SwiftUI
+
+/// The visual treatment applied to a place on the map, reflecting its role in the current course session.
+enum PlaceVisualState {
+    case current
+    case visitedCorrect
+    case visitedMissed
+    case neutral
+
+    var fillColor: Color {
+        switch self {
+        case .current: .orange.opacity(0.7)
+        case .visitedCorrect: Color(red: 0.45, green: 0.75, blue: 0.50, opacity: 0.65)
+        case .visitedMissed: Color(red: 0.85, green: 0.80, blue: 0.35, opacity: 0.60)
+        case .neutral: Color(red: 0.84, green: 0.87, blue: 0.80, opacity: 0.85)
+        }
+    }
+
+    var strokeColor: Color {
+        switch self {
+        case .current: .orange
+        case .visitedCorrect: Color(red: 0.35, green: 0.65, blue: 0.40, opacity: 0.80)
+        case .visitedMissed: Color(red: 0.75, green: 0.70, blue: 0.25, opacity: 0.75)
+        case .neutral: .white.opacity(0.55)
+        }
+    }
+
+    var strokeWidth: CGFloat {
+        switch self {
+        case .current: 2.0
+        default: 0.5
+        }
+    }
+}
