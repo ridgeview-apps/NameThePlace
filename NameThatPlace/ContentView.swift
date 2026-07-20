@@ -11,7 +11,9 @@ struct RootView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            MapView(places: mapPlaces, visualStates: visualStates, camera: camera)
+            MapView(
+                places: mapPlaces, visualStates: visualStates, trailCentroids: session?.trailCentroids ?? [],
+                camera: camera)
 
             if let session, isPanelVisible(session.state), let question = session.currentQuestion {
                 QuestionPanelView(question: question) { placeId in session.submitAnswer(placeId) }.padding(.bottom, 48)

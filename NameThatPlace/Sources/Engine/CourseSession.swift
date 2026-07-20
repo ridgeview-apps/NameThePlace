@@ -108,6 +108,12 @@ enum SessionState: Equatable {
         return prevNode.cameraOverride?.bbox ?? places[prevNode.placeId]?.bbox
     }
 
+    /// Ordered centroids from the first node through the current one, used to draw the route trail.
+    var trailCentroids: [Coordinate] {
+        guard state != .idle else { return [] }
+        return course.nodes[0...currentNodeIndex].compactMap { places[$0.placeId]?.centroid }
+    }
+
     var totalNodeCount: Int { course.nodes.count }
 
     /// Fraction of nodes completed, in [0, 1].

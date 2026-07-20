@@ -3,6 +3,8 @@ import SwiftUI
 struct MapView: View {
     let places: [Place]
     let visualStates: [String: PlaceVisualState]
+    /// Ordered centroids from the first visited node to the current one, used to draw the route trail.
+    let trailCentroids: [Coordinate]
     var camera: CameraState
 
     @State private var lastDragTranslation: CGSize = .zero
@@ -21,6 +23,8 @@ struct MapView: View {
             Canvas { context, size in
                 drawOcean(context: context, size: size)
                 drawPlaces(context: context)
+                drawTrail(context: context)
+                drawCurrentMarker(context: context)
             }.gesture(dragGesture).simultaneousGesture(magnifyGesture).onAppear { camera.viewportSize = geo.size }
                 .onChange(of: geo.size) { _, size in camera.viewportSize = size }
         }.ignoresSafeArea()
@@ -56,6 +60,39 @@ struct MapView: View {
         path.move(to: camera.project(first))
         for coord in ring.dropFirst() { path.addLine(to: camera.project(coord)) }
         path.closeSubpath()
+    }
+
+    private func drawTrail(context: GraphicsContext) {
+        guard trailCentroids.count >= 2 else { return }
+        var path = Path()
+        let steps = 20
+        for i in 0..<(trailCentroids.count - 1) {
+            let from = trailCentroids[i]
+            let to = trailCentroids[i + 1]
+            if i == 0 { path.move(to: camera.project(from)) }
+            for step in 1...steps {
+                let t = Double(step) / Double(steps)
+                let coord = Coordinate(
+                    latitude: from.latitude + (to.latitude - from.latitude) * t,
+                    longitude: from.longitude + (to.longitude - from.longitude) * t)
+                path.addLine(to: camera.project(coord))
+            }
+        }
+        context.stroke(
+            path, with: .color(.white.opacity(0.7)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [5, 7]))
+    }
+
+    private func drawCurrentMarker(context: GraphicsContext) {
+        guard let centroid = trailCentroids.last else { return }
+        let point = camera.project(centroid)
+        let outerR: CGFloat = 8
+        let innerR: CGFloat = 5
+        context.fill(
+            Path(ellipseIn: CGRect(x: point.x - outerR, y: point.y - outerR, width: outerR * 2, height: outerR * 2)),
+            with: .color(.white))
+        context.fill(
+            Path(ellipseIn: CGRect(x: point.x - innerR, y: point.y - innerR, width: innerR * 2, height: innerR * 2)),
+            with: .color(.orange))
     }
 
     // MARK: - Gestures
