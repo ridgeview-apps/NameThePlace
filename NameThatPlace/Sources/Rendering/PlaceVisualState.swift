@@ -32,4 +32,13 @@ enum PlaceVisualState {
         case .neutral: 0.5
         }
     }
+
+    /// SF Symbol name and badge color for the centroid icon, or nil if no icon should be shown.
+    var visitedIcon: (systemName: String, color: Color)? {
+        switch self {
+        case .visitedCorrect: ("checkmark", Color(red: 0.35, green: 0.65, blue: 0.40))
+        case .visitedMissed: ("bookmark.fill", Color(red: 0.75, green: 0.70, blue: 0.25))
+        default: nil
+        }
+    }
 }

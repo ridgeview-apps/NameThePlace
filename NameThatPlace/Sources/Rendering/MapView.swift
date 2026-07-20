@@ -24,6 +24,7 @@ struct MapView: View {
                 drawOcean(context: context, size: size)
                 drawPlaces(context: context)
                 drawTrail(context: context)
+                drawVisitedIcons(context: context)
                 drawCurrentMarker(context: context)
             }.gesture(dragGesture).simultaneousGesture(magnifyGesture).onAppear { camera.viewportSize = geo.size }
                 .onChange(of: geo.size) { _, size in camera.viewportSize = size }
@@ -80,6 +81,21 @@ struct MapView: View {
         }
         context.stroke(
             path, with: .color(.white.opacity(0.7)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [5, 7]))
+    }
+
+    private func drawVisitedIcons(context: GraphicsContext) {
+        for place in places {
+            let state = visualStates[place.id] ?? .neutral
+            guard let (symbolName, badgeColor) = state.visitedIcon else { continue }
+            let point = camera.project(place.centroid)
+            let r: CGFloat = 9
+            context.fill(
+                Path(ellipseIn: CGRect(x: point.x - r, y: point.y - r, width: r * 2, height: r * 2)),
+                with: .color(badgeColor))
+            context.draw(
+                Text(Image(systemName: symbolName)).font(.system(size: 11, weight: .bold)).foregroundStyle(Color.white),
+                at: point, anchor: .center)
+        }
     }
 
     private func drawCurrentMarker(context: GraphicsContext) {
