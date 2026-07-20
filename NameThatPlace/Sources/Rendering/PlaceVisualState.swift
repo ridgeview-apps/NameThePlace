@@ -28,7 +28,8 @@ enum PlaceVisualState {
     var strokeWidth: CGFloat {
         switch self {
         case .current: 2.0
-        default: 0.5
+        case .visitedCorrect, .visitedMissed: 1.2
+        case .neutral: 0.5
         }
     }
 }
