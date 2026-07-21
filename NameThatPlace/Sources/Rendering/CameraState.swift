@@ -25,7 +25,8 @@ import Observation
     var trailRevealProgress: Double = 1.0
 
     init(
-        center: Coordinate = Coordinate(latitude: 54.0, longitude: 15.0), zoomScale: Double = 2_800.0,
+        center: Coordinate = Coordinate(latitude: 54.0, longitude: 15.0),
+        zoomScale: Double = 2_800.0,
         viewportSize: CGSize = .zero, panelHeight: CGFloat = 0
     ) {
         self.center = center
@@ -64,7 +65,9 @@ import Observation
         center: Coordinate, zoomScale: Double
     ) {
         let worldRect = MapProjection.worldRect(for: bbox)
-        guard worldRect.width > 0, worldRect.height > 0, viewportSize.width > 0, viewportSize.height > 0 else {
+        guard worldRect.width > 0, worldRect.height > 0, viewportSize.width > 0,
+            viewportSize.height > 0
+        else {
             return (center, zoomScale)
         }
 
@@ -73,12 +76,15 @@ import Observation
         let available = CGSize(
             width: viewportSize.width * (1.0 - 2.0 * paddingFraction),
             height: visibleHeight * (1.0 - 2.0 * paddingFraction))
-        let frameScale = max(minZoomScale, min(available.width / worldRect.width, available.height / worldRect.height))
+        let frameScale = max(
+            minZoomScale,
+            min(available.width / worldRect.width, available.height / worldRect.height))
 
         // Shift the camera center south so the bbox center projects to the middle of the
         // visible area (not the full viewport). yOffset is in world units: positive = south.
         let yOffset = panelHeight / 2.0 / frameScale
-        let frameCenter = MapProjection.coordinate(for: CGPoint(x: worldRect.midX, y: worldRect.midY + yOffset))
+        let frameCenter = MapProjection.coordinate(
+            for: CGPoint(x: worldRect.midX, y: worldRect.midY + yOffset))
         return (frameCenter, frameScale)
     }
 
@@ -165,8 +171,11 @@ import Observation
     /// Canvas does not participate in SwiftUI's animation system, so this drives the
     /// transition manually: it interpolates `center` and `zoomScale` at ~60 fps using
     /// a wall-clock easeInOut curve, triggering a re-render on each frame.
-    func animateTo(_ bbox: BoundingBox, paddingFraction: Double = 0.15, duration: Double = 1.0) async {
-        let (targetCenter, targetZoom) = frameParameters(for: bbox, paddingFraction: paddingFraction)
+    func animateTo(_ bbox: BoundingBox, paddingFraction: Double = 0.15, duration: Double = 1.0)
+        async
+    {
+        let (targetCenter, targetZoom) = frameParameters(
+            for: bbox, paddingFraction: paddingFraction)
         let startLat = center.latitude
         let startLon = center.longitude
         // Interpolate zoom in log space so halving and doubling feel equal in speed.
@@ -188,7 +197,9 @@ import Observation
         zoomScale = targetZoom
     }
 
-    private func easeInOut(_ t: Double) -> Double { t < 0.5 ? 2 * t * t : 1 - pow(-2 * t + 2, 2) / 2 }
+    private func easeInOut(_ t: Double) -> Double {
+        t < 0.5 ? 2 * t * t : 1 - pow(-2 * t + 2, 2) / 2
+    }
 
     // MARK: - Gesture support
 

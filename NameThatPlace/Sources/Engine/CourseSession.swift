@@ -72,7 +72,11 @@ enum SessionState: Equatable {
         guard state == .questionShown, let node = currentNode else { return }
         let isCorrect = placeId == node.placeId
         recentlyAnsweredPlaceId = node.placeId
-        if isCorrect { correctPlaceIds.insert(node.placeId) } else { missedPlaceIds.insert(node.placeId) }
+        if isCorrect {
+            correctPlaceIds.insert(node.placeId)
+        } else {
+            missedPlaceIds.insert(node.placeId)
+        }
         state = .answered(isCorrect: isCorrect)
     }
 
@@ -119,7 +123,9 @@ enum SessionState: Equatable {
 
     /// Place names for nodes the player answered incorrectly, in route order.
     var missedPlaceNames: [String] {
-        course.nodes.compactMap { node in missedPlaceIds.contains(node.placeId) ? places[node.placeId]?.name : nil }
+        course.nodes.compactMap { node in
+            missedPlaceIds.contains(node.placeId) ? places[node.placeId]?.name : nil
+        }
     }
 
     /// Fraction of nodes completed, in [0, 1].
@@ -156,7 +162,9 @@ enum SessionState: Equatable {
 
     private func selectDistractors(for place: Place, node: Node) -> [Place] {
         // Explicit override list takes priority over the distance algorithm.
-        if let overrideIds = node.distractorPoolOverride { return overrideIds.compactMap { places[$0] } }
+        if let overrideIds = node.distractorPoolOverride {
+            return overrideIds.compactMap { places[$0] }
+        }
         // Exclude the correct place and the immediately-previous node's place (recency window = 1).
         var excluded: Set<String> = [place.id]
         if let recent = recentlyAnsweredPlaceId { excluded.insert(recent) }

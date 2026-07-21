@@ -37,21 +37,26 @@ struct MapView: View {
                 drawPlaces(context: context)
                 drawTrail(context: context)
                 drawVisitedIcons(context: context)
-            }.gesture(dragGesture).simultaneousGesture(magnifyGesture).onAppear { camera.viewportSize = geo.size }
-                .onChange(of: geo.size) { _, size in camera.viewportSize = size }.overlay {
-                    // Country pulse: separate canvas so main canvas isn't forced to 60 fps when idle.
-                    if let place = currentPlace, pulseStyle == .country {
-                        TimelineView(.animation) { timeline in
-                            Canvas { context, _ in drawCountryPulse(context: context, place: place, date: timeline.date)
-                            }
+            }.gesture(dragGesture).simultaneousGesture(magnifyGesture).onAppear {
+                camera.viewportSize = geo.size
+            }
+            .onChange(of: geo.size) { _, size in camera.viewportSize = size }.overlay {
+                // Country pulse: separate canvas so main canvas isn't forced to 60 fps when idle.
+                if let place = currentPlace, pulseStyle == .country {
+                    TimelineView(.animation) { timeline in
+                        Canvas { context, _ in
+                            drawCountryPulse(context: context, place: place, date: timeline.date)
                         }
                     }
-                }.overlay {
-                    if let centroid = trailCentroids.last {
-                        CurrentPlaceMarker(camera: camera, centroid: centroid, ringPulses: pulseStyle == .capital).id(
-                            "\(centroid.latitude),\(centroid.longitude)")
-                    }
                 }
+            }.overlay {
+                if let centroid = trailCentroids.last {
+                    CurrentPlaceMarker(
+                        camera: camera, centroid: centroid, ringPulses: pulseStyle == .capital
+                    ).id(
+                        "\(centroid.latitude),\(centroid.longitude)")
+                }
+            }
         }.ignoresSafeArea()
     }
 
@@ -66,8 +71,10 @@ struct MapView: View {
             let polygons = place.geometry.polygons(forZoomScale: camera.zoomScale)
             for polygon in polygons {
                 let path = makePath(for: polygon)
-                context.fill(path, with: .color(Self.backgroundFill), style: FillStyle(eoFill: true))
-                context.stroke(path, with: .color(Self.backgroundStroke), style: StrokeStyle(lineWidth: 0.3))
+                context.fill(
+                    path, with: .color(Self.backgroundFill), style: FillStyle(eoFill: true))
+                context.stroke(
+                    path, with: .color(Self.backgroundStroke), style: StrokeStyle(lineWidth: 0.3))
             }
         }
     }
@@ -79,7 +86,9 @@ struct MapView: View {
             for polygon in polygons {
                 let path = makePath(for: polygon)
                 context.fill(path, with: .color(state.fillColor), style: FillStyle(eoFill: true))
-                context.stroke(path, with: .color(state.strokeColor), style: StrokeStyle(lineWidth: state.strokeWidth))
+                context.stroke(
+                    path, with: .color(state.strokeColor),
+                    style: StrokeStyle(lineWidth: state.strokeWidth))
             }
         }
     }
@@ -123,7 +132,8 @@ struct MapView: View {
             }
         }
         context.stroke(
-            path, with: .color(.white.opacity(0.7)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [5, 7]))
+            path, with: .color(.white.opacity(0.7)),
+            style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [5, 7]))
     }
 
     private var currentPlace: Place? { places.first { visualStates[$0.id] == .current } }
@@ -146,10 +156,12 @@ struct MapView: View {
             let point = camera.project(place.centroid)
             let r: CGFloat = 9
             context.fill(
-                Path(ellipseIn: CGRect(x: point.x - r, y: point.y - r, width: r * 2, height: r * 2)),
+                Path(
+                    ellipseIn: CGRect(x: point.x - r, y: point.y - r, width: r * 2, height: r * 2)),
                 with: .color(badgeColor))
             context.draw(
-                Text(Image(systemName: symbolName)).font(.system(size: 11, weight: .bold)).foregroundStyle(Color.white),
+                Text(Image(systemName: symbolName)).font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(Color.white),
                 at: point, anchor: .center)
         }
     }
@@ -187,15 +199,18 @@ private struct CurrentPlaceMarker: View {
         let point = camera.project(centroid)
         ZStack {
             if ringPulses {
-                Circle().stroke(Color.white.opacity(0.8), lineWidth: 2).frame(width: 16, height: 16).scaleEffect(
-                    isPulsing ? 2.8 : 1.0
-                ).opacity(isPulsing ? 0 : 1)
+                Circle().stroke(Color.white.opacity(0.8), lineWidth: 2).frame(width: 16, height: 16)
+                    .scaleEffect(
+                        isPulsing ? 2.8 : 1.0
+                    ).opacity(isPulsing ? 0 : 1)
             }
             Circle().fill(.white).frame(width: 16, height: 16)
             Circle().fill(.orange).frame(width: 10, height: 10)
         }.position(point).onAppear {
             guard ringPulses else { return }
-            withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) { isPulsing = true }
+            withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) {
+                isPulsing = true
+            }
         }
     }
 }

@@ -37,7 +37,8 @@ enum PlaceVisualState {
     var visitedIcon: (systemName: String, color: Color)? {
         switch self {
         case .visitedCorrect: ("checkmark", Color(red: 0.35, green: 0.65, blue: 0.40))
-        case .visitedMissed: ("exclamationmark.circle.fill", Color(red: 0.75, green: 0.70, blue: 0.25))
+        case .visitedMissed:
+            ("exclamationmark.circle.fill", Color(red: 0.75, green: 0.70, blue: 0.25))
         default: nil
         }
     }

@@ -8,6 +8,7 @@
 
 /* Begin PBXFileReference section */
 		31195F60300E57D300058090 /* NameThatPlace.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NameThatPlace.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		31195FAB300F858D00058090 /* .swift-format */ = {isa = PBXFileReference; lastKnownFileType = text; path = ".swift-format"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -16,6 +17,13 @@
 			membershipExceptions = (
 				CLAUDE.md,
 				"name-that-place-design-doc.md",
+			);
+			target = 31195F5F300E57D300058090 /* NameThatPlace */;
+		};
+		3119604F300F873A00058090 /* Exceptions for "Scripts" folder in "NameThatPlace" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"swift-format-lint.sh",
 			);
 			target = 31195F5F300E57D300058090 /* NameThatPlace */;
 		};
@@ -35,6 +43,14 @@
 			path = docs;
 			sourceTree = "<group>";
 		};
+		3119604D300F871E00058090 /* Scripts */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				3119604F300F873A00058090 /* Exceptions for "Scripts" folder in "NameThatPlace" target */,
+			);
+			path = Scripts;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -51,8 +67,10 @@
 		31195F57300E57D300058090 = {
 			isa = PBXGroup;
 			children = (
-				31195F79300E58EF00058090 /* docs */,
+				31195FAB300F858D00058090 /* .swift-format */,
 				31195F62300E57D300058090 /* NameThatPlace */,
+				31195F79300E58EF00058090 /* docs */,
+				3119604D300F871E00058090 /* Scripts */,
 				31195F61300E57D300058090 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -72,6 +90,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 31195F6B300E57D400058090 /* Build configuration list for PBXNativeTarget "NameThatPlace" */;
 			buildPhases = (
+				31196050300F877000058090 /* Swift format */,
 				31195F5C300E57D300058090 /* Sources */,
 				31195F5D300E57D300058090 /* Frameworks */,
 				31195F5E300E57D300058090 /* Resources */,
@@ -83,6 +102,7 @@
 			fileSystemSynchronizedGroups = (
 				31195F62300E57D300058090 /* NameThatPlace */,
 				31195F79300E58EF00058090 /* docs */,
+				3119604D300F871E00058090 /* Scripts */,
 			);
 			name = NameThatPlace;
 			packageProductDependencies = (
@@ -135,6 +155,28 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		31196050300F877000058090 /* Swift format */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Swift format";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/Scripts/swift-format-lint.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		31195F5C300E57D300058090 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -184,7 +226,7 @@
 				DEVELOPMENT_TEAM = 3H5L23529U;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -248,7 +290,7 @@
 				DEVELOPMENT_TEAM = 3H5L23529U;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;

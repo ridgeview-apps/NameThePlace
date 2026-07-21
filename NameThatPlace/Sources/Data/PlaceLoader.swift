@@ -8,7 +8,9 @@ struct PlaceLoader {
     }
 
     /// Loads and parses a GeoJSON FeatureCollection from the app bundle into a Place dictionary keyed by place ID.
-    static func places(fromResource resource: String, withExtension ext: String = "geojson") throws -> [String: Place] {
+    static func places(fromResource resource: String, withExtension ext: String = "geojson") throws
+        -> [String: Place]
+    {
         guard let url = Bundle.main.url(forResource: resource, withExtension: ext) else {
             throw LoaderError.resourceNotFound("\(resource).\(ext)")
         }
@@ -44,15 +46,18 @@ private struct GeoJSONFeature: Decodable {
         guard properties.centroid.count == 2, properties.bbox.count == 4 else {
             throw PlaceLoader.LoaderError.malformedProperties(properties.id)
         }
-        let centroid = Coordinate(latitude: properties.centroid[1], longitude: properties.centroid[0])
+        let centroid = Coordinate(
+            latitude: properties.centroid[1], longitude: properties.centroid[0])
         // GeoJSON bbox convention: [minLon, minLat, maxLon, maxLat]
         let bbox = BoundingBox(
-            minLatitude: properties.bbox[1], maxLatitude: properties.bbox[3], minLongitude: properties.bbox[0],
+            minLatitude: properties.bbox[1], maxLatitude: properties.bbox[3],
+            minLongitude: properties.bbox[0],
             maxLongitude: properties.bbox[2])
         let kind = PlaceKind(rawValue: properties.kind) ?? .country
         let tiered = TieredGeometry(high: geometry?.polygons, mid: nil, low: nil)
         return Place(
-            id: properties.id, name: properties.name, kind: kind, centroid: centroid, bbox: bbox, geometry: tiered)
+            id: properties.id, name: properties.name, kind: kind, centroid: centroid, bbox: bbox,
+            geometry: tiered)
     }
 
     struct PlaceProperties: Decodable {

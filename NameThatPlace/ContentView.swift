@@ -16,8 +16,10 @@ struct RootView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             MapView(
-                places: mapPlaces, visualStates: visualStates, trailCentroids: session?.trailCentroids ?? [],
-                backgroundPlaces: filteredBackgroundPlaces, camera: camera, pulseStyle: mapPulseStyle)
+                places: mapPlaces, visualStates: visualStates,
+                trailCentroids: session?.trailCentroids ?? [],
+                backgroundPlaces: filteredBackgroundPlaces, camera: camera,
+                pulseStyle: mapPulseStyle)
 
             if selectedCourseResource == nil {
                 CourseSelectView { resource in
@@ -35,27 +37,33 @@ struct RootView: View {
             }
 
             if let session, isPanelVisible(session.state), let question = session.currentQuestion {
-                QuestionPanelView(question: question) { placeId in session.submitAnswer(placeId) }.padding(.bottom, 48)
-                    .transition(.move(edge: .bottom).combined(with: .opacity)).onGeometryChange(for: CGFloat.self) {
+                QuestionPanelView(question: question) { placeId in session.submitAnswer(placeId) }
+                    .padding(.bottom, 48)
+                    .transition(.move(edge: .bottom).combined(with: .opacity)).onGeometryChange(
+                        for: CGFloat.self
+                    ) {
                         $0.size.height
                     } action: { h in
                         if h > 0 { camera.panelHeight = h }
                     }
             }
-        }.overlay(alignment: .topTrailing) { returnToCurrentButton }.task { await loadBackground() }.animation(
-            .spring(duration: 0.35), value: session?.state
-        ).animation(.spring(duration: 0.35), value: selectedCourseResource).ignoresSafeArea().onChange(
-            of: session?.state
-        ) { _, newState in
-            guard let newState else { return }
-            handleStateChange(newState)
-        }
+        }.overlay(alignment: .topTrailing) { returnToCurrentButton }.task { await loadBackground() }
+            .animation(
+                .spring(duration: 0.35), value: session?.state
+            ).animation(.spring(duration: 0.35), value: selectedCourseResource).ignoresSafeArea()
+            .onChange(
+                of: session?.state
+            ) { _, newState in
+                guard let newState else { return }
+                handleStateChange(newState)
+            }
     }
 
     // MARK: - Derived state
 
     private var mapPulseStyle: MapPulseStyle {
-        guard let session, isPanelVisible(session.state), let question = session.currentQuestion else { return .none }
+        guard let session, isPanelVisible(session.state), let question = session.currentQuestion
+        else { return .none }
         switch question.node.questionType {
         case .mcqCountryName: return .country
         }
@@ -86,12 +94,17 @@ struct RootView: View {
     }
 
     @ViewBuilder private var returnToCurrentButton: some View {
-        if let session, session.state != .idle, session.state != .finished, let bbox = session.currentFrameBBox {
+        if let session, session.state != .idle, session.state != .finished,
+            let bbox = session.currentFrameBBox
+        {
             Button {
                 Task { await camera.animateTo(bbox, duration: 0.7) }
             } label: {
-                Image(systemName: "location.circle.fill").font(.system(size: 26)).symbolRenderingMode(.palette)
-                    .foregroundStyle(.white, .orange).padding(10).background(.regularMaterial, in: Circle()).shadow(
+                Image(systemName: "location.circle.fill").font(.system(size: 26))
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(.white, .orange).padding(10).background(
+                        .regularMaterial, in: Circle()
+                    ).shadow(
                         radius: 4)
             }.padding(.top, 60).padding(.trailing, 16).transition(.scale.combined(with: .opacity))
         }
@@ -116,7 +129,8 @@ struct RootView: View {
                 camera.trailRevealProgress = 0.0
                 session?.continueToNext()
             }
-        case .finished: Task { await camera.animateTo(overviewBBox, paddingFraction: 0.05, duration: 1.5) }
+        case .finished:
+            Task { await camera.animateTo(overviewBBox, paddingFraction: 0.05, duration: 1.5) }
         default: break
         }
     }
@@ -137,7 +151,9 @@ struct RootView: View {
     }
 
     private func loadBackground() async {
-        if let places = try? PlaceLoader.places(fromResource: "world-land") { backgroundPlaces = Array(places.values) }
+        if let places = try? PlaceLoader.places(fromResource: "world-land") {
+            backgroundPlaces = Array(places.values)
+        }
     }
 
     private func returnToCourseSelect() {

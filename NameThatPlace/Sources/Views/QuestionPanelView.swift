@@ -11,7 +11,10 @@ struct QuestionPanelView: View {
         VStack(spacing: 16) {
             Text(question.prompt).font(.headline).foregroundStyle(.primary)
 
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            LazyVGrid(
+                columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
+                spacing: 10
+            ) {
                 ForEach(question.options) { place in
                     AnswerButton(name: place.name, state: buttonState(for: place.id)) {
                         guard selectedId == nil else { return }
@@ -22,12 +25,16 @@ struct QuestionPanelView: View {
             }
         }.padding(20).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20)).shadow(
             color: .black.opacity(0.12), radius: 16, x: 0, y: 4
-        ).padding(.horizontal, 16).frame(maxWidth: 540).sensoryFeedback(.success, trigger: answeredCorrectly)
-            .sensoryFeedback(.error, trigger: answeredIncorrectly)
+        ).padding(.horizontal, 16).frame(maxWidth: 540).sensoryFeedback(
+            .success, trigger: answeredCorrectly
+        )
+        .sensoryFeedback(.error, trigger: answeredIncorrectly)
     }
 
     private var answeredCorrectly: Bool { selectedId == question.correctPlace.id }
-    private var answeredIncorrectly: Bool { selectedId != nil && selectedId != question.correctPlace.id }
+    private var answeredIncorrectly: Bool {
+        selectedId != nil && selectedId != question.correctPlace.id
+    }
 
     private func buttonState(for placeId: String) -> AnswerButtonState {
         guard selectedId != nil else { return .unanswered }
@@ -50,24 +57,28 @@ private struct AnswerButton: View {
 
     var body: some View {
         Button(action: onTap) {
-            Text(name).font(.callout.weight(.medium)).multilineTextAlignment(.center).frame(maxWidth: .infinity)
-                .padding(.vertical, 14).padding(.horizontal, 8).background(
-                    fillColor, in: RoundedRectangle(cornerRadius: 12)
-                ).overlay(RoundedRectangle(cornerRadius: 12).stroke(strokeColor, lineWidth: 1.5))
-        }.buttonStyle(.plain).disabled(state != .unanswered).animation(.easeInOut(duration: 0.2), value: state)
-            .keyframeAnimator(initialValue: CGFloat(0), trigger: isShaking) { view, offset in
-                view.offset(x: offset)
-            } keyframes: { _ in
-                LinearKeyframe(8, duration: 0.07)
-                LinearKeyframe(-8, duration: 0.07)
-                LinearKeyframe(6, duration: 0.07)
-                LinearKeyframe(-6, duration: 0.07)
-                LinearKeyframe(3, duration: 0.07)
-                LinearKeyframe(0, duration: 0.07)
-            }.onChange(of: state) { _, newState in
-                guard newState == .wrong else { return }
-                isShaking.toggle()
-            }
+            Text(name).font(.callout.weight(.medium)).multilineTextAlignment(.center).frame(
+                maxWidth: .infinity
+            )
+            .padding(.vertical, 14).padding(.horizontal, 8).background(
+                fillColor, in: RoundedRectangle(cornerRadius: 12)
+            ).overlay(RoundedRectangle(cornerRadius: 12).stroke(strokeColor, lineWidth: 1.5))
+        }.buttonStyle(.plain).disabled(state != .unanswered).animation(
+            .easeInOut(duration: 0.2), value: state
+        )
+        .keyframeAnimator(initialValue: CGFloat(0), trigger: isShaking) { view, offset in
+            view.offset(x: offset)
+        } keyframes: { _ in
+            LinearKeyframe(8, duration: 0.07)
+            LinearKeyframe(-8, duration: 0.07)
+            LinearKeyframe(6, duration: 0.07)
+            LinearKeyframe(-6, duration: 0.07)
+            LinearKeyframe(3, duration: 0.07)
+            LinearKeyframe(0, duration: 0.07)
+        }.onChange(of: state) { _, newState in
+            guard newState == .wrong else { return }
+            isShaking.toggle()
+        }
     }
 
     private var fillColor: Color {

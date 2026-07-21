@@ -26,8 +26,10 @@ enum MapProjection {
     /// The world-space rectangle corresponding to a geographic bounding box.
     /// Note: higher latitudes project to smaller y values (north is up on screen).
     static func worldRect(for bbox: BoundingBox) -> CGRect {
-        let nw = worldPoint(for: Coordinate(latitude: bbox.maxLatitude, longitude: bbox.minLongitude))
-        let se = worldPoint(for: Coordinate(latitude: bbox.minLatitude, longitude: bbox.maxLongitude))
+        let nw = worldPoint(
+            for: Coordinate(latitude: bbox.maxLatitude, longitude: bbox.minLongitude))
+        let se = worldPoint(
+            for: Coordinate(latitude: bbox.minLatitude, longitude: bbox.maxLongitude))
         return CGRect(x: nw.x, y: nw.y, width: se.x - nw.x, height: se.y - nw.y)
     }
 }
