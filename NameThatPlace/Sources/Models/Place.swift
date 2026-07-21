@@ -71,11 +71,20 @@ struct Place: Identifiable, Sendable {
     /// Visual center of the place for label and trail purposes.
     /// Required for countries (enforced at load time); nil for capitals/cities (pin IS the centroid).
     let labelAnchor: Coordinate?
-    /// ISO 3166-1 alpha-2 country code (e.g. "DE"). Present on country places; nil otherwise.
+    /// ISO 3166-1 alpha-2 country code (e.g. "DE"). Present on country and capital places.
     let isoAlpha2: String?
+    /// Secondary label shown beneath the name, e.g. parent country name for capitals.
+    /// Nil means no subtitle — render name only.
+    let subtitle: String?
 
     /// The map pin coordinate: labelAnchor for countries, centroid for capitals/cities.
     var pinCoordinate: Coordinate { labelAnchor ?? centroid }
+
+    /// Label shown on the map after a place is answered. Includes subtitle when present.
+    var visitedLabel: String {
+        guard let subtitle else { return name }
+        return "\(name), \(subtitle)"
+    }
 
     /// Unicode flag emoji derived from isoAlpha2 (e.g. "DE" → "🇩🇪"), or nil if unavailable.
     var flagEmoji: String? {

@@ -206,7 +206,7 @@ struct MapView: View {
             let pt = CGPoint(x: pinPt.x, y: pinPt.y + 17)
 
             let resolved = context.resolve(
-                Text(place.name)
+                Text(place.visitedLabel)
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(Color.white)
             )
