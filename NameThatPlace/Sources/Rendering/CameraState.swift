@@ -19,6 +19,10 @@ import Observation
     /// question panel). Framing targets the visible area above this panel so the subject
     /// country is never hidden behind it. Set to 0 when no panel is present.
     var panelHeight: CGFloat
+    /// Reveal fraction [0, 1] for the most-recently-added trail segment. Set to 0 when
+    /// node-to-node travel begins and advances to 1 as the camera arrives, so the segment
+    /// draws itself in sync with the camera. Always 1 when idle.
+    var trailRevealProgress: Double = 1.0
 
     init(
         center: Coordinate = Coordinate(latitude: 54.0, longitude: 15.0), zoomScale: Double = 2_800.0,
@@ -85,19 +89,23 @@ import Observation
         zoomScale = newScale
     }
 
-    /// Animates the camera from a departing place to an arriving place in a single
-    /// continuous arc — no stop between zoom-out and zoom-in.
+    /// Animates the camera from a departing place to an arriving place, revealing the
+    /// new trail segment in sync by driving `trailRevealProgress` from 0 → 1.
     ///
-    /// The zoom schedule is a parabolic dip in log space: it hits the union-bbox zoom
-    /// at t=0.5 and arrives at the destination zoom at t=1. For close/adjacent hops
-    /// where the dip is negligible, falls through to a plain `animateTo`.
+    /// Uses a parabolic arc in log-zoom space for distant hops (ISL→IRL, GBR→PRT, etc.)
+    /// and a direct pan/zoom for adjacent ones. The arc threshold is e^0.65 ≈ 1.92×
+    /// (union zoom must be at least 1.92× wider than both individual frames).
     func travelTo(_ arriving: BoundingBox, from departing: BoundingBox? = nil) async {
-        guard let departing else {
-            await animateTo(arriving, duration: 1.4)
-            return
-        }
+        trailRevealProgress = 0.0
 
         let (endCenter, endZoom) = frameParameters(for: arriving)
+
+        guard let departing else {
+            // First node — no trail segment to reveal yet; direct animation suffices.
+            await animateTo(arriving, duration: 1.4)
+            trailRevealProgress = 1.0
+            return
+        }
 
         let union = BoundingBox(
             minLatitude: min(departing.minLatitude, arriving.minLatitude),
@@ -111,35 +119,45 @@ import Observation
         let logStart = log(zoomScale)
         let logEnd = log(endZoom)
         let logUnion = log(unionZoom)
-        // Only use the arc when the union bbox is meaningfully wider than BOTH individual
-        // frames — i.e. the pullback is genuine. Threshold e^0.65 ≈ 1.92× catches
-        // adjacent hops (IRL→GBR, CHE→AUT, POL→CZE) and routes them to animateTo.
-        guard min(logStart, logEnd) - logUnion > 0.65 else {
-            await animateTo(arriving, duration: 1.4)
-            return
+
+        if min(logStart, logEnd) - logUnion <= 0.65 {
+            // Adjacent hop — pan/zoom directly, revealing the trail segment in sync.
+            let duration = 1.4
+            let startDate = Date()
+            while true {
+                let elapsed = Date().timeIntervalSince(startDate)
+                guard elapsed < duration else { break }
+                let t = easeInOut(elapsed / duration)
+                center = Coordinate(
+                    latitude: startLat + (endCenter.latitude - startLat) * t,
+                    longitude: startLon + (endCenter.longitude - startLon) * t)
+                zoomScale = exp(logStart + (logEnd - logStart) * t)
+                trailRevealProgress = t
+                try? await Task.sleep(nanoseconds: 16_000_000)
+            }
+        } else {
+            // Distant hop — parabolic arc with 60% dip depth, trail reveals in sync.
+            let fullDip = logUnion - (logStart + logEnd) / 2.0
+            let dip = fullDip * 0.6
+            let duration = 2.0
+            let startDate = Date()
+            while true {
+                let elapsed = Date().timeIntervalSince(startDate)
+                guard elapsed < duration else { break }
+                let t = easeInOut(elapsed / duration)
+                center = Coordinate(
+                    latitude: startLat + (endCenter.latitude - startLat) * t,
+                    longitude: startLon + (endCenter.longitude - startLon) * t)
+                // Parabola 4t(1−t) peaks at 1.0 when t=0.5.
+                zoomScale = exp(logStart + (logEnd - logStart) * t + dip * 4.0 * t * (1.0 - t))
+                trailRevealProgress = t
+                try? await Task.sleep(nanoseconds: 16_000_000)
+            }
         }
 
-        // Scale the dip to 60% of the full union-zoom depth — gives a noticeable
-        // pullback without zooming out as dramatically as the union frame requires.
-        let fullDip = logUnion - (logStart + logEnd) / 2.0
-        let dip = fullDip * 0.6
-
-        let duration = 2.0
-        let startDate = Date()
-
-        while true {
-            let elapsed = Date().timeIntervalSince(startDate)
-            guard elapsed < duration else { break }
-            let t = easeInOut(elapsed / duration)
-            center = Coordinate(
-                latitude: startLat + (endCenter.latitude - startLat) * t,
-                longitude: startLon + (endCenter.longitude - startLon) * t)
-            // Parabola 4t(1−t) peaks at 1.0 when t=0.5.
-            zoomScale = exp(logStart + (logEnd - logStart) * t + dip * 4.0 * t * (1.0 - t))
-            try? await Task.sleep(nanoseconds: 16_000_000)
-        }
         center = endCenter
         zoomScale = endZoom
+        trailRevealProgress = 1.0
     }
 
     /// Smoothly animates the camera to frame `bbox` over `duration` seconds.

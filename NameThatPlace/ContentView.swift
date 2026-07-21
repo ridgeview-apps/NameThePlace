@@ -104,6 +104,9 @@ struct RootView: View {
         case .answered:
             Task {
                 try? await Task.sleep(for: Self.feedbackPauseDuration)
+                // Zero the trail reveal before advancing the node index so the new
+                // segment doesn't flash fully-drawn for one frame before travelTo resets it.
+                camera.trailRevealProgress = 0.0
                 session?.continueToNext()
             }
         case .finished: Task { await camera.animateTo(overviewBBox, paddingFraction: 0.05, duration: 1.5) }

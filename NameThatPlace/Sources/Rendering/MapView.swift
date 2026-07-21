@@ -21,6 +21,7 @@ struct MapView: View {
         // so we read the camera properties here to register re-render dependencies.
         let _ = camera.center
         let _ = camera.zoomScale
+        let _ = camera.trailRevealProgress
 
         GeometryReader { geo in
             Canvas { context, size in
@@ -82,9 +83,17 @@ struct MapView: View {
         guard trailCentroids.count >= 2 else { return }
         var path = Path()
         let steps = 20
+        let lastSegmentStart = trailCentroids.count - 2
+
         for i in 0..<(trailCentroids.count - 1) {
             let from = trailCentroids[i]
-            let to = trailCentroids[i + 1]
+            let rawTo = trailCentroids[i + 1]
+            // Reveal the last segment progressively; all prior segments are fully drawn.
+            let progress = i == lastSegmentStart ? camera.trailRevealProgress : 1.0
+            guard progress > 0 else { continue }
+            let to = Coordinate(
+                latitude: from.latitude + (rawTo.latitude - from.latitude) * progress,
+                longitude: from.longitude + (rawTo.longitude - from.longitude) * progress)
             if i == 0 { path.move(to: camera.project(from)) }
             for step in 1...steps {
                 let t = Double(step) / Double(steps)
