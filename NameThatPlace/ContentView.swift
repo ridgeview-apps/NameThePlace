@@ -17,7 +17,7 @@ struct RootView: View {
         ZStack(alignment: .bottom) {
             MapView(
                 places: mapPlaces, visualStates: visualStates, trailCentroids: session?.trailCentroids ?? [],
-                backgroundPlaces: backgroundPlaces, camera: camera)
+                backgroundPlaces: filteredBackgroundPlaces, camera: camera)
 
             if selectedCourseResource == nil {
                 CourseSelectView { resource in
@@ -53,6 +53,13 @@ struct RootView: View {
     }
 
     // MARK: - Derived state
+
+    /// Background layer with course countries removed so their higher-resolution
+    /// course polygons render cleanly without the 110m background shape showing through.
+    private var filteredBackgroundPlaces: [Place] {
+        let courseIds = Set(mapPlaces.map(\.id))
+        return backgroundPlaces.filter { !courseIds.contains($0.id) }
+    }
 
     private var visualStates: [String: PlaceVisualState] {
         var states: [String: PlaceVisualState] = [:]
