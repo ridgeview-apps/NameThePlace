@@ -43,7 +43,16 @@
     },
     {
       "placeId": "LUX",
-      "questionType": "mcqCountryName"
+      "questionType": "mcqCountryName",
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": 48.9,
+          "maxLatitude": 50.7,
+          "minLongitude": 4.8,
+          "maxLongitude": 7.3
+        },
+        "paddingFraction": 0.1
+      }
     },
     {
       "placeId": "BEL",
