@@ -98,6 +98,7 @@ import Observation
         let (newCenter, newScale) = frameParameters(for: bbox, paddingFraction: paddingFraction)
         center = newCenter
         zoomScale = newScale
+        _frameZoom = newScale
     }
 
     /// Animates the camera from a departing place to an arriving place, revealing the
@@ -172,6 +173,7 @@ import Observation
         center = endCenter
         zoomScale = endZoom
         trailRevealProgress = 1.0
+        _frameZoom = endZoom
     }
 
     /// Smoothly animates the camera to frame `bbox` over `duration` seconds.
@@ -206,6 +208,7 @@ import Observation
         }
         center = targetCenter
         zoomScale = targetZoom
+        _frameZoom = targetZoom
     }
 
     private func easeInOut(_ t: Double) -> Double {
@@ -239,5 +242,10 @@ import Observation
 
     // At minZoomScale the world is half the viewport width — a loose continental overview.
     private var minZoomScale: Double { viewportSize.width > 0 ? viewportSize.width * 0.5 : 200.0 }
-    private var maxZoomScale: Double { 20_000.0 }
+
+    // Tracks the zoom scale from the last programmatic framing so gesture zoom-in
+    // can reach back to wherever the camera was scripted to go (e.g. Vatican at ~350 000).
+    // Resets each time travelTo/animateTo/frame completes.
+    private var _frameZoom: Double = 20_000.0
+    private var maxZoomScale: Double { max(20_000.0, _frameZoom * 1.5) }
 }

@@ -85,7 +85,11 @@ struct RootView: View {
         guard let session, isPanelVisible(session.state), let question = session.currentQuestion
         else { return .none }
         switch question.node.questionType {
-        case .mcqCountryName: return .country
+        case .mcqCountryName:
+            // For micro-states whose polygon is too small to pulse visibly at any useful
+            // geographic zoom, fall back to the pin ring used for capital questions.
+            if let place = session.currentPlace, place.isMicroState { return .capital }
+            return .country
         case .mcqCapitalName: return .capital
         }
     }

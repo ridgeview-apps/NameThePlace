@@ -92,6 +92,12 @@ struct Place: Identifiable, Sendable {
         return "\(name), \(subtitle)"
     }
 
+    /// True when the place's bounding box is too small for a polygon pulse to be visible
+    /// at any useful geographic zoom level (bbox span < 0.05° in both axes).
+    var isMicroState: Bool {
+        (bbox.maxLatitude - bbox.minLatitude) < 0.05 && (bbox.maxLongitude - bbox.minLongitude) < 0.05
+    }
+
     /// Unicode flag emoji derived from isoAlpha2 (e.g. "DE" → "🇩🇪"), or nil if unavailable.
     var flagEmoji: String? {
         guard let code = isoAlpha2, code.count == 2 else { return nil }
