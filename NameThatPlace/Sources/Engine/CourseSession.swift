@@ -97,10 +97,13 @@ enum SessionState: Equatable {
     /// The Place for the current node, if it exists in the loaded place dictionary.
     var currentPlace: Place? { currentNode.flatMap { places[$0.placeId] } }
 
-    /// The framing bbox for the current node: uses `cameraOverride` if set, else the place's bbox.
+    /// The framing bbox for the current node: uses `cameraOverride` if set, else the place's bbox
+    /// expanded to guarantee the centroid is within the frame (handles countries like Denmark where
+    /// the capital falls outside the polygon bbox due to island geography).
     var currentFrameBBox: BoundingBox? {
         guard let node = currentNode else { return nil }
-        return node.cameraOverride?.bbox ?? places[node.placeId]?.bbox
+        if let override = node.cameraOverride { return override.bbox }
+        return places[node.placeId].map { bboxIncludingCentroid(of: $0) }
     }
 
     /// The framing bbox of the node immediately before the current one, used by the renderer
@@ -109,7 +112,18 @@ enum SessionState: Equatable {
         let prevIndex = currentNodeIndex - 1
         guard prevIndex >= 0 else { return nil }
         let prevNode = course.nodes[prevIndex]
-        return prevNode.cameraOverride?.bbox ?? places[prevNode.placeId]?.bbox
+        if let override = prevNode.cameraOverride { return override.bbox }
+        return places[prevNode.placeId].map { bboxIncludingCentroid(of: $0) }
+    }
+
+    private func bboxIncludingCentroid(of place: Place) -> BoundingBox {
+        let b = place.bbox
+        let c = place.centroid
+        return BoundingBox(
+            minLatitude: min(b.minLatitude, c.latitude),
+            maxLatitude: max(b.maxLatitude, c.latitude),
+            minLongitude: min(b.minLongitude, c.longitude),
+            maxLongitude: max(b.maxLongitude, c.longitude))
     }
 
     /// Ordered centroids from the first node through the current one, used to draw the route trail.
