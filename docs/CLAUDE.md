@@ -6,7 +6,9 @@
 
 ## Current milestone
 
-MVP per design doc §15: one hardcoded Europe route, custom `Canvas` map renderer using Natural Earth 10m polygon data for that continent only, 4-option MCQ, scripted camera transitions (frame node → question → travel to next node). No persistence/mastery tracking yet. Goal is to validate the rendering/gesture/performance stack before building anything else on top of it.
+Core gameplay loop is complete and validated. Three courses ship: Europe Countries (`mcqCountryName`), Europe Capitals (`mcqCapitalName`), South America Countries (`mcqCountryName`). The rendering stack, camera transitions, trail reveal, pulse/glow animations, and MCQ panel are all working. No persistence/mastery tracking yet.
+
+Active areas of development: additional course content (US states, UK counties — see design doc §20), flag rendering on visited labels (data model ready, render layer deferred — §18), localization (§19).
 
 ## Tech stack
 
