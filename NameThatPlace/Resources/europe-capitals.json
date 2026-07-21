@@ -40,6 +40,13 @@
       ]
     },
     {
+      "placeId": "AND-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "AND"
+      ]
+    },
+    {
       "placeId": "FRA-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [

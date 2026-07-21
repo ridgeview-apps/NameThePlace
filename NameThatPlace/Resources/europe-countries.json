@@ -25,6 +25,10 @@
       "questionType": "mcqCountryName"
     },
     {
+      "placeId": "AND",
+      "questionType": "mcqCountryName"
+    },
+    {
       "placeId": "FRA",
       "questionType": "mcqCountryName"
     },
