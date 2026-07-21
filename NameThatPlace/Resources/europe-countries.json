@@ -26,7 +26,16 @@
     },
     {
       "placeId": "AND",
-      "questionType": "mcqCountryName"
+      "questionType": "mcqCountryName",
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": 42.1,
+          "maxLatitude": 43.0,
+          "minLongitude": 0.9,
+          "maxLongitude": 2.2
+        },
+        "paddingFraction": 0.1
+      }
     },
     {
       "placeId": "FRA",
