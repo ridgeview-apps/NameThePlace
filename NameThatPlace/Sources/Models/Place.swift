@@ -6,6 +6,10 @@ enum PlaceKind: String, Codable, Sendable {
     case city
 }
 
+enum LabelDirection: String, Codable, Sendable {
+    case above, below, left, right
+}
+
 struct Coordinate: Hashable, Codable, Sendable {
     let latitude: Double
     let longitude: Double
@@ -76,6 +80,8 @@ struct Place: Identifiable, Sendable {
     /// Secondary label shown beneath the name, e.g. parent country name for capitals.
     /// Nil means no subtitle — render name only.
     let subtitle: String?
+    /// Which side of the pin the visited label appears on. Defaults to below.
+    let labelDirection: LabelDirection
 
     /// The map pin coordinate: labelAnchor for countries, centroid for capitals/cities.
     var pinCoordinate: Coordinate { labelAnchor ?? centroid }

@@ -82,7 +82,8 @@ private struct GeoJSONFeature: Decodable {
             geometry: tiered,
             labelAnchor: labelAnchor,
             isoAlpha2: properties.isoAlpha2,
-            subtitle: properties.subtitle
+            subtitle: properties.subtitle,
+            labelDirection: properties.labelDirection ?? .below
         )
     }
 
@@ -95,6 +96,7 @@ private struct GeoJSONFeature: Decodable {
         let labelAnchor: [Double]?  // [lon, lat] optional override for label placement
         let isoAlpha2: String?
         let subtitle: String?
+        let labelDirection: LabelDirection?
     }
 }
 

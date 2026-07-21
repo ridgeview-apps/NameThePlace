@@ -203,7 +203,6 @@ struct MapView: View {
             guard state == .visitedCorrect || state == .visitedMissed else { continue }
 
             let pinPt = camera.project(place.pinCoordinate)
-            let pt = CGPoint(x: pinPt.x, y: pinPt.y + 17)
 
             let resolved = context.resolve(
                 Text(place.visitedLabel)
@@ -213,6 +212,21 @@ struct MapView: View {
             let textSize = resolved.measure(in: CGSize(width: 200, height: 40))
             let hPad: CGFloat = 5
             let vPad: CGFloat = 2.5
+            let pinR: CGFloat = 8
+            let gap: CGFloat = 2
+
+            let pt: CGPoint
+            switch place.labelDirection {
+            case .below:
+                pt = CGPoint(x: pinPt.x, y: pinPt.y + pinR + gap + textSize.height / 2 + vPad)
+            case .above:
+                pt = CGPoint(x: pinPt.x, y: pinPt.y - pinR - gap - textSize.height / 2 - vPad)
+            case .right:
+                pt = CGPoint(x: pinPt.x + pinR + gap + textSize.width / 2 + hPad, y: pinPt.y)
+            case .left:
+                pt = CGPoint(x: pinPt.x - pinR - gap - textSize.width / 2 - hPad, y: pinPt.y)
+            }
+
             let pillRect = CGRect(
                 x: pt.x - textSize.width / 2 - hPad,
                 y: pt.y - textSize.height / 2 - vPad,
