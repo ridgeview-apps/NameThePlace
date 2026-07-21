@@ -2,7 +2,7 @@
 
 *iOS / SwiftUI geography learning game. Offline-first, zoomable map, route-based learning.*
 
-Last updated: 2026-07-20
+Last updated: 2026-07-21
 
 ## 1. Concept
 
@@ -51,24 +51,43 @@ Considered: MapKit purely as a gesture/camera engine, with Apple's imagery repla
 ```
 Course {
   id, title, region
+  placesResource                 // name of the GeoJSON bundle resource
   nodes: [Node]
+  showContextLabels: Bool        // show context place name labels on-map during questions (default false)
 }
 
 Node {
   placeId
-  questionType                 // e.g. .mcqCountryName
-  cameraOverride?               // manual bbox/padding override
-  distractorPoolOverride?       // explicit distractor list override
+  questionType                   // .mcqCountryName | .mcqCapitalName
+  cameraOverride?                // manual bbox/padding override
+  distractorPoolOverride?        // explicit distractor list override
+  contextPlaceIds?: [String]     // polygons to highlight as context (e.g. parent country during capital question)
 }
 
 Place {
-  id, name, kind                // kind: country / capital / city / ...
+  id, name, kind                 // kind: country / capital / city / ...
   centroid, bbox
-  geometry                       // polygon/multipolygon, per zoom tier
+  geometry                       // polygon/multipolygon, per zoom tier (nil for capitals — point-only)
+  labelAnchor?: Coordinate       // explicit visual label position; required for countries, nil for capitals/cities
+  isoAlpha2?: String             // ISO 3166-1 alpha-2 code; present on countries and capitals (parent country's code)
+  subtitle?: String              // secondary label text, e.g. "France" for Paris; nil = name only
+  labelDirection: LabelDirection // which side of the pin the visited label appears on (default .below)
+
+  // Computed
+  pinCoordinate                  // labelAnchor ?? centroid — used for trail nodes and visited icon placement
+  visitedLabel                   // "name, subtitle" if subtitle present, else just name
+  flagEmoji?                     // Unicode flag from isoAlpha2 (e.g. "DE" → "🇩🇪")
 }
+
+LabelDirection: above | below | left | right
 ```
 
 Courses are plain JSON, editable without a rebuild — matches the requirement that routes be tweakable. A future in-app or external course editor is a natural extension of this format.
+
+**Courses shipped so far:**
+- `europe-countries` — 20 European countries, `mcqCountryName`
+- `europe-capitals` — 20 European capitals, `mcqCapitalName`, each node has `contextPlaceIds` pointing to the parent country polygon
+- `south-america-countries` — 12 South American countries, `mcqCountryName`
 
 ## 6. Camera System
 
@@ -85,12 +104,16 @@ Single source of truth: `center (lat/lon)`, `zoomScale`, `viewportSize`. Both li
 
 ## 7. Map State & Progress Visualization
 
-Each place in a course is in one of four visual states. Styling relies on fill + icon, not color alone — color-only distinctions are both an accessibility problem and unreliable at low zoom, where a small country's fill barely registers.
+Each place in a course is in one of several visual states, managed by `PlaceVisualState`. Styling relies on fill + icon, not color alone — color-only distinctions are both an accessibility problem and unreliable at low zoom, where a small country's fill barely registers.
 
-- **Current**: the boldest treatment — accent fill/outline, optionally with a subtle pulse or glow animation.
-- **Visited (correct)**: muted, low-saturation "completed" fill (e.g. calm green), with a small checkmark icon at the centroid.
-- **Visited (missed, flagged for review)**: same muted fill as above, plus a distinct small icon (not a color change) marking it for later review — informational, not alarming.
-- **Upcoming / non-route**: neutral base fill, identical to places outside the course entirely. Route order is not previewed on the map.
+- **Current** (`.current`): boldest treatment — orange fill + stroke, pulse/glow animation driven by `MapPulseStyle`.
+- **Context** (`.context`): lighter orange fill, used for country polygons that provide visual context during a capital question (e.g. France highlighted while asking "Name the capital").
+- **Visited correct** (`.visitedCorrect`): muted green fill + checkmark badge at `pinCoordinate`.
+- **Visited missed** (`.visitedMissed`): muted yellow fill + exclamation badge at `pinCoordinate`.
+- **Context visited correct/missed** (`.contextVisitedCorrect`, `.contextVisitedMissed`): same fill/stroke as their visited counterparts but **no badge icon** — used for parent country polygons coloured after a capital question is answered, so the country changes colour without gaining a duplicate badge.
+- **Neutral** (`.neutral`): base fill, used for all non-active places.
+
+**Visited labels.** After a place is answered (correct or missed), a pill-background text label is drawn at `pinCoordinate + labelDirection offset`. Label text is `place.visitedLabel` — `"name, subtitle"` when a subtitle is set (e.g. `"Paris, France"`), otherwise just the name. `labelDirection` controls which side of the pin the pill appears on (default `.below`); set to `.right` for Bratislava to avoid overlap with Vienna.
 
 **Finding "current" after zooming out.** Fill-color state doesn't survive zooming out to a world view — small countries shrink to near-nothing. The primary fix is a screen-space-constant-size marker (pin, flag, or glowing dot) anchored to the current place's centroid, rendered at a fixed size regardless of map zoom, so it stays legible from any distance — the same technique turn-by-turn nav apps use for a destination pin. As a guaranteed fallback on top of the visual cue, a "return to current" button (compass/crosshair style) snaps the camera back to the active node's framed view on tap.
 
@@ -129,7 +152,7 @@ Future refinement: use `horizontalSizeClass` to switch to a side-by-side layout 
 
 MVP: multiple choice ("Name the country," 4 options). Candidate future types: tap-the-country-on-the-map, type-the-name, capital-to-country matching. Open question: whether a node supports multiple question types (rotating/random) or is locked to one type per course.
 
-**"Name the capital" question type.** Camera frames the country polygon; a star/pulse marker appears at the capital's location within the shape; MCQ options are city names. Works for countries where country ≠ capital (Italy → Rome, Germany → Berlin). The polygon provides visual context; the player identifies the shape and recalls the capital.
+**"Name the capital" question type (`mcqCapitalName`) — implemented.** Camera frames the parent country polygon (achieved by unioning the capital's bbox with the context country's bbox in `currentFrameBBox`); a pulsing ring marker (`CurrentPlaceMarker`) appears at the capital's `centroid`; MCQ options are capital city names. The parent country is highlighted in the `.context` visual state during the question. After answering, the capital pin gains a visited label ("Paris, France") and the parent country polygon colours to `.contextVisitedCorrect` or `.contextVisitedMissed` — same fill as visited, but no badge icon, to avoid a double-badge appearance. `showContextLabels` on the course can optionally show the country name label on-map during the question (useful when the country name is not the unknown — e.g. a course where country names are always revealed).
 
 **City-states (micro-states) cannot use this flow.** Vatican City, Monaco, San Marino and similar places are both too small to frame as a polygon and self-referential as capital questions — "what is the capital of Vatican City?" is trivially Vatican City. The meaningful question for a city-state is different: *"Which city-state is located here?"* — show a pin in geographic context (the surrounding region at moderate zoom), ask the player to identify it by name. This is a location/identification question, not a capital question, and requires no visible polygon. Micro-states belong in a dedicated course type with pin-based visuals; forcing them into a polygon-framing MCQ is the wrong question type. They are also poor candidates for "Name the country" MCQ courses for the same polygon-visibility reason — prefer excluding them from those routes and reserving them for location-identification or future tap-to-locate question types.
 
@@ -164,6 +187,18 @@ Decisions made during the MVP that constrain future work and aren't obvious from
 
 **Natural Earth ADM0_A3 vs. ISO_A3.** France and Norway have `ISO_A3 = -99` in the Natural Earth 10m dataset — this is a known data issue. The pipeline must filter on `ADM0_A3`, not `ISO_A3`. Documented in the pipeline script.
 
+**`labelAnchor` and `pinCoordinate`.** All country `Place` entries must supply a `labelAnchor` — the human-curated visual center used for label placement and trail nodes. This is enforced at load time (`PlaceLoader` throws if a country is missing it). Algorithmic centroid computation (bbox center, vertex average, Shoelace area-weighted centroid) was tried and rejected because geographically concave countries (Norway, Finland) produce centers that fall outside or near the edge of the country's polygon. `pinCoordinate` is `labelAnchor ?? centroid` — for countries it returns the curated label position; for capitals and cities it returns the capital/city coordinate.
+
+**`subtitle` and `visitedLabel`.** `subtitle` is an optional data field (e.g. `"France"` on the Paris capital entry). `visitedLabel` is the computed display string: `"name, subtitle"` when present, else `name`. This allows a "Capitals of Europe" course to reveal "Paris, France" after answering, while a hypothetical "Cities of France" course would set no subtitle and reveal just city names. The field is data-driven — no question-type awareness in the render code.
+
+**`labelDirection`.** Per-place label direction (`above`, `below`, `left`, `right`) stored in GeoJSON and decoded into `LabelDirection` enum on `Place`. Defaults to `.below`. The pill offset is computed geometrically from `pinRadius + gap + textSize` in the appropriate axis — not a hardcoded pixel constant — so it adapts to varying label widths. Currently only Bratislava (`SVK-cap`) overrides the default (set to `.right` to avoid overlap with Vienna's label).
+
+**`isoAlpha2` and flag emoji.** `isoAlpha2` is set on both country and capital entries (capitals store the parent country's code). `flagEmoji` is a computed property that maps the alpha-2 code to a Unicode flag via scalar offset (+127397). Flag rendering on map labels is deferred — the data model is ready.
+
+**`contextPlaceIds` and separate context tracking sets.** `Node.contextPlaceIds` lists polygon IDs to highlight as context during a question. `CourseSession` tracks context outcomes in separate sets (`contextCorrectPlaceIds`, `contextMissedPlaceIds`) rather than the main `correctPlaceIds`/`missedPlaceIds`. This ensures context polygons get coloured but never receive badge icons — routes context outcomes to `.contextVisitedCorrect`/`.contextVisitedMissed` states instead of `.visitedCorrect`/`.visitedMissed`. Do not merge these sets.
+
+**`CurrentPlaceMarker` ripple and `onAppear` timing.** The capital pulse ring (`ringPulses = true`) uses a `withAnimation(.repeatForever)` started from both `onAppear` and `onChange(of: ringPulses)`. The `onChange` is required because the view is already in the hierarchy during the `framingNode` state (when `ringPulses` is false); by the time `questionShown` sets `ringPulses = true`, `onAppear` has already fired and won't re-fire. Removing the `onChange` breaks the ring animation for capitals.
+
 ## 17. Deferred: Animation Pass
 
 These items were deliberately deferred during the MVP to avoid complexity. They should be tackled together as a focused animation pass once the core gameplay loop is stable.
@@ -175,3 +210,24 @@ These items were deliberately deferred during the MVP to avoid complexity. They 
 **~~Current-place pulse/glow.~~** ✓ Done — two configurable effects controlled by `MapPulseStyle` (`country`, `capital`, `none`). `country` runs a sine-wave alpha pulse over the country polygon fill (2 s period, peak 0.28 opacity) via a separate `TimelineView`-driven `Canvas` overlay so the main canvas isn't forced to 60 fps. `capital` shows a `withAnimation` expanding/fading ring on the `CurrentPlaceMarker`. `ContentView` maps `QuestionType` → `MapPulseStyle` at the engine/renderer boundary; adding `.mcqCapitalName` later requires one line there.
 
 **Animation timing / speed tuning.** Transition durations and easing curves have not been calibrated holistically — they were chosen to be "roughly right" during development. A single tuning pass over all durations (zoom-out phase, zoom-in phase, panel slide, feedback pause) should happen once all animations are in their final form. The user noted the zoom speed may be too fast; confirm against feel on a real device.
+
+## 18. Deferred: Flags on Map Labels
+
+The data model is fully ready: `isoAlpha2` is set on all country and capital `Place` entries, and `flagEmoji` computes the Unicode flag from it. What remains is the render-layer work: drawing the flag glyph alongside the pill label text in `drawVisitedLabels` (Canvas). The main consideration is sizing — emoji render at a fixed system size and need to be visually balanced with the 10pt semibold label text. Suggested approach: draw the flag as a separate `Text` resolved image to the left of the pill, vertically centred with the text baseline.
+
+## 19. Deferred: Localization
+
+The game UI has not been localized. Outstanding decisions before starting:
+
+- **Question prompts** ("Name the country", "Name the capital") — straightforward `.localizable` strings.
+- **Place names** — the interesting problem. The correct answer options are place names (e.g. "France", "Germany"). Whether these should be localized depends on the intended audience: an English-learning game would keep names in English regardless of device locale; a native-language game for French speakers would show "Allemagne" for Germany. Proposed approach: place names stay English for now (matching the data source), with a `localizedName: String?` field reserved in the `Place` model for a future localization layer. Do not conflate UI localization (prompts, buttons) with place-name localization — they have different scopes and release timing.
+- **Right-to-left layout** — the floating panel and map overlay buttons need RTL testing once any localization is attempted.
+
+## 20. Deferred: Future Course Types
+
+Planned but not yet built. Each requires data pipeline work (GeoJSON + course JSON) more than engine changes — the engine is already generic:
+
+- **US states** — 50 nodes, `mcqCountryName`-equivalent for states. Distractor selection by geographic proximity will need tuning (the eastern seaboard has many small adjacent states).
+- **UK counties / regions** — similar to US states. Polygon complexity is higher; may need an additional zoom tier.
+- **Cities of a country** — "Name the city" where `subtitle` is left nil (no parent country label reveal). Distractors must be filtered by country to avoid cross-country confusion.
+- **Shuffled route mode** — reuse the same course JSON with a different node-ordering strategy (randomized) rather than sequential. No engine changes needed; `CourseSession` already takes a `Course` value — a shuffle wrapper around the nodes array is sufficient.
