@@ -16,6 +16,15 @@ struct BoundingBox: Hashable, Codable, Sendable {
     let maxLatitude: Double
     let minLongitude: Double
     let maxLongitude: Double
+
+    func union(_ other: BoundingBox) -> BoundingBox {
+        BoundingBox(
+            minLatitude: min(minLatitude, other.minLatitude),
+            maxLatitude: max(maxLatitude, other.maxLatitude),
+            minLongitude: min(minLongitude, other.minLongitude),
+            maxLongitude: max(maxLongitude, other.maxLongitude)
+        )
+    }
 }
 
 /// A closed ring of coordinates forming a polygon boundary or hole.

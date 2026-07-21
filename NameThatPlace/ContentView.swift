@@ -103,6 +103,8 @@ struct RootView: View {
         guard let session else { return states }
         if let id = session.currentPlace?.id { states[id] = .current }
         for id in session.contextPlaceIds { states[id] = .context }
+        for id in session.contextCorrectPlaceIds { states[id] = .contextVisitedCorrect }
+        for id in session.contextMissedPlaceIds { states[id] = .contextVisitedMissed }
         for id in session.correctPlaceIds { states[id] = .visitedCorrect }
         for id in session.missedPlaceIds { states[id] = .visitedMissed }
         return states

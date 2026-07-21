@@ -37,6 +37,9 @@ enum SessionState: Equatable {
     private(set) var currentQuestion: Question?
     private(set) var correctPlaceIds: Set<String> = []
     private(set) var missedPlaceIds: Set<String> = []
+    /// Context places (e.g. parent countries) marked correct/missed alongside their capital — rendered without badges.
+    private(set) var contextCorrectPlaceIds: Set<String> = []
+    private(set) var contextMissedPlaceIds: Set<String> = []
 
     // MARK: Private
 
@@ -74,8 +77,10 @@ enum SessionState: Equatable {
         recentlyAnsweredPlaceId = node.placeId
         if isCorrect {
             correctPlaceIds.insert(node.placeId)
+            node.contextPlaceIds?.forEach { contextCorrectPlaceIds.insert($0) }
         } else {
             missedPlaceIds.insert(node.placeId)
+            node.contextPlaceIds?.forEach { contextMissedPlaceIds.insert($0) }
         }
         state = .answered(isCorrect: isCorrect)
     }
@@ -103,7 +108,16 @@ enum SessionState: Equatable {
     var currentFrameBBox: BoundingBox? {
         guard let node = currentNode else { return nil }
         if let override = node.cameraOverride { return override.bbox }
-        return places[node.placeId].map { bboxIncludingCentroid(of: $0) }
+        guard var bbox = places[node.placeId].map({ bboxIncludingCentroid(of: $0) }) else {
+            return nil
+        }
+        // Union with context places so capital questions frame at country level, not city level.
+        for contextId in node.contextPlaceIds ?? [] {
+            if let contextPlace = places[contextId] {
+                bbox = bbox.union(bboxIncludingCentroid(of: contextPlace))
+            }
+        }
+        return bbox
     }
 
     /// The framing bbox of the node immediately before the current one, used by the renderer
@@ -113,7 +127,15 @@ enum SessionState: Equatable {
         guard prevIndex >= 0 else { return nil }
         let prevNode = course.nodes[prevIndex]
         if let override = prevNode.cameraOverride { return override.bbox }
-        return places[prevNode.placeId].map { bboxIncludingCentroid(of: $0) }
+        guard var bbox = places[prevNode.placeId].map({ bboxIncludingCentroid(of: $0) }) else {
+            return nil
+        }
+        for contextId in prevNode.contextPlaceIds ?? [] {
+            if let contextPlace = places[contextId] {
+                bbox = bbox.union(bboxIncludingCentroid(of: contextPlace))
+            }
+        }
+        return bbox
     }
 
     private func bboxIncludingCentroid(of place: Place) -> BoundingBox {
@@ -155,6 +177,8 @@ enum SessionState: Equatable {
     func restart() {
         correctPlaceIds = []
         missedPlaceIds = []
+        contextCorrectPlaceIds = []
+        contextMissedPlaceIds = []
         recentlyAnsweredPlaceId = nil
         currentQuestion = nil
         setCurrentNode(at: 0)

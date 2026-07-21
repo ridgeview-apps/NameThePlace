@@ -331,6 +331,11 @@ private struct CurrentPlaceMarker: View {
             withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) {
                 isPulsing = true
             }
+        }.onChange(of: ringPulses) { _, newValue in
+            guard newValue else { return }
+            withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) {
+                isPulsing = true
+            }
         }
     }
 }
