@@ -11,7 +11,7 @@ enum PlaceVisualState {
         switch self {
         case .current: .orange.opacity(0.7)
         case .visitedCorrect: Color(red: 0.45, green: 0.75, blue: 0.50, opacity: 0.65)
-        case .visitedMissed: Color(red: 0.85, green: 0.80, blue: 0.35, opacity: 0.60)
+        case .visitedMissed: Color(red: 0.85, green: 0.80, blue: 0.35, opacity: 0.70)
         case .neutral: Color(red: 0.84, green: 0.87, blue: 0.80, opacity: 0.85)
         }
     }
@@ -37,7 +37,7 @@ enum PlaceVisualState {
     var visitedIcon: (systemName: String, color: Color)? {
         switch self {
         case .visitedCorrect: ("checkmark", Color(red: 0.35, green: 0.65, blue: 0.40))
-        case .visitedMissed: ("bookmark.fill", Color(red: 0.75, green: 0.70, blue: 0.25))
+        case .visitedMissed: ("exclamationmark.circle.fill", Color(red: 0.75, green: 0.70, blue: 0.25))
         default: nil
         }
     }
