@@ -12,6 +12,7 @@ struct RootView: View {
         maxLongitude: 60
     )
     @State private var selectedCourseResource: String?
+    @State private var showQuitConfirmation = false
 
     private static let feedbackPauseDuration: Duration = .seconds(1.5)
 
@@ -57,7 +58,14 @@ struct RootView: View {
                         if h > 0 { camera.panelHeight = h }
                     }
             }
-        }.overlay(alignment: .topTrailing) { returnToCurrentButton }.task { await loadBackground() }
+        }.overlay(alignment: .topLeading) { quitButton }
+            .overlay(alignment: .topTrailing) { returnToCurrentButton }
+            .alert("Quit course?", isPresented: $showQuitConfirmation) {
+                Button("Quit", role: .destructive) { returnToCourseSelect() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Your progress will be lost.")
+            }.task { await loadBackground() }
             .animation(
                 .spring(duration: 0.35),
                 value: session?.state
@@ -101,6 +109,25 @@ struct RootView: View {
         switch state {
         case .questionShown, .answered: return true
         default: return false
+        }
+    }
+
+    @ViewBuilder private var quitButton: some View {
+        if let session, session.state != .idle, session.state != .finished {
+            Button {
+                showQuitConfirmation = true
+            } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 26))
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(.white, .secondary)
+                    .padding(10)
+                    .background(.regularMaterial, in: Circle())
+                    .shadow(radius: 4)
+            }
+            .padding(.top, 60)
+            .padding(.leading, 16)
+            .transition(.scale.combined(with: .opacity))
         }
     }
 
