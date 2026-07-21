@@ -55,7 +55,14 @@ struct Place: Identifiable, Sendable {
     let id: String
     let name: String
     let kind: PlaceKind
+    /// Capital city or point of interest. Used as the pin for capital/city questions.
     let centroid: Coordinate
     let bbox: BoundingBox
     let geometry: TieredGeometry
+    /// Visual center of the place for label and trail purposes.
+    /// Required for countries (enforced at load time); nil for capitals/cities (pin IS the centroid).
+    let labelAnchor: Coordinate?
+
+    /// The map pin coordinate: labelAnchor for countries, centroid for capitals/cities.
+    var pinCoordinate: Coordinate { labelAnchor ?? centroid }
 }

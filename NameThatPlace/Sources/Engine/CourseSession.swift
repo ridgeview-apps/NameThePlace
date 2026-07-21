@@ -130,7 +130,7 @@ enum SessionState: Equatable {
     /// Ordered centroids from the first node through the current one, used to draw the route trail.
     var trailCentroids: [Coordinate] {
         guard state != .idle else { return [] }
-        return course.nodes[0...currentNodeIndex].compactMap { places[$0.placeId]?.centroid }
+        return course.nodes[0...currentNodeIndex].compactMap { places[$0.placeId]?.pinCoordinate }
     }
 
     var courseTitle: String { course.title }

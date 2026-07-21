@@ -59,13 +59,28 @@ private struct GeoJSONFeature: Decodable {
         )
         let kind = PlaceKind(rawValue: properties.kind) ?? .country
         let tiered = TieredGeometry(high: geometry?.polygons, mid: nil, low: nil)
+        let labelAnchor: Coordinate?
+        if let pair = properties.labelAnchor {
+            guard pair.count == 2 else {
+                throw PlaceLoader.LoaderError.malformedProperties(properties.id + " labelAnchor")
+            }
+            labelAnchor = Coordinate(latitude: pair[1], longitude: pair[0])
+        } else {
+            if kind == .country {
+                throw PlaceLoader.LoaderError.malformedProperties(
+                    properties.id + " missing required labelAnchor for country"
+                )
+            }
+            labelAnchor = nil
+        }
         return Place(
             id: properties.id,
             name: properties.name,
             kind: kind,
             centroid: centroid,
             bbox: bbox,
-            geometry: tiered
+            geometry: tiered,
+            labelAnchor: labelAnchor
         )
     }
 
@@ -75,6 +90,7 @@ private struct GeoJSONFeature: Decodable {
         let kind: String
         let centroid: [Double]  // [lon, lat]
         let bbox: [Double]  // [minLon, minLat, maxLon, maxLat]
+        let labelAnchor: [Double]?  // [lon, lat] optional override for label placement
     }
 }
 

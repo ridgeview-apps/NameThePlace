@@ -37,6 +37,7 @@ struct MapView: View {
                 drawPlaces(context: context)
                 drawTrail(context: context)
                 drawVisitedIcons(context: context)
+                drawVisitedLabels(context: context)
             }.gesture(dragGesture).simultaneousGesture(magnifyGesture).onAppear {
                 camera.viewportSize = geo.size
             }
@@ -177,7 +178,7 @@ struct MapView: View {
         for place in places {
             let state = visualStates[place.id] ?? .neutral
             guard let (symbolName, badgeColor) = state.visitedIcon else { continue }
-            let point = camera.project(place.centroid)
+            let point = camera.project(place.pinCoordinate)
             let r: CGFloat = 9
             context.fill(
                 Path(
@@ -191,6 +192,36 @@ struct MapView: View {
                 at: point,
                 anchor: .center
             )
+        }
+    }
+
+    private func drawVisitedLabels(context: GraphicsContext) {
+        for place in places {
+            let state = visualStates[place.id] ?? .neutral
+            guard state == .visitedCorrect || state == .visitedMissed else { continue }
+
+            let pinPt = camera.project(place.pinCoordinate)
+            let pt = CGPoint(x: pinPt.x, y: pinPt.y + 17)
+
+            let resolved = context.resolve(
+                Text(place.name)
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(Color.white)
+            )
+            let textSize = resolved.measure(in: CGSize(width: 200, height: 40))
+            let hPad: CGFloat = 5
+            let vPad: CGFloat = 2.5
+            let pillRect = CGRect(
+                x: pt.x - textSize.width / 2 - hPad,
+                y: pt.y - textSize.height / 2 - vPad,
+                width: textSize.width + hPad * 2,
+                height: textSize.height + vPad * 2
+            )
+            context.fill(
+                Path(roundedRect: pillRect, cornerRadius: 4),
+                with: .color(.black.opacity(0.45))
+            )
+            context.draw(resolved, at: pt, anchor: .center)
         }
     }
 
