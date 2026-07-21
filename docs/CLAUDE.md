@@ -8,7 +8,7 @@
 
 Core gameplay loop is complete and validated. Three courses ship: Europe Countries (`mcqCountryName`), Europe Capitals (`mcqCapitalName`), South America Countries (`mcqCountryName`). The rendering stack, camera transitions, trail reveal, pulse/glow animations, and MCQ panel are all working. No persistence/mastery tracking yet.
 
-Active areas of development: additional course content (US states, UK counties — see design doc §20), flag rendering on visited labels (data model ready, render layer deferred — §18), localization (§19).
+Active areas of development: completing the Europe courses (currently ~20 countries, missing Luxembourg and many others — these are placeholders, not finished courses), additional course content (US states, UK counties — see design doc §20), flag rendering on visited labels (data model ready, render layer deferred — §18), localization (§19).
 
 ## Tech stack
 

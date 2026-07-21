@@ -84,10 +84,10 @@ LabelDirection: above | below | left | right
 
 Courses are plain JSON, editable without a rebuild — matches the requirement that routes be tweakable. A future in-app or external course editor is a natural extension of this format.
 
-**Courses shipped so far:**
-- `europe-countries` — 20 European countries, `mcqCountryName`
-- `europe-capitals` — 20 European capitals, `mcqCapitalName`, each node has `contextPlaceIds` pointing to the parent country polygon
-- `south-america-countries` — 12 South American countries, `mcqCountryName`
+**Courses built so far (incomplete — placeholders only):**
+- `europe-countries` — ~20 European countries, `mcqCountryName`. **Incomplete**: missing Luxembourg and many others (Balkans, Baltics, etc.). Do not treat as a finished course.
+- `europe-capitals` — ~20 European capitals, `mcqCapitalName`, each node has `contextPlaceIds` pointing to the parent country polygon. **Incomplete**: mirrors the gaps in `europe-countries`.
+- `south-america-countries` — 12 South American countries, `mcqCountryName`. Likely complete for mainland SA but unverified.
 
 ## 6. Camera System
 
