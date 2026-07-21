@@ -111,18 +111,18 @@ import Observation
         let logStart = log(zoomScale)
         let logEnd = log(endZoom)
         let logUnion = log(unionZoom)
-        // How much the log-zoom dips below the linear baseline at t=0.5.
-        // Always ≤ 0 (union bbox is wider than either frame, so its zoom is lower).
-        let dip = logUnion - (logStart + logEnd) / 2.0
-
         // Only use the arc when the union bbox is meaningfully wider than BOTH individual
-        // frames — i.e. the pullback is genuine. If the union is already close to one of
-        // the two frames (adjacent hops, large→small country moves), skip the arc and let
-        // animateTo do a smooth direct transition instead.
-        guard min(logStart, logEnd) - logUnion > 0.5 else {
+        // frames — i.e. the pullback is genuine. Threshold e^0.65 ≈ 1.92× catches
+        // adjacent hops (IRL→GBR, CHE→AUT, POL→CZE) and routes them to animateTo.
+        guard min(logStart, logEnd) - logUnion > 0.65 else {
             await animateTo(arriving, duration: 1.4)
             return
         }
+
+        // Scale the dip to 60% of the full union-zoom depth — gives a noticeable
+        // pullback without zooming out as dramatically as the union frame requires.
+        let fullDip = logUnion - (logStart + logEnd) / 2.0
+        let dip = fullDip * 0.6
 
         let duration = 2.0
         let startDate = Date()
@@ -134,8 +134,7 @@ import Observation
             center = Coordinate(
                 latitude: startLat + (endCenter.latitude - startLat) * t,
                 longitude: startLon + (endCenter.longitude - startLon) * t)
-            // Parabola 4t(1−t) peaks at 1.0 when t=0.5, guaranteeing the zoom
-            // reaches exactly unionZoom at the arc's midpoint.
+            // Parabola 4t(1−t) peaks at 1.0 when t=0.5.
             zoomScale = exp(logStart + (logEnd - logStart) * t + dip * 4.0 * t * (1.0 - t))
             try? await Task.sleep(nanoseconds: 16_000_000)
         }
