@@ -27,7 +27,8 @@ import Observation
     init(
         center: Coordinate = Coordinate(latitude: 54.0, longitude: 15.0),
         zoomScale: Double = 2_800.0,
-        viewportSize: CGSize = .zero, panelHeight: CGFloat = 0
+        viewportSize: CGSize = .zero,
+        panelHeight: CGFloat = 0
     ) {
         self.center = center
         self.zoomScale = zoomScale
@@ -43,7 +44,8 @@ import Observation
         let centerWorld = MapProjection.worldPoint(for: center)
         return CGPoint(
             x: viewportSize.width / 2.0 + (world.x - centerWorld.x) * zoomScale,
-            y: viewportSize.height / 2.0 + (world.y - centerWorld.y) * zoomScale)
+            y: viewportSize.height / 2.0 + (world.y - centerWorld.y) * zoomScale
+        )
     }
 
     /// Converts a viewport-space screen point back to a geographic coordinate.
@@ -75,16 +77,19 @@ import Observation
         let visibleHeight = viewportSize.height - panelHeight
         let available = CGSize(
             width: viewportSize.width * (1.0 - 2.0 * paddingFraction),
-            height: visibleHeight * (1.0 - 2.0 * paddingFraction))
+            height: visibleHeight * (1.0 - 2.0 * paddingFraction)
+        )
         let frameScale = max(
             minZoomScale,
-            min(available.width / worldRect.width, available.height / worldRect.height))
+            min(available.width / worldRect.width, available.height / worldRect.height)
+        )
 
         // Shift the camera center south so the bbox center projects to the middle of the
         // visible area (not the full viewport). yOffset is in world units: positive = south.
         let yOffset = panelHeight / 2.0 / frameScale
         let frameCenter = MapProjection.coordinate(
-            for: CGPoint(x: worldRect.midX, y: worldRect.midY + yOffset))
+            for: CGPoint(x: worldRect.midX, y: worldRect.midY + yOffset)
+        )
         return (frameCenter, frameScale)
     }
 
@@ -117,7 +122,8 @@ import Observation
             minLatitude: min(departing.minLatitude, arriving.minLatitude),
             maxLatitude: max(departing.maxLatitude, arriving.maxLatitude),
             minLongitude: min(departing.minLongitude, arriving.minLongitude),
-            maxLongitude: max(departing.maxLongitude, arriving.maxLongitude))
+            maxLongitude: max(departing.maxLongitude, arriving.maxLongitude)
+        )
         let (_, unionZoom) = frameParameters(for: union, paddingFraction: 0.2)
 
         let startLat = center.latitude
@@ -136,7 +142,8 @@ import Observation
                 let t = easeInOut(elapsed / duration)
                 center = Coordinate(
                     latitude: startLat + (endCenter.latitude - startLat) * t,
-                    longitude: startLon + (endCenter.longitude - startLon) * t)
+                    longitude: startLon + (endCenter.longitude - startLon) * t
+                )
                 zoomScale = exp(logStart + (logEnd - logStart) * t)
                 trailRevealProgress = t
                 try? await Task.sleep(nanoseconds: 16_000_000)
@@ -153,7 +160,8 @@ import Observation
                 let t = easeInOut(elapsed / duration)
                 center = Coordinate(
                     latitude: startLat + (endCenter.latitude - startLat) * t,
-                    longitude: startLon + (endCenter.longitude - startLon) * t)
+                    longitude: startLon + (endCenter.longitude - startLon) * t
+                )
                 // Parabola 4t(1−t) peaks at 1.0 when t=0.5.
                 zoomScale = exp(logStart + (logEnd - logStart) * t + dip * 4.0 * t * (1.0 - t))
                 trailRevealProgress = t
@@ -175,7 +183,9 @@ import Observation
         async
     {
         let (targetCenter, targetZoom) = frameParameters(
-            for: bbox, paddingFraction: paddingFraction)
+            for: bbox,
+            paddingFraction: paddingFraction
+        )
         let startLat = center.latitude
         let startLon = center.longitude
         // Interpolate zoom in log space so halving and doubling feel equal in speed.
@@ -189,7 +199,8 @@ import Observation
             let t = easeInOut(elapsed / duration)
             center = Coordinate(
                 latitude: startLat + (targetCenter.latitude - startLat) * t,
-                longitude: startLon + (targetCenter.longitude - startLon) * t)
+                longitude: startLon + (targetCenter.longitude - startLon) * t
+            )
             zoomScale = exp(startLogZoom + (targetLogZoom - startLogZoom) * t)
             try? await Task.sleep(nanoseconds: 16_000_000)  // ~60 fps
         }
@@ -219,7 +230,8 @@ import Observation
         let viewportCenter = CGPoint(x: viewportSize.width / 2.0, y: viewportSize.height / 2.0)
         let newCenterWorld = CGPoint(
             x: anchorWorld.x - (anchor.x - viewportCenter.x) / zoomScale,
-            y: anchorWorld.y - (anchor.y - viewportCenter.y) / zoomScale)
+            y: anchorWorld.y - (anchor.y - viewportCenter.y) / zoomScale
+        )
         center = MapProjection.coordinate(for: newCenterWorld)
     }
 

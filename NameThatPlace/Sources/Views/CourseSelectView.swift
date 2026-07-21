@@ -24,17 +24,22 @@ struct CourseSelectView: View {
                                 Text(entry.course.title).font(.headline).foregroundStyle(.primary)
                                 Text("\(entry.course.nodes.count) countries").font(.subheadline)
                                     .foregroundStyle(
-                                        .secondary)
+                                        .secondary
+                                    )
                             }
                             Spacer()
                             Image(systemName: "chevron.right").foregroundStyle(.tertiary)
                         }.padding(16).background(
-                            .regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+                            .regularMaterial,
+                            in: RoundedRectangle(cornerRadius: 14)
+                        )
                     }
                 }
             }
         }.padding(28).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24)).shadow(
-            color: .black.opacity(0.2), radius: 24, y: 8
+            color: .black.opacity(0.2),
+            radius: 24,
+            y: 8
         ).padding(.horizontal, 32).frame(maxWidth: 500).task { loadCourses() }
     }
 

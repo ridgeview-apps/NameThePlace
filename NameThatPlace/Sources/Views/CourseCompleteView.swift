@@ -31,12 +31,16 @@ struct CourseCompleteView: View {
 
             VStack(spacing: 10) {
                 Button("Play Again", action: onReplay).buttonStyle(.borderedProminent).controlSize(
-                    .large)
+                    .large
+                )
                 Button("Choose Course", action: onChooseCourse).buttonStyle(.bordered).controlSize(
-                    .large)
+                    .large
+                )
             }.padding(.top, 4)
         }.padding(28).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24)).shadow(
-            color: .black.opacity(0.2), radius: 24, y: 8
+            color: .black.opacity(0.2),
+            radius: 24,
+            y: 8
         ).padding(.horizontal, 32).frame(maxWidth: 500)
     }
 }

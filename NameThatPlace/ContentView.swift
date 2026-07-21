@@ -6,7 +6,11 @@ struct RootView: View {
     @State private var mapPlaces: [Place] = []
     @State private var backgroundPlaces: [Place] = []
     @State private var overviewBBox = BoundingBox(
-        minLatitude: -60, maxLatitude: 75, minLongitude: -130, maxLongitude: 60)
+        minLatitude: -60,
+        maxLatitude: 75,
+        minLongitude: -130,
+        maxLongitude: 60
+    )
     @State private var selectedCourseResource: String?
 
     private static let feedbackPauseDuration: Duration = .seconds(1.5)
@@ -16,10 +20,13 @@ struct RootView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             MapView(
-                places: mapPlaces, visualStates: visualStates,
+                places: mapPlaces,
+                visualStates: visualStates,
                 trailCentroids: session?.trailCentroids ?? [],
-                backgroundPlaces: filteredBackgroundPlaces, camera: camera,
-                pulseStyle: mapPulseStyle)
+                backgroundPlaces: filteredBackgroundPlaces,
+                camera: camera,
+                pulseStyle: mapPulseStyle
+            )
 
             if selectedCourseResource == nil {
                 CourseSelectView { resource in
@@ -30,9 +37,12 @@ struct RootView: View {
 
             if let session, session.state == .finished {
                 CourseCompleteView(
-                    courseTitle: session.courseTitle, correctCount: session.correctPlaceIds.count,
-                    totalCount: session.totalNodeCount, missedNames: session.missedPlaceNames,
-                    onReplay: { session.restart() }, onChooseCourse: { returnToCourseSelect() }
+                    courseTitle: session.courseTitle,
+                    correctCount: session.correctPlaceIds.count,
+                    totalCount: session.totalNodeCount,
+                    missedNames: session.missedPlaceNames,
+                    onReplay: { session.restart() },
+                    onChooseCourse: { returnToCourseSelect() }
                 ).transition(.scale(scale: 0.92).combined(with: .opacity))
             }
 
@@ -49,7 +59,8 @@ struct RootView: View {
             }
         }.overlay(alignment: .topTrailing) { returnToCurrentButton }.task { await loadBackground() }
             .animation(
-                .spring(duration: 0.35), value: session?.state
+                .spring(duration: 0.35),
+                value: session?.state
             ).animation(.spring(duration: 0.35), value: selectedCourseResource).ignoresSafeArea()
             .onChange(
                 of: session?.state
@@ -103,9 +114,11 @@ struct RootView: View {
                 Image(systemName: "location.circle.fill").font(.system(size: 26))
                     .symbolRenderingMode(.palette)
                     .foregroundStyle(.white, .orange).padding(10).background(
-                        .regularMaterial, in: Circle()
+                        .regularMaterial,
+                        in: Circle()
                     ).shadow(
-                        radius: 4)
+                        radius: 4
+                    )
             }.padding(.top, 60).padding(.trailing, 16).transition(.scale.combined(with: .opacity))
         }
     }
@@ -168,7 +181,8 @@ struct RootView: View {
             minLatitude: (bboxes.map(\.minLatitude).min() ?? 0) - pad,
             maxLatitude: (bboxes.map(\.maxLatitude).max() ?? 0) + pad,
             minLongitude: (bboxes.map(\.minLongitude).min() ?? 0) - pad,
-            maxLongitude: (bboxes.map(\.maxLongitude).max() ?? 0) + pad)
+            maxLongitude: (bboxes.map(\.maxLongitude).max() ?? 0) + pad
+        )
     }
 }
 

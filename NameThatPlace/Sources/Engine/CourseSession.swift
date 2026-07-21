@@ -123,7 +123,8 @@ enum SessionState: Equatable {
             minLatitude: min(b.minLatitude, c.latitude),
             maxLatitude: max(b.maxLatitude, c.latitude),
             minLongitude: min(b.minLongitude, c.longitude),
-            maxLongitude: max(b.maxLongitude, c.longitude))
+            maxLongitude: max(b.maxLongitude, c.longitude)
+        )
     }
 
     /// Ordered centroids from the first node through the current one, used to draw the route trail.

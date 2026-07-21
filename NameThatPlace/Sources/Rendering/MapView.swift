@@ -60,7 +60,9 @@ struct MapView: View {
             }.overlay {
                 if let centroid = trailCentroids.last {
                     CurrentPlaceMarker(
-                        camera: camera, centroid: centroid, ringPulses: pulseStyle == .capital
+                        camera: camera,
+                        centroid: centroid,
+                        ringPulses: pulseStyle == .capital
                     ).id(
                         "\(centroid.latitude),\(centroid.longitude)"
                     )
@@ -82,9 +84,15 @@ struct MapView: View {
             for polygon in polygons {
                 let path = makePath(for: polygon)
                 context.fill(
-                    path, with: .color(Self.backgroundFill), style: FillStyle(eoFill: true))
+                    path,
+                    with: .color(Self.backgroundFill),
+                    style: FillStyle(eoFill: true)
+                )
                 context.stroke(
-                    path, with: .color(Self.backgroundStroke), style: StrokeStyle(lineWidth: 0.3))
+                    path,
+                    with: .color(Self.backgroundStroke),
+                    style: StrokeStyle(lineWidth: 0.3)
+                )
             }
         }
     }
@@ -97,8 +105,10 @@ struct MapView: View {
                 let path = makePath(for: polygon)
                 context.fill(path, with: .color(state.fillColor), style: FillStyle(eoFill: true))
                 context.stroke(
-                    path, with: .color(state.strokeColor),
-                    style: StrokeStyle(lineWidth: state.strokeWidth))
+                    path,
+                    with: .color(state.strokeColor),
+                    style: StrokeStyle(lineWidth: state.strokeWidth)
+                )
             }
         }
     }
@@ -131,19 +141,23 @@ struct MapView: View {
             guard progress > 0 else { continue }
             let to = Coordinate(
                 latitude: from.latitude + (rawTo.latitude - from.latitude) * progress,
-                longitude: from.longitude + (rawTo.longitude - from.longitude) * progress)
+                longitude: from.longitude + (rawTo.longitude - from.longitude) * progress
+            )
             if i == 0 { path.move(to: camera.project(from)) }
             for step in 1...steps {
                 let t = Double(step) / Double(steps)
                 let coord = Coordinate(
                     latitude: from.latitude + (to.latitude - from.latitude) * t,
-                    longitude: from.longitude + (to.longitude - from.longitude) * t)
+                    longitude: from.longitude + (to.longitude - from.longitude) * t
+                )
                 path.addLine(to: camera.project(coord))
             }
         }
         context.stroke(
-            path, with: .color(.white.opacity(0.7)),
-            style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [5, 7]))
+            path,
+            with: .color(.white.opacity(0.7)),
+            style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [5, 7])
+        )
     }
 
     private var currentPlace: Place? { places.first { visualStates[$0.id] == .current } }
@@ -167,12 +181,16 @@ struct MapView: View {
             let r: CGFloat = 9
             context.fill(
                 Path(
-                    ellipseIn: CGRect(x: point.x - r, y: point.y - r, width: r * 2, height: r * 2)),
-                with: .color(badgeColor))
+                    ellipseIn: CGRect(x: point.x - r, y: point.y - r, width: r * 2, height: r * 2)
+                ),
+                with: .color(badgeColor)
+            )
             context.draw(
                 Text(Image(systemName: symbolName)).font(.system(size: 11, weight: .bold))
                     .foregroundStyle(Color.white),
-                at: point, anchor: .center)
+                at: point,
+                anchor: .center
+            )
         }
     }
 
@@ -182,7 +200,8 @@ struct MapView: View {
         DragGesture(minimumDistance: 0).onChanged { value in
             let delta = CGSize(
                 width: value.translation.width - lastDragTranslation.width,
-                height: value.translation.height - lastDragTranslation.height)
+                height: value.translation.height - lastDragTranslation.height
+            )
             lastDragTranslation = value.translation
             camera.applyPan(delta: delta)
         }.onEnded { _ in lastDragTranslation = .zero }
@@ -211,7 +230,8 @@ private struct TravelPlane: View {
             let to = trailCentroids[trailCentroids.count - 1]
             let planeCoord = Coordinate(
                 latitude: from.latitude + (to.latitude - from.latitude) * progress,
-                longitude: from.longitude + (to.longitude - from.longitude) * progress)
+                longitude: from.longitude + (to.longitude - from.longitude) * progress
+            )
             let planePoint = camera.project(planeCoord)
             let fromPt = camera.project(from)
             let toPt = camera.project(to)

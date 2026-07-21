@@ -47,17 +47,26 @@ private struct GeoJSONFeature: Decodable {
             throw PlaceLoader.LoaderError.malformedProperties(properties.id)
         }
         let centroid = Coordinate(
-            latitude: properties.centroid[1], longitude: properties.centroid[0])
+            latitude: properties.centroid[1],
+            longitude: properties.centroid[0]
+        )
         // GeoJSON bbox convention: [minLon, minLat, maxLon, maxLat]
         let bbox = BoundingBox(
-            minLatitude: properties.bbox[1], maxLatitude: properties.bbox[3],
+            minLatitude: properties.bbox[1],
+            maxLatitude: properties.bbox[3],
             minLongitude: properties.bbox[0],
-            maxLongitude: properties.bbox[2])
+            maxLongitude: properties.bbox[2]
+        )
         let kind = PlaceKind(rawValue: properties.kind) ?? .country
         let tiered = TieredGeometry(high: geometry?.polygons, mid: nil, low: nil)
         return Place(
-            id: properties.id, name: properties.name, kind: kind, centroid: centroid, bbox: bbox,
-            geometry: tiered)
+            id: properties.id,
+            name: properties.name,
+            kind: kind,
+            centroid: centroid,
+            bbox: bbox,
+            geometry: tiered
+        )
     }
 
     struct PlaceProperties: Decodable {

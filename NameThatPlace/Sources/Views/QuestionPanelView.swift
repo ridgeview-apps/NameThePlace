@@ -24,9 +24,13 @@ struct QuestionPanelView: View {
                 }
             }
         }.padding(20).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20)).shadow(
-            color: .black.opacity(0.12), radius: 16, x: 0, y: 4
+            color: .black.opacity(0.12),
+            radius: 16,
+            x: 0,
+            y: 4
         ).padding(.horizontal, 16).frame(maxWidth: 540).sensoryFeedback(
-            .success, trigger: answeredCorrectly
+            .success,
+            trigger: answeredCorrectly
         )
         .sensoryFeedback(.error, trigger: answeredIncorrectly)
     }
@@ -61,10 +65,12 @@ private struct AnswerButton: View {
                 maxWidth: .infinity
             )
             .padding(.vertical, 14).padding(.horizontal, 8).background(
-                fillColor, in: RoundedRectangle(cornerRadius: 12)
+                fillColor,
+                in: RoundedRectangle(cornerRadius: 12)
             ).overlay(RoundedRectangle(cornerRadius: 12).stroke(strokeColor, lineWidth: 1.5))
         }.buttonStyle(.plain).disabled(state != .unanswered).animation(
-            .easeInOut(duration: 0.2), value: state
+            .easeInOut(duration: 0.2),
+            value: state
         )
         .keyframeAnimator(initialValue: CGFloat(0), trigger: isShaking) { view, offset in
             view.offset(x: offset)
