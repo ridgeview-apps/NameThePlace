@@ -85,26 +85,62 @@ import Observation
         zoomScale = newScale
     }
 
-    /// Animates the camera from a departing place to an arriving place, briefly showing
-    /// both places simultaneously before zooming in on the destination.
+    /// Animates the camera from a departing place to an arriving place in a single
+    /// continuous arc — no stop between zoom-out and zoom-in.
     ///
-    /// When `departing` is nil (first node) or the union frame is not meaningfully wider
-    /// than the arriving frame, falls through to a plain `animateTo`.
-    ///
-    /// TODO: Replace the two-phase approach with a single continuous arc once animation
-    /// timing is being tuned holistically (route trail, markers, etc.).
+    /// The zoom schedule is a parabolic dip in log space: it hits the union-bbox zoom
+    /// at t=0.5 and arrives at the destination zoom at t=1. For close/adjacent hops
+    /// where the dip is negligible, falls through to a plain `animateTo`.
     func travelTo(_ arriving: BoundingBox, from departing: BoundingBox? = nil) async {
         guard let departing else {
-            await animateTo(arriving, duration: 1.2)
+            await animateTo(arriving, duration: 1.4)
             return
         }
+
+        let (endCenter, endZoom) = frameParameters(for: arriving)
+
         let union = BoundingBox(
             minLatitude: min(departing.minLatitude, arriving.minLatitude),
             maxLatitude: max(departing.maxLatitude, arriving.maxLatitude),
             minLongitude: min(departing.minLongitude, arriving.minLongitude),
             maxLongitude: max(departing.maxLongitude, arriving.maxLongitude))
-        await animateTo(union, paddingFraction: 0.2, duration: 0.7)
-        await animateTo(arriving, duration: 1.0)
+        let (_, unionZoom) = frameParameters(for: union, paddingFraction: 0.2)
+
+        let startLat = center.latitude
+        let startLon = center.longitude
+        let logStart = log(zoomScale)
+        let logEnd = log(endZoom)
+        let logUnion = log(unionZoom)
+        // How much the log-zoom dips below the linear baseline at t=0.5.
+        // Always ≤ 0 (union bbox is wider than either frame, so its zoom is lower).
+        let dip = logUnion - (logStart + logEnd) / 2.0
+
+        // Only use the arc when the union bbox is meaningfully wider than BOTH individual
+        // frames — i.e. the pullback is genuine. If the union is already close to one of
+        // the two frames (adjacent hops, large→small country moves), skip the arc and let
+        // animateTo do a smooth direct transition instead.
+        guard min(logStart, logEnd) - logUnion > 0.5 else {
+            await animateTo(arriving, duration: 1.4)
+            return
+        }
+
+        let duration = 2.0
+        let startDate = Date()
+
+        while true {
+            let elapsed = Date().timeIntervalSince(startDate)
+            guard elapsed < duration else { break }
+            let t = easeInOut(elapsed / duration)
+            center = Coordinate(
+                latitude: startLat + (endCenter.latitude - startLat) * t,
+                longitude: startLon + (endCenter.longitude - startLon) * t)
+            // Parabola 4t(1−t) peaks at 1.0 when t=0.5, guaranteeing the zoom
+            // reaches exactly unionZoom at the arc's midpoint.
+            zoomScale = exp(logStart + (logEnd - logStart) * t + dip * 4.0 * t * (1.0 - t))
+            try? await Task.sleep(nanoseconds: 16_000_000)
+        }
+        center = endCenter
+        zoomScale = endZoom
     }
 
     /// Smoothly animates the camera to frame `bbox` over `duration` seconds.
