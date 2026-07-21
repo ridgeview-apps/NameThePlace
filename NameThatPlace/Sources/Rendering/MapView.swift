@@ -48,18 +48,23 @@ struct MapView: View {
                             drawCountryPulse(context: context, place: place, date: timeline.date)
                         }
                     }
+                    .allowsHitTesting(false)
                 }
             }.overlay {
                 TravelPlane(
                     camera: camera,
                     trailCentroids: trailCentroids,
-                    progress: camera.trailRevealProgress)
+                    progress: camera.trailRevealProgress
+                )
+                .allowsHitTesting(false)
             }.overlay {
                 if let centroid = trailCentroids.last {
                     CurrentPlaceMarker(
                         camera: camera, centroid: centroid, ringPulses: pulseStyle == .capital
                     ).id(
-                        "\(centroid.latitude),\(centroid.longitude)")
+                        "\(centroid.latitude),\(centroid.longitude)"
+                    )
+                    .allowsHitTesting(false)
                 }
             }
         }.ignoresSafeArea()
