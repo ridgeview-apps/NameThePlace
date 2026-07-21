@@ -50,6 +50,11 @@ struct MapView: View {
                     }
                 }
             }.overlay {
+                TravelPlane(
+                    camera: camera,
+                    trailCentroids: trailCentroids,
+                    progress: camera.trailRevealProgress)
+            }.overlay {
                 if let centroid = trailCentroids.last {
                     CurrentPlaceMarker(
                         camera: camera, centroid: centroid, ringPulses: pulseStyle == .capital
@@ -184,6 +189,37 @@ struct MapView: View {
             lastMagnification = value.magnification
             camera.applyZoom(scale: Double(delta), anchor: value.startLocation)
         }.onEnded { _ in lastMagnification = 1.0 }
+    }
+}
+
+/// Airplane icon that rides the tip of the trail segment as it reveals during node-to-node travel.
+/// Fades in quickly after departure and fades out before arrival so it never overlaps the
+/// destination marker.
+private struct TravelPlane: View {
+    let camera: CameraState
+    let trailCentroids: [Coordinate]
+    let progress: Double
+
+    var body: some View {
+        if trailCentroids.count >= 2, progress > 0, progress < 1.0 {
+            let from = trailCentroids[trailCentroids.count - 2]
+            let to = trailCentroids[trailCentroids.count - 1]
+            let planeCoord = Coordinate(
+                latitude: from.latitude + (to.latitude - from.latitude) * progress,
+                longitude: from.longitude + (to.longitude - from.longitude) * progress)
+            let planePoint = camera.project(planeCoord)
+            let fromPt = camera.project(from)
+            let toPt = camera.project(to)
+            let angle = Angle(radians: atan2(toPt.y - fromPt.y, toPt.x - fromPt.x))
+            let opacity = min(1.0, min(progress / 0.12, (1.0 - progress) / 0.08))
+            Image(systemName: "airplane")
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 1)
+                .rotationEffect(angle)
+                .opacity(opacity)
+                .position(planePoint)
+        }
     }
 }
 
