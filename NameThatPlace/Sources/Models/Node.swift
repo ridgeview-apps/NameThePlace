@@ -19,6 +19,9 @@ struct Node: Codable, Sendable {
     let cameraOverride: CameraFrame?
     /// When set, restricts distractor selection to this explicit pool instead of the default nearest-N algorithm.
     let distractorPoolOverride: [String]?
+    /// Place IDs to exclude from the distractor pool, applied before the nearest-N algorithm.
+    /// Use for geographically misleading neighbours (e.g. exclude Vatican from Italy's pool and vice versa).
+    let distractorExcludeIds: [String]?
     /// Place IDs whose polygons should be highlighted as geographic context during this question (e.g. the parent country for a capital question).
     let contextPlaceIds: [String]?
 }

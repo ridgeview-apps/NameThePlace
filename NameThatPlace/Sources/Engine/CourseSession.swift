@@ -206,9 +206,11 @@ enum SessionState: Equatable {
         if let overrideIds = node.distractorPoolOverride {
             return overrideIds.compactMap { places[$0] }
         }
-        // Exclude the correct place and the immediately-previous node's place (recency window = 1).
+        // Exclude the correct place, the immediately-previous node's place (recency window = 1),
+        // and any explicitly blacklisted place IDs for this node.
         var excluded: Set<String> = [place.id]
         if let recent = recentlyAnsweredPlaceId { excluded.insert(recent) }
+        node.distractorExcludeIds?.forEach { excluded.insert($0) }
         return places.values.filter { $0.kind == place.kind && !excluded.contains($0.id) }.sorted {
             euclideanDistance(from: place.centroid, to: $0.centroid)
                 < euclideanDistance(from: place.centroid, to: $1.centroid)

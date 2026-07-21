@@ -76,11 +76,13 @@
     },
     {
       "placeId": "ITA",
-      "questionType": "mcqCountryName"
+      "questionType": "mcqCountryName",
+      "distractorExcludeIds": ["VAT"]
     },
     {
       "placeId": "VAT",
       "questionType": "mcqCountryName",
+      "distractorExcludeIds": ["ITA"],
       "cameraOverride": {
         "bbox": {
           "minLatitude": 41.82,
