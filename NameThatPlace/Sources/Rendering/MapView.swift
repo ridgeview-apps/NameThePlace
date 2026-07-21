@@ -15,6 +15,7 @@ struct MapView: View {
     let backgroundPlaces: [Place]
     var camera: CameraState
     var pulseStyle: MapPulseStyle
+    var showContextLabels: Bool
 
     @State private var lastDragTranslation: CGSize = .zero
     @State private var lastMagnification: CGFloat = 1.0
@@ -38,6 +39,7 @@ struct MapView: View {
                 drawTrail(context: context)
                 drawVisitedIcons(context: context)
                 drawVisitedLabels(context: context)
+                if showContextLabels { drawContextLabels(context: context) }
             }.gesture(dragGesture).simultaneousGesture(magnifyGesture).onAppear {
                 camera.viewportSize = geo.size
             }
@@ -220,6 +222,32 @@ struct MapView: View {
             context.fill(
                 Path(roundedRect: pillRect, cornerRadius: 4),
                 with: .color(.black.opacity(0.45))
+            )
+            context.draw(resolved, at: pt, anchor: .center)
+        }
+    }
+
+    private func drawContextLabels(context: GraphicsContext) {
+        for place in places {
+            guard visualStates[place.id] == .context else { continue }
+            let pt = camera.project(place.pinCoordinate)
+            let resolved = context.resolve(
+                Text(place.name)
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(Color.white.opacity(0.85))
+            )
+            let textSize = resolved.measure(in: CGSize(width: 200, height: 40))
+            let hPad: CGFloat = 5
+            let vPad: CGFloat = 2.5
+            let pillRect = CGRect(
+                x: pt.x - textSize.width / 2 - hPad,
+                y: pt.y - textSize.height / 2 - vPad,
+                width: textSize.width + hPad * 2,
+                height: textSize.height + vPad * 2
+            )
+            context.fill(
+                Path(roundedRect: pillRect, cornerRadius: 4),
+                with: .color(.black.opacity(0.30))
             )
             context.draw(resolved, at: pt, anchor: .center)
         }

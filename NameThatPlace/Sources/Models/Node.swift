@@ -1,6 +1,9 @@
 import Foundation
 
-enum QuestionType: String, Codable, Sendable { case mcqCountryName }
+enum QuestionType: String, Codable, Sendable {
+    case mcqCountryName
+    case mcqCapitalName
+}
 
 /// Explicit camera framing for a node, overriding the default bbox-derived frame.
 struct CameraFrame: Codable, Sendable {
@@ -16,4 +19,6 @@ struct Node: Codable, Sendable {
     let cameraOverride: CameraFrame?
     /// When set, restricts distractor selection to this explicit pool instead of the default nearest-N algorithm.
     let distractorPoolOverride: [String]?
+    /// Place IDs whose polygons should be highlighted as geographic context during this question (e.g. the parent country for a capital question).
+    let contextPlaceIds: [String]?
 }

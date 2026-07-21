@@ -1,0 +1,28 @@
+{
+  "id": "europe-capitals-v1",
+  "title": "Capitals of Europe",
+  "region": "europe",
+  "placesResource": "europe-places",
+  "nodes": [
+    { "placeId": "ISL-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["ISL"] },
+    { "placeId": "IRL-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["IRL"] },
+    { "placeId": "GBR-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["GBR"] },
+    { "placeId": "PRT-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["PRT"] },
+    { "placeId": "ESP-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["ESP"] },
+    { "placeId": "FRA-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["FRA"] },
+    { "placeId": "BEL-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["BEL"] },
+    { "placeId": "NLD-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["NLD"] },
+    { "placeId": "DEU-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["DEU"] },
+    { "placeId": "CHE-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["CHE"] },
+    { "placeId": "AUT-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["AUT"] },
+    { "placeId": "ITA-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["ITA"] },
+    { "placeId": "DNK-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["DNK"] },
+    { "placeId": "NOR-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["NOR"] },
+    { "placeId": "SWE-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["SWE"] },
+    { "placeId": "FIN-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["FIN"] },
+    { "placeId": "POL-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["POL"] },
+    { "placeId": "CZE-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["CZE"] },
+    { "placeId": "SVK-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["SVK"] },
+    { "placeId": "HUN-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["HUN"] }
+  ]
+}

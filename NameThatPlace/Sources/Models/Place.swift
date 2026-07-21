@@ -62,7 +62,19 @@ struct Place: Identifiable, Sendable {
     /// Visual center of the place for label and trail purposes.
     /// Required for countries (enforced at load time); nil for capitals/cities (pin IS the centroid).
     let labelAnchor: Coordinate?
+    /// ISO 3166-1 alpha-2 country code (e.g. "DE"). Present on country places; nil otherwise.
+    let isoAlpha2: String?
 
     /// The map pin coordinate: labelAnchor for countries, centroid for capitals/cities.
     var pinCoordinate: Coordinate { labelAnchor ?? centroid }
+
+    /// Unicode flag emoji derived from isoAlpha2 (e.g. "DE" → "🇩🇪"), or nil if unavailable.
+    var flagEmoji: String? {
+        guard let code = isoAlpha2, code.count == 2 else { return nil }
+        let scalars = code.uppercased().unicodeScalars.compactMap {
+            Unicode.Scalar($0.value + 127397)
+        }
+        guard scalars.count == 2 else { return nil }
+        return scalars.map(String.init).joined()
+    }
 }

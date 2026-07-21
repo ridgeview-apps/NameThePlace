@@ -26,7 +26,8 @@ struct RootView: View {
                 trailCentroids: session?.trailCentroids ?? [],
                 backgroundPlaces: filteredBackgroundPlaces,
                 camera: camera,
-                pulseStyle: mapPulseStyle
+                pulseStyle: mapPulseStyle,
+                showContextLabels: session?.showContextLabels ?? false
             )
 
             if selectedCourseResource == nil {
@@ -85,6 +86,7 @@ struct RootView: View {
         else { return .none }
         switch question.node.questionType {
         case .mcqCountryName: return .country
+        case .mcqCapitalName: return .capital
         }
     }
 
@@ -100,6 +102,7 @@ struct RootView: View {
         for place in mapPlaces { states[place.id] = .neutral }
         guard let session else { return states }
         if let id = session.currentPlace?.id { states[id] = .current }
+        for id in session.contextPlaceIds { states[id] = .context }
         for id in session.correctPlaceIds { states[id] = .visitedCorrect }
         for id in session.missedPlaceIds { states[id] = .visitedMissed }
         return states

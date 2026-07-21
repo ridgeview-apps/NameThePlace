@@ -8,6 +8,7 @@ struct Question: Sendable {
     var prompt: String {
         switch node.questionType {
         case .mcqCountryName: "Name the country"
+        case .mcqCapitalName: "Name the capital"
         }
     }
 

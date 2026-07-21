@@ -7,4 +7,16 @@ struct Course: Identifiable, Codable, Sendable {
     /// Bundle resource name (no extension) of the GeoJSON places file for this course.
     let placesResource: String
     let nodes: [Node]
+    /// When true, context place name labels are shown on-map during questions (e.g. country name during a capital question).
+    let showContextLabels: Bool
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        title = try c.decode(String.self, forKey: .title)
+        region = try c.decode(String.self, forKey: .region)
+        placesResource = try c.decode(String.self, forKey: .placesResource)
+        nodes = try c.decode([Node].self, forKey: .nodes)
+        showContextLabels = try c.decodeIfPresent(Bool.self, forKey: .showContextLabels) ?? false
+    }
 }

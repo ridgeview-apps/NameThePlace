@@ -3,7 +3,11 @@ import SwiftUI
 struct CourseSelectView: View {
     let onSelect: (String) -> Void
 
-    private static let courseResources = ["europe-countries", "south-america-countries"]
+    private static let courseResources = [
+        "europe-countries",
+        "europe-capitals",
+        "south-america-countries"
+    ]
 
     @State private var courses: [(resource: String, course: Course)] = []
 
@@ -22,10 +26,8 @@ struct CourseSelectView: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(entry.course.title).font(.headline).foregroundStyle(.primary)
-                                Text("\(entry.course.nodes.count) countries").font(.subheadline)
-                                    .foregroundStyle(
-                                        .secondary
-                                    )
+                                Text("\(entry.course.nodes.count) questions").font(.subheadline)
+                                    .foregroundStyle(.secondary)
                             }
                             Spacer()
                             Image(systemName: "chevron.right").foregroundStyle(.tertiary)

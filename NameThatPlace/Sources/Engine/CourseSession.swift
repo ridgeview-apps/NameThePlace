@@ -135,6 +135,8 @@ enum SessionState: Equatable {
 
     var courseTitle: String { course.title }
     var totalNodeCount: Int { course.nodes.count }
+    var showContextLabels: Bool { course.showContextLabels }
+    var contextPlaceIds: [String] { currentNode?.contextPlaceIds ?? [] }
 
     /// Place names for nodes the player answered incorrectly, in route order.
     var missedPlaceNames: [String] {
