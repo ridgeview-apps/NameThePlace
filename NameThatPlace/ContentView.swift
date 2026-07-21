@@ -17,7 +17,7 @@ struct RootView: View {
         ZStack(alignment: .bottom) {
             MapView(
                 places: mapPlaces, visualStates: visualStates, trailCentroids: session?.trailCentroids ?? [],
-                backgroundPlaces: filteredBackgroundPlaces, camera: camera)
+                backgroundPlaces: filteredBackgroundPlaces, camera: camera, pulseStyle: mapPulseStyle)
 
             if selectedCourseResource == nil {
                 CourseSelectView { resource in
@@ -53,6 +53,13 @@ struct RootView: View {
     }
 
     // MARK: - Derived state
+
+    private var mapPulseStyle: MapPulseStyle {
+        guard let session, isPanelVisible(session.state), let question = session.currentQuestion else { return .none }
+        switch question.node.questionType {
+        case .mcqCountryName: return .country
+        }
+    }
 
     /// Background layer with course countries removed so their higher-resolution
     /// course polygons render cleanly without the 110m background shape showing through.

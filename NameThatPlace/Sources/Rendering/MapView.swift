@@ -1,5 +1,11 @@
 import SwiftUI
 
+/// Controls which pulse effect is shown on the current-question place.
+/// - `country`: the polygon breathes (use for "Name the country" questions).
+/// - `capital`: the marker ring ripples (use for "Name the capital" questions).
+/// - `none`: no pulse (during travel or when no question is active).
+enum MapPulseStyle { case country, capital, none }
+
 struct MapView: View {
     let places: [Place]
     let visualStates: [String: PlaceVisualState]
@@ -8,6 +14,7 @@ struct MapView: View {
     /// World-scale context layer rendered under course countries for geographic orientation.
     let backgroundPlaces: [Place]
     var camera: CameraState
+    var pulseStyle: MapPulseStyle
 
     @State private var lastDragTranslation: CGSize = .zero
     @State private var lastMagnification: CGFloat = 1.0
@@ -30,9 +37,21 @@ struct MapView: View {
                 drawPlaces(context: context)
                 drawTrail(context: context)
                 drawVisitedIcons(context: context)
-                drawCurrentMarker(context: context)
             }.gesture(dragGesture).simultaneousGesture(magnifyGesture).onAppear { camera.viewportSize = geo.size }
-                .onChange(of: geo.size) { _, size in camera.viewportSize = size }
+                .onChange(of: geo.size) { _, size in camera.viewportSize = size }.overlay {
+                    // Country pulse: separate canvas so main canvas isn't forced to 60 fps when idle.
+                    if let place = currentPlace, pulseStyle == .country {
+                        TimelineView(.animation) { timeline in
+                            Canvas { context, _ in drawCountryPulse(context: context, place: place, date: timeline.date)
+                            }
+                        }
+                    }
+                }.overlay {
+                    if let centroid = trailCentroids.last {
+                        CurrentPlaceMarker(camera: camera, centroid: centroid, ringPulses: pulseStyle == .capital).id(
+                            "\(centroid.latitude),\(centroid.longitude)")
+                    }
+                }
         }.ignoresSafeArea()
     }
 
@@ -107,6 +126,19 @@ struct MapView: View {
             path, with: .color(.white.opacity(0.7)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [5, 7]))
     }
 
+    private var currentPlace: Place? { places.first { visualStates[$0.id] == .current } }
+
+    private func drawCountryPulse(context: GraphicsContext, place: Place, date: Date) {
+        let period = 2.0
+        let t = date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: period) / period
+        // Sine wave starting at 0, peaking at 0.5s, returning to 0 at 1s, then repeating.
+        let alpha = (sin(t * .pi * 2 - .pi / 2) * 0.5 + 0.5) * 0.28
+        for polygon in place.geometry.polygons(forZoomScale: camera.zoomScale) {
+            let path = makePath(for: polygon)
+            context.fill(path, with: .color(.white.opacity(alpha)), style: FillStyle(eoFill: true))
+        }
+    }
+
     private func drawVisitedIcons(context: GraphicsContext) {
         for place in places {
             let state = visualStates[place.id] ?? .neutral
@@ -120,19 +152,6 @@ struct MapView: View {
                 Text(Image(systemName: symbolName)).font(.system(size: 11, weight: .bold)).foregroundStyle(Color.white),
                 at: point, anchor: .center)
         }
-    }
-
-    private func drawCurrentMarker(context: GraphicsContext) {
-        guard let centroid = trailCentroids.last else { return }
-        let point = camera.project(centroid)
-        let outerR: CGFloat = 8
-        let innerR: CGFloat = 5
-        context.fill(
-            Path(ellipseIn: CGRect(x: point.x - outerR, y: point.y - outerR, width: outerR * 2, height: outerR * 2)),
-            with: .color(.white))
-        context.fill(
-            Path(ellipseIn: CGRect(x: point.x - innerR, y: point.y - innerR, width: innerR * 2, height: innerR * 2)),
-            with: .color(.orange))
     }
 
     // MARK: - Gestures
@@ -153,5 +172,30 @@ struct MapView: View {
             lastMagnification = value.magnification
             camera.applyZoom(scale: Double(delta), anchor: value.startLocation)
         }.onEnded { _ in lastMagnification = 1.0 }
+    }
+}
+
+/// Animated marker for the current-question place: a static white/orange dot with a
+/// looping pulse ring. Rendered as a SwiftUI overlay so it can use withAnimation.
+private struct CurrentPlaceMarker: View {
+    let camera: CameraState
+    let centroid: Coordinate
+    let ringPulses: Bool
+    @State private var isPulsing = false
+
+    var body: some View {
+        let point = camera.project(centroid)
+        ZStack {
+            if ringPulses {
+                Circle().stroke(Color.white.opacity(0.8), lineWidth: 2).frame(width: 16, height: 16).scaleEffect(
+                    isPulsing ? 2.8 : 1.0
+                ).opacity(isPulsing ? 0 : 1)
+            }
+            Circle().fill(.white).frame(width: 16, height: 16)
+            Circle().fill(.orange).frame(width: 10, height: 10)
+        }.position(point).onAppear {
+            guard ringPulses else { return }
+            withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) { isPulsing = true }
+        }
     }
 }
