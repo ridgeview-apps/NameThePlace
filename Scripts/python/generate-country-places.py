@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+"""
+Generates NameThatPlace GeoJSON place files for country-level courses.
+
+Downloads Natural Earth admin-0 country polygons and, optionally, admin-0
+capital points from the populated-places dataset.
+
+Resolution:
+    50m by default (ne_50m_admin_0_countries). This gives clean, recognisable
+    shapes at country-zoom levels without the vertex count of 10m data, which
+    causes jitter during pan/zoom. Override per-region with "resolution": "10m"
+    if a region genuinely needs higher detail.
+
+No polygon simplification is applied — see design doc §4 topology rule.
+
+Overseas territories are filtered by checking whether each MultiPolygon part's
+centroid falls within any of the clip_regions. Use multiple regions to handle
+countries whose relevant parts are not all in one contiguous area (e.g. Iceland
+is far from mainland Europe).
+
+Usage:
+    python3 Scripts/python/generate-country-places.py <region>
+
+Regions: europe, south-america
+
+After running, review labelAnchor values (sourced from Natural Earth LABEL_X/
+LABEL_Y) and adjust manually for any that look off. Re-running will overwrite.
+If a country or capital is missing from Natural Earth, add it to
+MANUAL_CAPITALS or MANUAL_GEOMETRIES below.
+"""
+
+import json, os, sys
+from urllib.request import urlopen
+from geojson_format import write_geojson
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+
+NE_COUNTRIES_URLS = {
+    "50m": (
+        "https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
+        "/master/geojson/ne_50m_admin_0_countries.geojson"
+    ),
+    "10m": (
+        "https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
+        "/master/geojson/ne_10m_admin_0_countries.geojson"
+    ),
+}
+NE_PLACES_URL = (
+    "https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
+    "/master/geojson/ne_10m_populated_places.geojson"
+)
+
+# ── Region configuration ──────────────────────────────────────────────────────
+#
+# adm0_ids:         Natural Earth ADM0_A3 codes. Use these, not ISO_A3 — France
+#                   and Norway have ISO_A3 = -99 in Natural Earth data.
+# resolution:       "50m" (default) or "10m". Use 50m for country-level courses.
+# include_capitals: emit a capital entry (kind: capital) for each country.
+# skip_cap_ids:     countries whose capital entry should be omitted; typically
+#                   self-referential city-states (Vatican).
+# cap_label_dir:    labelDirection overrides for specific capital entries (keyed
+#                   by country ADM0_A3). Defaults to "below" when absent.
+# cap_name_overrides: English name replacements for capitals that Natural Earth
+#                   stores in local language (keyed by country ADM0_A3).
+# clip_regions:     list of [minLon, minLat, maxLon, maxLat]. A MultiPolygon
+#                   part is kept if its centroid falls inside ANY of these
+#                   regions. Use multiple regions to retain geographically
+#                   separated parts of a country (e.g. Iceland vs mainland EU)
+#                   while still excluding distant overseas territories.
+# exclude_regions:  list of [minLon, minLat, maxLon, maxLat]. A part whose
+#                   centroid falls in ANY of these is always dropped, even if
+#                   it passed clip_regions. Use for remote territories that
+#                   slip through the clip (e.g. Jan Mayen for Norway).
+
+REGIONS = {
+    "europe": {
+        "output": "../../NameThatPlace/Resources/europe-places.geojson",
+        "adm0_ids": [
+            "AUT", "BEL", "CHE", "CZE", "DEU", "DNK", "ESP", "AND",
+            "FIN", "FRA", "LUX", "GBR", "HUN", "IRL", "ISL", "ITA",
+            "VAT", "NLD", "NOR", "POL", "PRT", "SVK", "SWE",
+        ],
+        "include_capitals": True,
+        "skip_cap_ids": {"VAT"},  # Vatican is self-referential; no capital entry
+        "cap_label_dir": {"SVK": "right"},  # Bratislava: avoids overlap with Vienna
+        "cap_name_overrides": {
+            "DNK": "Copenhagen",       # Natural Earth uses 'København'
+            "AND": "Andorra la Vella", # Natural Earth uses 'Andorra'
+            "LUX": "Luxembourg City",  # disambiguates from the country name
+        },
+        "clip_regions": [
+            [-11.0, 34.0, 50.0, 72.0],  # mainland Europe (incl. Balearics, not Azores/Canaries)
+            [-26.0, 62.0, -12.0, 68.0], # Iceland
+        ],
+        "exclude_regions": [
+            [-11.0, 70.0, -7.0, 73.0],  # Jan Mayen (Norwegian territory, too remote for framing)
+        ],
+    },
+    "south-america": {
+        "output": "../../NameThatPlace/Resources/south-america-places.geojson",
+        "adm0_ids": [
+            "ARG", "BOL", "BRA", "CHL", "COL", "ECU",
+            "GUY", "PER", "PRY", "SUR", "URY", "VEN",
+        ],
+        "include_capitals": False,
+        "clip_regions": [
+            [-82.0, -56.0, -34.0, 13.0],  # South American mainland
+        ],
+    },
+}
+
+# Manual fallbacks — used when Natural Earth populated-places lacks a capital
+# entry for a given country. Keyed by ADM0_A3.
+MANUAL_CAPITALS = {
+    # "XYZ": {"name": "...", "lon": 0.0, "lat": 0.0},
+}
+
+
+# ── Geometry helpers ──────────────────────────────────────────────────────────
+
+def _ring_2d(ring):
+    return [[round(c[0], 6), round(c[1], 6)] for c in ring]
+
+
+def _keep_part(poly_coords, clip_regions, exclude_regions):
+    ext = poly_coords[0]
+    lons = [c[0] for c in ext]
+    lats = [c[1] for c in ext]
+    cx = (min(lons) + max(lons)) / 2
+    cy = (min(lats) + max(lats)) / 2
+    in_clip = any(r[0] <= cx <= r[2] and r[1] <= cy <= r[3] for r in clip_regions)
+    if not in_clip:
+        return False
+    if exclude_regions and any(r[0] <= cx <= r[2] and r[1] <= cy <= r[3] for r in exclude_regions):
+        return False
+    return True
+
+
+def clean_geom(geom, clip_regions, exclude_regions):
+    """Strip 3-D coords; remove MultiPolygon parts outside clip_regions or inside exclude_regions."""
+    t = geom["type"]
+    if t == "Polygon":
+        return {"type": "Polygon", "coordinates": [_ring_2d(r) for r in geom["coordinates"]]}
+    if t == "MultiPolygon":
+        kept = [
+            [_ring_2d(r) for r in poly]
+            for poly in geom["coordinates"]
+            if _keep_part(poly, clip_regions, exclude_regions)
+        ]
+        if not kept:
+            kept = [[_ring_2d(r) for r in geom["coordinates"][0]]]
+        if len(kept) == 1:
+            return {"type": "Polygon", "coordinates": kept[0]}
+        return {"type": "MultiPolygon", "coordinates": kept}
+    return geom
+
+
+def bbox_of(geom):
+    coords = []
+    if geom["type"] == "Polygon":
+        for r in geom["coordinates"]:
+            coords.extend(r)
+    else:
+        for poly in geom["coordinates"]:
+            for r in poly:
+                coords.extend(r)
+    lons = [c[0] for c in coords]
+    lats = [c[1] for c in coords]
+    return [min(lons), min(lats), max(lons), max(lats)]
+
+
+def _get(props, *keys, default=None):
+    """Try multiple property name variants (Natural Earth uses inconsistent casing)."""
+    for k in keys:
+        v = props.get(k)
+        if v is not None and v != "" and v != "-99" and v != -99:
+            return v
+    return default
+
+
+# ── Main ──────────────────────────────────────────────────────────────────────
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] not in REGIONS:
+        sys.exit(f"Usage: {sys.argv[0]} <{'|'.join(REGIONS)}>")
+
+    region = REGIONS[sys.argv[1]]
+    clip_regions = region["clip_regions"]
+    exclude_regions = region.get("exclude_regions", [])
+    target_ids = set(region["adm0_ids"])
+    skip_caps = region.get("skip_cap_ids", set())
+    cap_label_dir = region.get("cap_label_dir", {})
+    cap_name_overrides = region.get("cap_name_overrides", {})
+    resolution = region.get("resolution", "50m")
+
+    # ── Download countries ────────────────────────────────────────────────────
+    url = NE_COUNTRIES_URLS[resolution]
+    size = "~4 MB" if resolution == "50m" else "~15 MB"
+    print(f"Downloading Natural Earth {resolution} admin-0 countries ({size})…")
+    try:
+        with urlopen(url, timeout=60) as resp:
+            countries_raw = json.load(resp)
+    except Exception as e:
+        sys.exit(f"Download failed: {e}")
+
+    country_lookup = {}
+    for feat in countries_raw["features"]:
+        p = feat.get("properties", {})
+        aid = _get(p, "ADM0_A3", "adm0_a3")
+        if aid in target_ids:
+            country_lookup[aid] = (feat, p)
+
+    # ── Download capitals (populated places) ─────────────────────────────────
+    caps_lookup = dict(MANUAL_CAPITALS)
+    if region.get("include_capitals"):
+        print("Downloading Natural Earth populated places (~5 MB)…")
+        try:
+            with urlopen(NE_PLACES_URL, timeout=60) as resp:
+                places_raw = json.load(resp)
+        except Exception as e:
+            sys.exit(f"Download failed: {e}")
+
+        for feat in places_raw["features"]:
+            p = feat.get("properties", {})
+            if _get(p, "FEATURECLA", "featurecla") != "Admin-0 capital":
+                continue
+            aid = _get(p, "ADM0_A3", "adm0_a3")
+            if aid not in target_ids or aid in caps_lookup:
+                continue
+            caps_lookup[aid] = {
+                "name": cap_name_overrides.get(aid, _get(p, "NAME", "name", default=aid)),
+                "lon":  round(float(p.get("LONGITUDE") or p.get("longitude")), 4),
+                "lat":  round(float(p.get("LATITUDE")  or p.get("latitude")),  4),
+            }
+
+    # ── Build features ────────────────────────────────────────────────────────
+    features = []
+    for aid in region["adm0_ids"]:
+        if aid not in country_lookup:
+            print(f"  ✗ {aid} — not found in Natural Earth data", file=sys.stderr)
+            continue
+
+        feat, p = country_lookup[aid]
+        geom = feat.get("geometry")
+        if not geom:
+            print(f"  ✗ {aid} — no geometry", file=sys.stderr)
+            continue
+
+        cg = clean_geom(geom, clip_regions, exclude_regions)
+        bb = bbox_of(cg)
+
+        name  = _get(p, "ADMIN", "admin", "NAME", "name", default=aid)
+        iso2  = _get(p, "ISO_A2", "iso_a2")
+
+        # labelAnchor: Natural Earth LABEL_X/LABEL_Y are human-curated visual centers.
+        # Review after running — adjust manually if any look off.
+        lx = _get(p, "LABEL_X", "label_x")
+        ly = _get(p, "LABEL_Y", "label_y")
+        label_anchor = (
+            [round(float(lx), 4), round(float(ly), 4)]
+            if lx is not None and ly is not None
+            else [round((bb[0] + bb[2]) / 2, 4), round((bb[1] + bb[3]) / 2, 4)]
+        )
+
+        # Centroid = capital city coordinates (see design doc §16)
+        cap_info = caps_lookup.get(aid)
+        if cap_info:
+            centroid = [cap_info["lon"], cap_info["lat"]]
+        else:
+            lon_raw = _get(p, "LONGITUDE", "longitude")
+            lat_raw = _get(p, "LATITUDE",  "latitude")
+            centroid = (
+                [round(float(lon_raw), 4), round(float(lat_raw), 4)]
+                if lon_raw is not None and lat_raw is not None
+                else label_anchor
+            )
+
+        country_props = {
+            "id": aid,
+            "name": name,
+            "kind": "country",
+            "centroid": centroid,
+            "bbox": [round(v, 6) for v in bb],
+            "labelAnchor": label_anchor,
+        }
+        if iso2:
+            country_props["isoAlpha2"] = iso2
+
+        features.append({"type": "Feature", "properties": country_props, "geometry": cg})
+
+        # Capital entry follows its country
+        if region.get("include_capitals") and aid not in skip_caps:
+            if not cap_info:
+                print(f"  ⚠ {aid} — no capital in populated places; skipping cap entry", file=sys.stderr)
+            else:
+                cap_props = {
+                    "id": f"{aid}-cap",
+                    "name": cap_info["name"],
+                    "kind": "capital",
+                    "centroid": [cap_info["lon"], cap_info["lat"]],
+                    "bbox": [
+                        round(cap_info["lon"] - 3.0, 4),
+                        round(cap_info["lat"] - 3.0, 4),
+                        round(cap_info["lon"] + 3.0, 4),
+                        round(cap_info["lat"] + 3.0, 4),
+                    ],
+                    "subtitle": name,
+                }
+                if iso2:
+                    cap_props["isoAlpha2"] = iso2
+                if aid in cap_label_dir:
+                    cap_props["labelDirection"] = cap_label_dir[aid]
+                features.append({"type": "Feature", "properties": cap_props, "geometry": None})
+
+        cap_note = f" + {cap_info['name']}" if cap_info and aid not in skip_caps and region.get("include_capitals") else ""
+        print(f"  ✓ {aid} ({name}){cap_note}")
+
+    missing = [a for a in region["adm0_ids"] if a not in country_lookup]
+    for a in missing:
+        print(f"  ✗ {a} — missing from Natural Earth data", file=sys.stderr)
+
+    if not features:
+        sys.exit("No features generated.")
+
+    out = os.path.abspath(os.path.join(SCRIPT_DIR, region["output"]))
+    write_geojson({"type": "FeatureCollection", "features": features}, out)
+    print(f"\nWrote {len(features)} features → {out}")
+    print("Review labelAnchor values and adjust manually in the GeoJSON if any look off.")
+    print("Rebuild in Xcode to pick up updated geometry.")
+
+
+if __name__ == "__main__":
+    main()
