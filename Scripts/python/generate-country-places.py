@@ -109,6 +109,13 @@ REGIONS = {
     },
 }
 
+# ISO 3166-1 alpha-2 overrides for countries where Natural Earth ISO_A2 = -99.
+# Same data issue as ISO_A3 = -99 (documented in design doc §16). Keyed by ADM0_A3.
+ISO2_OVERRIDES = {
+    "FRA": "FR",
+    "NOR": "NO",
+}
+
 # Manual fallbacks — used when Natural Earth populated-places lacks a capital
 # entry for a given country. Keyed by ADM0_A3.
 MANUAL_CAPITALS = {
@@ -250,7 +257,7 @@ def main():
         bb = bbox_of(cg)
 
         name  = _get(p, "ADMIN", "admin", "NAME", "name", default=aid)
-        iso2  = _get(p, "ISO_A2", "iso_a2")
+        iso2  = _get(p, "ISO_A2", "iso_a2") or ISO2_OVERRIDES.get(aid)
 
         # labelAnchor: Natural Earth LABEL_X/LABEL_Y are human-curated visual centers.
         # Review after running — adjust manually if any look off.

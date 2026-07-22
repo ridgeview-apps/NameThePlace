@@ -204,8 +204,10 @@ struct MapView: View {
 
             let pinPt = camera.project(place.pinCoordinate)
 
+            let label =
+                place.flagEmoji.map { "\($0) \(place.visitedLabel)" } ?? place.visitedLabel
             let resolved = context.resolve(
-                Text(place.visitedLabel)
+                Text(label)
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(Color.white)
             )

@@ -377,7 +377,8 @@
         "kind": "country",
         "centroid": [2.3314, 48.8686],
         "bbox": [-4.7625, 41.384912, 9.556445, 51.097119],
-        "labelAnchor": [2.5523, 46.6961]
+        "labelAnchor": [2.5523, 46.6961],
+        "isoAlpha2": "FR"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -402,7 +403,8 @@
         "kind": "capital",
         "centroid": [2.3314, 48.8686],
         "bbox": [-0.6686, 45.8686, 5.3314, 51.8686],
-        "subtitle": "France"
+        "subtitle": "France",
+        "isoAlpha2": "FR"
       },
       "geometry": null
     },
@@ -773,7 +775,8 @@
         "kind": "country",
         "centroid": [10.748, 59.9186],
         "bbox": [4.799023, 58.020947, 30.960645, 71.14209],
-        "labelAnchor": [9.68, 61.3571]
+        "labelAnchor": [9.68, 61.3571],
+        "isoAlpha2": "NO"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -855,7 +858,8 @@
         "kind": "capital",
         "centroid": [10.748, 59.9186],
         "bbox": [7.748, 56.9186, 13.748, 62.9186],
-        "subtitle": "Norway"
+        "subtitle": "Norway",
+        "isoAlpha2": "NO"
       },
       "geometry": null
     },
