@@ -4,29 +4,15 @@
   "region": "europe",
   "placesResource": "europe-places",
   "nodes": [
-    {
-      "placeId": "ISL",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "IRL",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "GBR",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "PRT",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "ESP",
-      "questionType": "mcqCountryName"
-    },
+    { "placeId": "ISL", "questionType": "mcqCountryName" },
+    { "placeId": "IRL", "questionType": "mcqCountryName" },
+    { "placeId": "GBR", "questionType": "mcqCountryName" },
+    { "placeId": "PRT", "questionType": "mcqCountryName" },
+    { "placeId": "ESP", "questionType": "mcqCountryName" },
     {
       "placeId": "AND",
       "questionType": "mcqCountryName",
+      "distractorExcludeIds": ["FRA", "ESP"],
       "cameraOverride": {
         "bbox": {
           "minLatitude": 42.1,
@@ -37,47 +23,39 @@
         "paddingFraction": 0.1
       }
     },
+    { "placeId": "FRA", "questionType": "mcqCountryName" },
     {
-      "placeId": "FRA",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "LUX",
+      "placeId": "MCO",
       "questionType": "mcqCountryName",
+      "distractorExcludeIds": ["FRA", "ITA"],
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 48.9,
-          "maxLatitude": 50.7,
-          "minLongitude": 4.8,
-          "maxLongitude": 7.3
+          "minLatitude": 43.4,
+          "maxLatitude": 44.2,
+          "minLongitude": 6.8,
+          "maxLongitude": 8.1
         },
         "paddingFraction": 0.1
       }
     },
     {
-      "placeId": "BEL",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "NLD",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "DEU",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "CHE",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "AUT",
-      "questionType": "mcqCountryName"
-    },
-    {
       "placeId": "ITA",
       "questionType": "mcqCountryName",
-      "distractorExcludeIds": ["VAT"]
+      "distractorExcludeIds": ["VAT", "SMR"]
+    },
+    {
+      "placeId": "SMR",
+      "questionType": "mcqCountryName",
+      "distractorExcludeIds": ["ITA"],
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": 43.5,
+          "maxLatitude": 44.4,
+          "minLongitude": 11.8,
+          "maxLongitude": 13.2
+        },
+        "paddingFraction": 0.1
+      }
     },
     {
       "placeId": "VAT",
@@ -94,36 +72,75 @@
       }
     },
     {
-      "placeId": "DNK",
-      "questionType": "mcqCountryName"
+      "placeId": "MLT",
+      "questionType": "mcqCountryName",
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": 35.5,
+          "maxLatitude": 36.5,
+          "minLongitude": 13.8,
+          "maxLongitude": 15.1
+        },
+        "paddingFraction": 0.1
+      }
     },
+    { "placeId": "GRC", "questionType": "mcqCountryName" },
+    { "placeId": "CYP", "questionType": "mcqCountryName" },
+    { "placeId": "ALB", "questionType": "mcqCountryName" },
+    { "placeId": "MNE", "questionType": "mcqCountryName" },
+    { "placeId": "KOS", "questionType": "mcqCountryName" },
+    { "placeId": "MKD", "questionType": "mcqCountryName" },
+    { "placeId": "BGR", "questionType": "mcqCountryName" },
+    { "placeId": "SRB", "questionType": "mcqCountryName" },
+    { "placeId": "BIH", "questionType": "mcqCountryName" },
+    { "placeId": "HRV", "questionType": "mcqCountryName" },
+    { "placeId": "SVN", "questionType": "mcqCountryName" },
+    { "placeId": "AUT", "questionType": "mcqCountryName" },
     {
-      "placeId": "NOR",
-      "questionType": "mcqCountryName"
+      "placeId": "LIE",
+      "questionType": "mcqCountryName",
+      "distractorExcludeIds": ["CHE", "AUT"],
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": 46.8,
+          "maxLatitude": 47.5,
+          "minLongitude": 9.0,
+          "maxLongitude": 10.1
+        },
+        "paddingFraction": 0.1
+      }
     },
+    { "placeId": "CHE", "questionType": "mcqCountryName" },
     {
-      "placeId": "SWE",
-      "questionType": "mcqCountryName"
+      "placeId": "LUX",
+      "questionType": "mcqCountryName",
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": 48.9,
+          "maxLatitude": 50.7,
+          "minLongitude": 4.8,
+          "maxLongitude": 7.3
+        },
+        "paddingFraction": 0.1
+      }
     },
-    {
-      "placeId": "FIN",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "POL",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "CZE",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "SVK",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "HUN",
-      "questionType": "mcqCountryName"
-    }
+    { "placeId": "BEL", "questionType": "mcqCountryName" },
+    { "placeId": "NLD", "questionType": "mcqCountryName" },
+    { "placeId": "DEU", "questionType": "mcqCountryName" },
+    { "placeId": "POL", "questionType": "mcqCountryName" },
+    { "placeId": "CZE", "questionType": "mcqCountryName" },
+    { "placeId": "SVK", "questionType": "mcqCountryName" },
+    { "placeId": "HUN", "questionType": "mcqCountryName" },
+    { "placeId": "ROU", "questionType": "mcqCountryName" },
+    { "placeId": "MDA", "questionType": "mcqCountryName" },
+    { "placeId": "UKR", "questionType": "mcqCountryName" },
+    { "placeId": "BLR", "questionType": "mcqCountryName" },
+    { "placeId": "LTU", "questionType": "mcqCountryName" },
+    { "placeId": "LVA", "questionType": "mcqCountryName" },
+    { "placeId": "EST", "questionType": "mcqCountryName" },
+    { "placeId": "FIN", "questionType": "mcqCountryName" },
+    { "placeId": "SWE", "questionType": "mcqCountryName" },
+    { "placeId": "NOR", "questionType": "mcqCountryName" },
+    { "placeId": "DNK", "questionType": "mcqCountryName" }
   ]
 }

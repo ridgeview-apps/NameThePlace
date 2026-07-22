@@ -76,24 +76,51 @@ REGIONS = {
     "europe": {
         "output": "../../NameThatPlace/Resources/europe-places.geojson",
         "adm0_ids": [
-            "AUT", "BEL", "CHE", "CZE", "DEU", "DNK", "ESP", "AND",
-            "FIN", "FRA", "LUX", "GBR", "HUN", "IRL", "ISL", "ITA",
-            "VAT", "NLD", "NOR", "POL", "PRT", "SVK", "SWE",
+            # Atlantic / British Isles
+            "ISL", "IRL", "GBR",
+            # Iberian Peninsula & Pyrenean microstate
+            "PRT", "ESP", "AND",
+            # Western Europe & Benelux microstates
+            "FRA", "MCO", "LUX", "BEL", "NLD",
+            # Central Europe & Alpine microstates
+            "DEU", "LIE", "CHE", "AUT",
+            # Italian Peninsula & embedded microstates
+            "ITA", "SMR", "VAT",
+            # Mediterranean islands
+            "MLT", "GRC", "CYP",
+            # Western & Southern Balkans
+            "ALB", "MNE", "KOS", "MKD", "BGR", "SRB", "BIH", "HRV", "SVN",
+            # Eastern Europe
+            "HUN", "ROU", "MDA", "UKR", "BLR",
+            # Baltic states
+            "POL", "LTU", "LVA", "EST",
+            # Nordic
+            "FIN", "SWE", "NOR", "DNK",
+            # Central (completing the loop)
+            "CZE", "SVK",
         ],
         "include_capitals": True,
-        "skip_cap_ids": {"VAT"},  # Vatican is self-referential; no capital entry
-        "cap_label_dir": {"SVK": "right"},  # Bratislava: avoids overlap with Vienna
+        # City-states: self-referential as capital questions — skip capital entries.
+        "skip_cap_ids": {"VAT", "MCO", "SMR"},
+        "cap_label_dir": {
+            "SVK": "right",   # Bratislava: avoids overlap with Vienna
+            "AUT": "right",   # Vienna: avoids overlap with Bratislava
+        },
         "cap_name_overrides": {
-            "DNK": "Copenhagen",       # Natural Earth uses 'København'
-            "AND": "Andorra la Vella", # Natural Earth uses 'Andorra'
-            "LUX": "Luxembourg City",  # disambiguates from the country name
+            "DNK": "Copenhagen",        # Natural Earth uses 'København'
+            "AND": "Andorra la Vella",  # Natural Earth uses 'Andorra'
+            "LUX": "Luxembourg City",   # disambiguates from the country name
+            "UKR": "Kyiv",              # Natural Earth may use 'Kiev'
+            "KOS": "Pristina",           # Natural Earth may use 'Prishtina'
+            "CYP": "Nicosia",           # ensure English name
+            "GRC": "Athens",            # ensure English name (not 'Athina')
         },
         "clip_regions": [
-            [-11.0, 34.0, 50.0, 72.0],  # mainland Europe (incl. Balearics, not Azores/Canaries)
+            [-11.0, 34.0, 52.0, 72.0],  # mainland Europe incl. Cyprus & Ukraine
             [-26.0, 62.0, -12.0, 68.0], # Iceland
         ],
         "exclude_regions": [
-            [-11.0, 70.0, -7.0, 73.0],  # Jan Mayen (Norwegian territory, too remote for framing)
+            [-11.0, 70.0, -7.0, 73.0],  # Jan Mayen (Norwegian territory, too remote)
         ],
     },
     "south-america": {
@@ -114,6 +141,7 @@ REGIONS = {
 ISO2_OVERRIDES = {
     "FRA": "FR",
     "NOR": "NO",
+    "KOS": "XK",  # Kosovo uses XK informally; Natural Earth ISO_A2 = -99
 }
 
 # Manual fallbacks — used when Natural Earth populated-places lacks a capital
