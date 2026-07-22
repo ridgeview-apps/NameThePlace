@@ -126,7 +126,17 @@ struct MapView: View {
     private func addRing(_ ring: Ring, to path: inout Path) {
         guard let first = ring.first else { return }
         path.move(to: camera.project(first))
-        for coord in ring.dropFirst() { path.addLine(to: camera.project(coord)) }
+        var prev = first
+        for coord in ring.dropFirst() {
+            // A longitude jump > 180° means this edge crosses the antimeridian.
+            // Move rather than draw to avoid a diagonal line across the entire projection.
+            if abs(coord.longitude - prev.longitude) > 180 {
+                path.move(to: camera.project(coord))
+            } else {
+                path.addLine(to: camera.project(coord))
+            }
+            prev = coord
+        }
         path.closeSubpath()
     }
 

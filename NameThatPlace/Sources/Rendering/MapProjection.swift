@@ -9,9 +9,12 @@ import Foundation
 enum MapProjection {
 
     /// Converts a geographic coordinate to a Web Mercator world point in [0, 1] × [0, 1].
+    /// Latitude is clamped to ±85.0511° — the standard Web Mercator limit — so the formula
+    /// never receives ±90°, which would produce ±infinity and corrupt path rendering.
     static func worldPoint(for coordinate: Coordinate) -> CGPoint {
         let x = (coordinate.longitude + 180.0) / 360.0
-        let latRad = coordinate.latitude * .pi / 180.0
+        let clampedLat = max(-85.05112877980659, min(85.05112877980659, coordinate.latitude))
+        let latRad = clampedLat * .pi / 180.0
         let y = (1.0 - log(tan(.pi / 4.0 + latRad / 2.0)) / .pi) / 2.0
         return CGPoint(x: x, y: y)
     }

@@ -202,7 +202,7 @@ struct RootView: View {
     }
 
     private func loadBackground() async {
-        if let places = try? PlaceLoader.places(fromResource: "world-land") {
+        if let places = try? PlaceLoader.places(fromResource: "world-land", strict: false) {
             backgroundPlaces = Array(places.values)
         }
     }

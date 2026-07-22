@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""
+Generates world-land.geojson — the 110m-resolution background land layer.
+
+Downloads Natural Earth 110m admin-0 country polygons, strips all properties
+except those needed by PlaceLoader (id, name, kind, centroid, bbox), and
+writes the result to NameThatPlace/Resources/world-land.geojson.
+
+No polygon simplification is applied and no features are filtered — every
+country in the 110m dataset is included so the background provides complete
+global context.
+
+Known data quirks handled at the rendering layer (not here):
+  - Antarctica has a vertex at lat=-90 (Mercator infinity) — clamped in
+    MapProjection.worldPoint to ±85.0511°.
+  - Russia and Fiji cross the antimeridian — handled by MapView.addRing
+    which detects longitude jumps > 180° and uses path.move instead of
+    path.addLine for those edges.
+
+Usage:
+    python3 Scripts/python/generate-world-land.py
+"""
+
+import json, os
+from urllib.request import urlopen
+from geojson_format import write_geojson
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+OUTPUT = os.path.abspath(
+    os.path.join(SCRIPT_DIR, "../../NameThatPlace/Resources/world-land.geojson")
+)
+
+NE_URL = (
+    "https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
+    "/master/geojson/ne_110m_admin_0_countries.geojson"
+)
+
+
+def _get(props, *keys, default=None):
+    for k in keys:
+        v = props.get(k)
+        if v is not None and v != "" and v != "-99" and v != -99:
+            return v
+    return default
+
+
+def _ring_2d(ring):
+    return [[round(c[0], 6), round(c[1], 6)] for c in ring]
+
+
+def clean_geom(geom):
+    """Strip 3-D coordinates; keep all polygons (no region filtering)."""
+    t = geom["type"]
+    if t == "Polygon":
+        return {"type": "Polygon", "coordinates": [_ring_2d(r) for r in geom["coordinates"]]}
+    if t == "MultiPolygon":
+        polys = [[_ring_2d(r) for r in poly] for poly in geom["coordinates"]]
+        return {"type": "MultiPolygon", "coordinates": polys}
+    return geom
+
+
+def bbox_of(geom):
+    coords = []
+    if geom["type"] == "Polygon":
+        for r in geom["coordinates"]:
+            coords.extend(r)
+    else:
+        for poly in geom["coordinates"]:
+            for r in poly:
+                coords.extend(r)
+    lons = [c[0] for c in coords]
+    lats = [c[1] for c in coords]
+    return [min(lons), min(lats), max(lons), max(lats)]
+
+
+def main():
+    print(f"Downloading Natural Earth 110m admin-0 countries (~1 MB)…")
+    try:
+        with urlopen(NE_URL, timeout=60) as resp:
+            raw = json.load(resp)
+    except Exception as e:
+        raise SystemExit(f"Download failed: {e}")
+
+    features = []
+    for feat in raw["features"]:
+        p = feat.get("properties", {})
+        geom = feat.get("geometry")
+        if not geom:
+            continue
+
+        aid = _get(p, "ADM0_A3", "adm0_a3")
+        if not aid:
+            continue
+
+        cg = clean_geom(geom)
+        bb = bbox_of(cg)
+
+        name = _get(p, "ADMIN", "admin", "NAME", "name", default=aid)
+
+        # LABEL_X/LABEL_Y are human-curated visual centers from Natural Earth.
+        # Fall back to bbox center when absent or invalid (0.0 can occur for some
+        # features and is a less useful position than the bbox midpoint).
+        lx = _get(p, "LABEL_X", "label_x")
+        ly = _get(p, "LABEL_Y", "label_y")
+        if lx and ly and lx != 0.0 and ly != 0.0:
+            centroid = [round(float(lx), 4), round(float(ly), 4)]
+        else:
+            centroid = [round((bb[0] + bb[2]) / 2, 4), round((bb[1] + bb[3]) / 2, 4)]
+
+        features.append({
+            "type": "Feature",
+            "properties": {
+                "id": aid,
+                "name": name,
+                "kind": "country",
+                "centroid": centroid,
+                "bbox": [round(v, 6) for v in bb],
+            },
+            "geometry": cg,
+        })
+
+    if not features:
+        raise SystemExit("No features generated.")
+
+    write_geojson({"type": "FeatureCollection", "features": features}, OUTPUT)
+    print(f"Wrote {len(features)} features → {OUTPUT}")
+    print("Rebuild in Xcode to pick up the updated geometry.")
+
+
+if __name__ == "__main__":
+    main()

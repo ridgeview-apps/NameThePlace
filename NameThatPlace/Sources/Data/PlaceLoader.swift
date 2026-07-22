@@ -8,9 +8,13 @@ struct PlaceLoader {
     }
 
     /// Loads and parses a GeoJSON FeatureCollection from the app bundle into a Place dictionary keyed by place ID.
-    static func places(fromResource resource: String, withExtension ext: String = "geojson") throws
-        -> [String: Place]
-    {
+    /// - Parameter strict: When true (default), any feature that fails validation throws and aborts the load.
+    ///   Pass false for background/context layers where invalid features should be skipped silently.
+    static func places(
+        fromResource resource: String,
+        withExtension ext: String = "geojson",
+        strict: Bool = true
+    ) throws -> [String: Place] {
         guard let url = Bundle.main.url(forResource: resource, withExtension: ext) else {
             throw LoaderError.resourceNotFound("\(resource).\(ext)")
         }
@@ -18,8 +22,12 @@ struct PlaceLoader {
         let collection = try JSONDecoder().decode(GeoJSONFeatureCollection.self, from: data)
         var result: [String: Place] = [:]
         for feature in collection.features {
-            let place = try feature.toPlace()
-            result[place.id] = place
+            if strict {
+                let place = try feature.toPlace(strict: true)
+                result[place.id] = place
+            } else if let place = try? feature.toPlace(strict: false) {
+                result[place.id] = place
+            }
         }
         return result
     }
@@ -42,7 +50,7 @@ private struct GeoJSONFeature: Decodable {
     let properties: PlaceProperties
     let geometry: GeoJSONGeometry?
 
-    func toPlace() throws -> Place {
+    func toPlace(strict: Bool = true) throws -> Place {
         guard properties.centroid.count == 2, properties.bbox.count == 4 else {
             throw PlaceLoader.LoaderError.malformedProperties(properties.id)
         }
@@ -66,7 +74,7 @@ private struct GeoJSONFeature: Decodable {
             }
             labelAnchor = Coordinate(latitude: pair[1], longitude: pair[0])
         } else {
-            if kind == .country {
+            if kind == .country && strict {
                 throw PlaceLoader.LoaderError.malformedProperties(
                     properties.id + " missing required labelAnchor for country"
                 )
