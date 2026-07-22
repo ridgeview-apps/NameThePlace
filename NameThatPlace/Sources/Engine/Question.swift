@@ -9,6 +9,8 @@ struct Question: Sendable {
         switch node.questionType {
         case .mcqCountryName: "Name the country"
         case .mcqCapitalName: "Name the capital"
+        case .mcqStateName: "Name the state"
+        case .mcqStateCapitalName: "Name the state capital"
         }
     }
 

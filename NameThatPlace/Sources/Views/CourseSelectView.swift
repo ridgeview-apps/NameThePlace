@@ -6,7 +6,9 @@ struct CourseSelectView: View {
     private static let courseResources = [
         "europe-countries",
         "europe-capitals",
-        "south-america-countries"
+        "south-america-countries",
+        "us-states",
+        "us-state-capitals"
     ]
 
     @State private var courses: [(resource: String, course: Course)] = []

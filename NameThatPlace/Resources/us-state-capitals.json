@@ -1,0 +1,18 @@
+{
+  "id": "us-ne-state-capitals-v1",
+  "title": "Northeast State Capitals",
+  "region": "usa",
+  "placesResource": "us-states-places",
+  "nodes": [
+    { "placeId": "ME-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["ME"] },
+    { "placeId": "NH-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["NH"] },
+    { "placeId": "VT-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["VT"] },
+    { "placeId": "MA-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["MA"] },
+    { "placeId": "RI-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["RI"] },
+    { "placeId": "CT-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["CT"] },
+    { "placeId": "NY-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["NY"] },
+    { "placeId": "NJ-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["NJ"] },
+    { "placeId": "PA-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["PA"] },
+    { "placeId": "DE-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["DE"] }
+  ]
+}

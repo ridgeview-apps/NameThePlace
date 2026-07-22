@@ -3,6 +3,8 @@ import Foundation
 enum QuestionType: String, Codable, Sendable {
     case mcqCountryName
     case mcqCapitalName
+    case mcqStateName
+    case mcqStateCapitalName
 }
 
 /// Explicit camera framing for a node, overriding the default bbox-derived frame.

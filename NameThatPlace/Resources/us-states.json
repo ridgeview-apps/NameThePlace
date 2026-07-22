@@ -1,0 +1,18 @@
+{
+  "id": "us-ne-states-v1",
+  "title": "Northeast US States",
+  "region": "usa",
+  "placesResource": "us-states-places",
+  "nodes": [
+    { "placeId": "ME", "questionType": "mcqStateName" },
+    { "placeId": "NH", "questionType": "mcqStateName" },
+    { "placeId": "VT", "questionType": "mcqStateName" },
+    { "placeId": "MA", "questionType": "mcqStateName" },
+    { "placeId": "RI", "questionType": "mcqStateName" },
+    { "placeId": "CT", "questionType": "mcqStateName" },
+    { "placeId": "NY", "questionType": "mcqStateName" },
+    { "placeId": "NJ", "questionType": "mcqStateName" },
+    { "placeId": "PA", "questionType": "mcqStateName" },
+    { "placeId": "DE", "questionType": "mcqStateName" }
+  ]
+}
