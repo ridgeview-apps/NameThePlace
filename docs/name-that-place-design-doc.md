@@ -174,7 +174,7 @@ The engine/renderer split (§3) is designed so a "Name that king/queen" (chronol
 
 - Question variety beyond MCQ, and whether a node can support multiple types.
 - Difficulty adaptivity: static routes vs. distractor difficulty scaling with player performance.
-- Monetization shape (free + IAP region packs vs. one-time purchase) — affects how the content pipeline and course files are packaged/distributed.
+- ~~Monetization shape~~ — resolved, see §20.
 - How well the spatial "travel" metaphor generalizes to non-geographic "Name that ___" domains.
 
 ## 15. Suggested MVP Scope
@@ -239,7 +239,33 @@ The game UI has not been localized. Outstanding decisions before starting:
 - **Place names** — the interesting problem. The correct answer options are place names (e.g. "France", "Germany"). Whether these should be localized depends on the intended audience: an English-learning game would keep names in English regardless of device locale; a native-language game for French speakers would show "Allemagne" for Germany. Proposed approach: place names stay English for now (matching the data source), with a `localizedName: String?` field reserved in the `Place` model for a future localization layer. Do not conflate UI localization (prompts, buttons) with place-name localization — they have different scopes and release timing.
 - **Right-to-left layout** — the floating panel and map overlay buttons need RTL testing once any localization is attempted.
 
-## 20. Deferred: Future Course Types
+## 20. Course Organisation & Monetization
+
+### Course packs
+
+As content grows, a flat list of courses becomes unmanageable. Courses are organised into **packs** — each pack covering a single subject geography. Some packs are continent-scale (Europe, South America); others are country-scale (United States, France, United Kingdom). The pack is *what you're learning about*, not a strict geographic tier — a "United States" pack sits alongside a "Europe" pack without implying they're at the same geographic level.
+
+A `CourseCollection` model groups courses into packs with fields: `id`, `title`, `courses[]`, `isPremium`. This is data-driven (a bundled JSON catalogue), so new packs can be added without structural changes to the engine or views.
+
+**Select screen structure:** two levels — a pack list (first level), then courses within the selected pack (second level). The pack card shows title, course count, and a lock badge for premium packs.
+
+### Continent as the natural route boundary
+
+The travel mechanic (camera moves between geographically proximate neighbours) only works at scales where neighbours are genuinely adjacent. A cross-continental course would require intercontinental camera leaps that undermine the core USP — the sense of *travelling* through a region. Continent-level is therefore the natural upper boundary for a single course, architecturally motivated by the game mechanic, not just content convenience.
+
+Note: "North America" may need to split into sub-continental courses (e.g. Countries of North America vs. Countries of Central America & the Caribbean) where geography becomes too dispersed for a single coherent route.
+
+### Monetization
+
+**Free tier:** Countries and Capitals courses for each continent — one course pair per continent (e.g. Countries of Europe + Capitals of Europe). Eventually ~12 free courses across 6 continents. This ensures every user gets a meaningful free experience regardless of their regional interest, and the breadth of free content serves as the hook for the upgrade.
+
+**Paid tier — single "Unlock Everything" IAP:** One purchase unlocks all sub-national content — states, provinces, counties, cities, regions. Examples: US States, US State Capitals, US Cities, UK Counties, French Cities, Spanish Provinces.
+
+The split has a clear user-facing logic: *broad-strokes world geography is free; go deeper with premium.* Per-region pricing can be introduced later if warranted, but a single unlock is the right starting point — simpler to communicate, simpler to maintain.
+
+**`isPremium` lives on `CourseCollection`**, not on individual `Course` entries — entire packs are free or paid, never a mix. Lock state is `isPremium && !purchased`. Stub `purchased = true` during development; wire StoreKit once content is closer to complete.
+
+## 21. Deferred: Future Course Types
 
 Planned but not yet built. Each requires data pipeline work (GeoJSON + course JSON) more than engine changes — the engine is already generic:
 
