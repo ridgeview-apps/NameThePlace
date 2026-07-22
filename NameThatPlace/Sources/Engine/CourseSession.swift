@@ -160,10 +160,13 @@ enum SessionState: Equatable {
     var showContextLabels: Bool { course.showContextLabels }
     var contextPlaceIds: [String] { currentNode?.contextPlaceIds ?? [] }
 
-    /// Place names for nodes the player answered incorrectly, in route order.
-    var missedPlaceNames: [String] {
+    /// Name and optional flag emoji for nodes answered incorrectly, in route order.
+    var missedPlaceEntries: [(name: String, flagEmoji: String?)] {
         course.nodes.compactMap { node in
-            missedPlaceIds.contains(node.placeId) ? places[node.placeId]?.name : nil
+            guard missedPlaceIds.contains(node.placeId), let place = places[node.placeId] else {
+                return nil
+            }
+            return (name: place.name, flagEmoji: place.flagEmoji)
         }
     }
 

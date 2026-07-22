@@ -4,38 +4,42 @@ struct CourseCompleteView: View {
     let courseTitle: String
     let correctCount: Int
     let totalCount: Int
-    let missedNames: [String]
+    let missedEntries: [(name: String, flagEmoji: String?)]
     let onReplay: () -> Void
     let onChooseCourse: () -> Void
+
+    private var isPerfect: Bool { correctCount == totalCount }
 
     var body: some View {
         VStack(spacing: 20) {
             Text(courseTitle).font(.headline).foregroundStyle(.secondary)
 
-            Text("Course Complete").font(.largeTitle.bold())
+            Text(isPerfect ? "Perfect Score!" : "Course Complete").font(.largeTitle.bold())
 
             Text("\(correctCount) / \(totalCount)").font(
                 .system(size: 56, weight: .bold, design: .rounded)
-            )
-            .foregroundStyle(correctCount == totalCount ? Color.green : Color.primary)
+            ).foregroundStyle(isPerfect ? Color.green : Color.primary)
 
             Text("correct").font(.subheadline).foregroundStyle(.secondary).offset(y: -12)
 
-            if !missedNames.isEmpty {
+            if !missedEntries.isEmpty {
                 Divider()
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Missed").font(.caption.bold()).foregroundStyle(.secondary)
-                    ForEach(missedNames, id: \.self) { name in Text("• \(name)").font(.callout) }
+                    ForEach(missedEntries, id: \.name) { entry in
+                        Text(entry.flagEmoji.map { "\($0) \(entry.name)" } ?? "• \(entry.name)")
+                            .font(.callout)
+                    }
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }
 
             VStack(spacing: 10) {
-                Button("Play Again", action: onReplay).buttonStyle(.borderedProminent).controlSize(
-                    .large
-                )
-                Button("Choose Course", action: onChooseCourse).buttonStyle(.bordered).controlSize(
-                    .large
-                )
+                Button(action: onReplay) {
+                    Text("Play Again").frame(maxWidth: .infinity)
+                }.buttonStyle(.borderedProminent).controlSize(.large)
+                Button(action: onChooseCourse) {
+                    Text("Choose Course").frame(maxWidth: .infinity)
+                }.buttonStyle(.bordered).controlSize(.large)
             }.padding(.top, 4)
         }.padding(28).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24)).shadow(
             color: .black.opacity(0.2),

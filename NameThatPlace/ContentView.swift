@@ -42,7 +42,7 @@ struct RootView: View {
                     courseTitle: session.courseTitle,
                     correctCount: session.correctPlaceIds.count,
                     totalCount: session.totalNodeCount,
-                    missedNames: session.missedPlaceNames,
+                    missedEntries: session.missedPlaceEntries,
                     onReplay: { session.restart() },
                     onChooseCourse: { returnToCourseSelect() }
                 ).transition(.scale(scale: 0.92).combined(with: .opacity))
