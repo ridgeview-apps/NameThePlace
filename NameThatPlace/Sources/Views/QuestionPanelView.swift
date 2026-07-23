@@ -111,12 +111,13 @@ private struct AnswerButton: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
                 .padding(.horizontal, 8)
+                // In a Grid cell, .infinity fills only the row's natural max height, not the
+                // screen. Background applied after so it fills the full equalised height.
+                .frame(maxHeight: .infinity)
+                .background(fillColor, in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(strokeColor, lineWidth: 1.5))
         }
         .buttonStyle(.plain)
-        // In a Grid cell, .infinity fills only the row's natural max height, not the screen.
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(fillColor, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(strokeColor, lineWidth: 1.5))
         .disabled(state != .unanswered)
         .animation(.easeInOut(duration: 0.2), value: state)
         .keyframeAnimator(initialValue: CGFloat(0), trigger: isShaking) { view, offset in
