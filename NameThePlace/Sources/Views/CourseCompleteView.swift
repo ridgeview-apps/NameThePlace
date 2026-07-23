@@ -26,10 +26,16 @@ struct CourseCompleteView: View {
                 Divider()
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Missed").font(.caption.bold()).foregroundStyle(.secondary)
-                    ForEach(missedEntries, id: \.name) { entry in
-                        Text(entry.flagEmoji.map { "\($0) \(entry.name)" } ?? "• \(entry.name)")
-                            .font(.callout)
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 6) {
+                            ForEach(missedEntries, id: \.name) { entry in
+                                Text(entry.flagEmoji.map { "\($0) \(entry.name)" } ?? "• \(entry.name)")
+                                    .font(.callout)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    .frame(maxHeight: 200)
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }
 
