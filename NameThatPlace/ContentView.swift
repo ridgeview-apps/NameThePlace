@@ -49,7 +49,13 @@ struct RootView: View {
             }
 
             if let session, isPanelVisible(session.state), let question = session.currentQuestion {
-                QuestionPanelView(question: question) { placeId in session.submitAnswer(placeId) }
+                QuestionPanelView(
+                    question: question,
+                    questionNumber: session.currentNodeIndex + 1,
+                    totalCount: session.totalNodeCount,
+                    correctCount: session.correctPlaceIds.count,
+                    missedCount: session.missedPlaceIds.count
+                ) { placeId in session.submitAnswer(placeId) }
                     .padding(.bottom, 48)
                     .transition(.move(edge: .bottom).combined(with: .opacity)).onGeometryChange(
                         for: CGFloat.self
