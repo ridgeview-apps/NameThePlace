@@ -18,6 +18,7 @@
 			membershipExceptions = (
 				CLAUDE.md,
 				"name-that-place-design-doc.md",
+				screenshot.png,
 			);
 			target = 31195F5F300E57D300058090 /* NameThatPlace */;
 		};

@@ -16,18 +16,17 @@ struct QuestionPanelView: View {
             progressSection
             Text(question.prompt).font(.headline).foregroundStyle(.primary)
 
-            LazyVGrid(
-                columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
-                spacing: 10
-            ) {
-                ForEach(question.options) { place in
-                    AnswerButton(name: place.name, state: buttonState(for: place.id)) {
-                        guard selectedId == nil else { return }
-                        selectedId = place.id
-                        onAnswer(place.id)
-                    }
+            Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+                GridRow {
+                    answerButton(for: question.options[0])
+                    answerButton(for: question.options[1])
+                }
+                GridRow {
+                    answerButton(for: question.options[2])
+                    answerButton(for: question.options[3])
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
         }.padding(20).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20)).shadow(
             color: .black.opacity(0.12),
             radius: 16,
@@ -39,6 +38,14 @@ struct QuestionPanelView: View {
         )
         .sensoryFeedback(.error, trigger: answeredIncorrectly)
         .onChange(of: question.correctPlace.id) { selectedId = nil }
+    }
+
+    private func answerButton(for place: Place) -> some View {
+        AnswerButton(name: place.name, state: buttonState(for: place.id)) {
+            guard selectedId == nil else { return }
+            selectedId = place.id
+            onAnswer(place.id)
+        }
     }
 
     private var progressSection: some View {
@@ -98,17 +105,20 @@ private struct AnswerButton: View {
 
     var body: some View {
         Button(action: onTap) {
-            Text(name).font(.callout.weight(.medium)).multilineTextAlignment(.center).frame(
-                maxWidth: .infinity
-            )
-            .padding(.vertical, 14).padding(.horizontal, 8).background(
-                fillColor,
-                in: RoundedRectangle(cornerRadius: 12)
-            ).overlay(RoundedRectangle(cornerRadius: 12).stroke(strokeColor, lineWidth: 1.5))
-        }.buttonStyle(.plain).disabled(state != .unanswered).animation(
-            .easeInOut(duration: 0.2),
-            value: state
-        )
+            Text(name)
+                .font(.callout.weight(.medium))
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .padding(.horizontal, 8)
+        }
+        .buttonStyle(.plain)
+        // In a Grid cell, .infinity fills only the row's natural max height, not the screen.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(fillColor, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(strokeColor, lineWidth: 1.5))
+        .disabled(state != .unanswered)
+        .animation(.easeInOut(duration: 0.2), value: state)
         .keyframeAnimator(initialValue: CGFloat(0), trigger: isShaking) { view, offset in
             view.offset(x: offset)
         } keyframes: { _ in
