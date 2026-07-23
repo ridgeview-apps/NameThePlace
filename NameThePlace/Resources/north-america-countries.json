@@ -1,0 +1,36 @@
+{
+  "id": "north-america-countries-v1",
+  "title": "North America Countries",
+  "region": "north-america",
+  "placesResource": "north-america-places",
+  "startPoints": [
+    { "name": "Mainland",        "nodeIndex": 0 },
+    { "name": "Central America", "nodeIndex": 3 },
+    { "name": "Caribbean",       "nodeIndex": 10 }
+  ],
+  "nodes": [
+    { "placeId": "CAN", "questionType": "mcqCountryName" },
+    { "placeId": "USA", "questionType": "mcqCountryName" },
+    { "placeId": "MEX", "questionType": "mcqCountryName" },
+    { "placeId": "GTM", "questionType": "mcqCountryName" },
+    { "placeId": "BLZ", "questionType": "mcqCountryName" },
+    { "placeId": "HND", "questionType": "mcqCountryName" },
+    { "placeId": "SLV", "questionType": "mcqCountryName" },
+    { "placeId": "NIC", "questionType": "mcqCountryName" },
+    { "placeId": "CRI", "questionType": "mcqCountryName" },
+    { "placeId": "PAN", "questionType": "mcqCountryName" },
+    { "placeId": "CUB", "questionType": "mcqCountryName" },
+    { "placeId": "JAM", "questionType": "mcqCountryName" },
+    { "placeId": "HTI", "questionType": "mcqCountryName" },
+    { "placeId": "DOM", "questionType": "mcqCountryName" },
+    { "placeId": "BHS", "questionType": "mcqCountryName" },
+    { "placeId": "ATG", "questionType": "mcqCountryName" },
+    { "placeId": "KNA", "questionType": "mcqCountryName" },
+    { "placeId": "DMA", "questionType": "mcqCountryName" },
+    { "placeId": "LCA", "questionType": "mcqCountryName" },
+    { "placeId": "BRB", "questionType": "mcqCountryName" },
+    { "placeId": "VCT", "questionType": "mcqCountryName" },
+    { "placeId": "GRD", "questionType": "mcqCountryName" },
+    { "placeId": "TTO", "questionType": "mcqCountryName" }
+  ]
+}

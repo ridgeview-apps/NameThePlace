@@ -45,8 +45,10 @@ struct CourseCollection: Identifiable {
             id: "north-america",
             title: "North America",
             symbol: "globe.americas.fill",
-            subtitle: "US States & Capitals",
+            subtitle: "Countries, Capitals & States",
             courses: [
+                CourseEntry(resource: "north-america-countries", isPremium: false),
+                CourseEntry(resource: "north-america-capitals", isPremium: false),
                 CourseEntry(resource: "us-states", isPremium: true),
                 CourseEntry(resource: "us-state-capitals", isPremium: true)
             ]

@@ -161,6 +161,25 @@ REGIONS = {
             [-11.0, 70.0, -7.0, 73.0],  # Jan Mayen (Norwegian territory, too remote)
         ],
     },
+    "north-america": {
+        "output": "../../NameThePlace/Resources/north-america-places.geojson",
+        "adm0_ids": [
+            # Mainland (north → south)
+            "CAN", "USA", "MEX",
+            # Central America
+            "GTM", "BLZ", "HND", "SLV", "NIC", "CRI", "PAN",
+            # Caribbean (west → east, then Lesser Antilles north → south)
+            "CUB", "JAM", "HTI", "DOM", "BHS",
+            "ATG", "KNA", "DMA", "LCA", "BRB", "VCT", "GRD", "TTO",
+        ],
+        "include_capitals": True,
+        "cap_name_overrides": {
+            "MEX": "Mexico City",
+        },
+        "clip_regions": [
+            [-180.0, 7.0, -50.0, 84.0],
+        ],
+    },
     "south-america": {
         "output": "../../NameThePlace/Resources/south-america-places.geojson",
         "adm0_ids": [
@@ -193,7 +212,16 @@ ISO2_OVERRIDES = {
 # Manual fallbacks — used when Natural Earth populated-places lacks a capital
 # entry for a given country. Keyed by ADM0_A3.
 MANUAL_CAPITALS = {
-    # "XYZ": {"name": "...", "lon": 0.0, "lat": 0.0},
+    # USA: NE may classify Washington D.C. differently; pin it explicitly.
+    "USA": {"name": "Washington D.C.", "lon": -77.0369, "lat": 38.8951},
+    # Small Caribbean sovereign states are often absent or misclassified in NE.
+    "BRB": {"name": "Bridgetown",      "lon": -59.6167, "lat": 13.0975},
+    "LCA": {"name": "Castries",        "lon": -60.9875, "lat": 14.0101},
+    "VCT": {"name": "Kingstown",       "lon": -61.2248, "lat": 13.1600},
+    "GRD": {"name": "Saint George's",  "lon": -61.7488, "lat": 12.0561},
+    "ATG": {"name": "Saint John's",    "lon": -61.8456, "lat": 17.1175},
+    "DMA": {"name": "Roseau",          "lon": -61.3881, "lat": 15.3017},
+    "KNA": {"name": "Basseterre",      "lon": -62.7196, "lat": 17.2968},
 }
 
 

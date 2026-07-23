@@ -1,0 +1,37 @@
+{
+  "id": "north-america-capitals-v1",
+  "title": "North America Capitals",
+  "region": "north-america",
+  "placesResource": "north-america-places",
+  "showContextLabels": true,
+  "startPoints": [
+    { "name": "Mainland",        "nodeIndex": 0 },
+    { "name": "Central America", "nodeIndex": 3 },
+    { "name": "Caribbean",       "nodeIndex": 10 }
+  ],
+  "nodes": [
+    { "placeId": "CAN-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["CAN"] },
+    { "placeId": "USA-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["USA"] },
+    { "placeId": "MEX-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["MEX"] },
+    { "placeId": "GTM-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["GTM"] },
+    { "placeId": "BLZ-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["BLZ"] },
+    { "placeId": "HND-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["HND"] },
+    { "placeId": "SLV-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["SLV"] },
+    { "placeId": "NIC-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["NIC"] },
+    { "placeId": "CRI-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["CRI"] },
+    { "placeId": "PAN-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["PAN"] },
+    { "placeId": "CUB-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["CUB"] },
+    { "placeId": "JAM-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["JAM"] },
+    { "placeId": "HTI-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["HTI"] },
+    { "placeId": "DOM-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["DOM"] },
+    { "placeId": "BHS-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["BHS"] },
+    { "placeId": "ATG-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["ATG"] },
+    { "placeId": "KNA-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["KNA"] },
+    { "placeId": "DMA-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["DMA"] },
+    { "placeId": "LCA-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["LCA"] },
+    { "placeId": "BRB-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["BRB"] },
+    { "placeId": "VCT-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["VCT"] },
+    { "placeId": "GRD-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["GRD"] },
+    { "placeId": "TTO-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["TTO"] }
+  ]
+}

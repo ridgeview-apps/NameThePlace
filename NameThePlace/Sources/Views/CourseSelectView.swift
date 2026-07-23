@@ -51,6 +51,7 @@ struct CourseSelectView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(pack.title).font(.headline).foregroundStyle(.primary)
                                 Text(pack.subtitle).font(.subheadline).foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.leading)
                             }
                             Spacer()
                             Image(systemName: "chevron.right").foregroundStyle(.tertiary)
