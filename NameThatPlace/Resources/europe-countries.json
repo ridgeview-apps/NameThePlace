@@ -3,6 +3,14 @@
   "title": "Countries of Europe",
   "region": "europe",
   "placesResource": "europe-places",
+  "startPoints": [
+    { "name": "Iberia & France", "nodeIndex": 3 },
+    { "name": "Mediterranean", "nodeIndex": 8 },
+    { "name": "Balkans", "nodeIndex": 14 },
+    { "name": "Central Europe", "nodeIndex": 22 },
+    { "name": "Eastern Europe", "nodeIndex": 30 },
+    { "name": "Baltics & Scandinavia", "nodeIndex": 38 }
+  ],
   "nodes": [
     { "placeId": "ISL", "questionType": "mcqCountryName" },
     { "placeId": "IRL", "questionType": "mcqCountryName" },

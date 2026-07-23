@@ -31,9 +31,9 @@ struct RootView: View {
             )
 
             if selectedCourseResource == nil {
-                CourseSelectView { resource in
+                CourseSelectView { resource, startIndex in
                     selectedCourseResource = resource
-                    Task { await loadAndStart(courseResource: resource) }
+                    Task { await loadAndStart(courseResource: resource, startIndex: startIndex) }
                 }.transition(.scale(scale: 0.92).combined(with: .opacity))
             }
 
@@ -51,7 +51,7 @@ struct RootView: View {
             if let session, isPanelVisible(session.state), let question = session.currentQuestion {
                 QuestionPanelView(
                     question: question,
-                    questionNumber: session.currentNodeIndex + 1,
+                    questionNumber: session.sessionQuestionNumber,
                     totalCount: session.totalNodeCount,
                     correctCount: session.correctPlaceIds.count,
                     missedCount: session.missedPlaceIds.count
@@ -194,14 +194,14 @@ struct RootView: View {
 
     // MARK: - Data loading
 
-    private func loadAndStart(courseResource: String) async {
+    private func loadAndStart(courseResource: String, startIndex: Int = 0) async {
         do {
             let course = try PlaceLoader.course(fromResource: courseResource)
             let placesById = try PlaceLoader.places(fromResource: course.placesResource)
             overviewBBox = computedOverviewBBox(for: placesById)
             mapPlaces = Array(placesById.values)
             camera.frame(overviewBBox, paddingFraction: 0.05)
-            let newSession = CourseSession(course: course, places: placesById)
+            let newSession = CourseSession(course: course, places: placesById, startIndex: startIndex)
             session = newSession
             newSession.start()
         } catch { selectedCourseResource = nil }

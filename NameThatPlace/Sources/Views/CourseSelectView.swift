@@ -1,7 +1,8 @@
 import SwiftUI
 
 struct CourseSelectView: View {
-    let onSelect: (String) -> Void
+    /// Called with the chosen course resource name and the node index to start from.
+    let onSelect: (String, Int) -> Void
 
     @State private var selectedPack: CourseCollection? = nil
     @State private var loadedCourses: [String: Course] = [:]
@@ -80,27 +81,59 @@ struct CourseSelectView: View {
                 ForEach(pack.courses, id: \.resource) { entry in
                     let isLocked = entry.isPremium && !CourseCollection.purchased
                     if let course = loadedCourses[entry.resource] {
-                        Button {
-                            if !isLocked { onSelect(entry.resource) }
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(course.title).font(.headline).foregroundStyle(.primary)
-                                    Text("\(course.nodes.count) questions")
-                                        .font(.subheadline).foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Image(systemName: isLocked ? "lock.fill" : "chevron.right")
-                                    .foregroundStyle(.tertiary)
-                            }
-                            .padding(16)
-                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
-                        }
-                        .disabled(isLocked)
+                        courseRow(entry: entry, course: course, isLocked: isLocked)
                     }
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private func courseRow(entry: CourseEntry, course: Course, isLocked: Bool) -> some View {
+        let startPoints = course.startPoints ?? []
+        HStack(spacing: 0) {
+            Button {
+                if !isLocked { onSelect(entry.resource, 0) }
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(course.title).font(.headline).foregroundStyle(.primary)
+                        Text("\(course.nodes.count) questions")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                }
+                .padding(.vertical, 16)
+                .padding(.leading, 16)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(isLocked)
+
+            if isLocked {
+                Image(systemName: "lock.fill")
+                    .foregroundStyle(.tertiary)
+                    .padding(16)
+            } else if !startPoints.isEmpty {
+                Menu {
+                    Button("Play from beginning") { onSelect(entry.resource, 0) }
+                    Menu("Start from\u{2026}") {
+                        ForEach(startPoints, id: \.name) { sp in
+                            Button(sp.name) { onSelect(entry.resource, sp.nodeIndex) }
+                        }
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .foregroundStyle(.secondary)
+                        .padding(16)
+                }
+            } else {
+                Image(systemName: "chevron.right")
+                    .foregroundStyle(.tertiary)
+                    .padding(16)
+            }
+        }
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
     }
 
     // MARK: - Data loading
