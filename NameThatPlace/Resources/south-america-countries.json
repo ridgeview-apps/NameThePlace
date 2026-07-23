@@ -15,6 +15,7 @@
     { "placeId": "PRY", "questionType": "mcqCountryName" },
     { "placeId": "BRA", "questionType": "mcqCountryName" },
     { "placeId": "GUY", "questionType": "mcqCountryName" },
-    { "placeId": "SUR", "questionType": "mcqCountryName" }
+    { "placeId": "SUR", "questionType": "mcqCountryName" },
+    { "placeId": "GUF", "questionType": "mcqCountryName" }
   ]
 }

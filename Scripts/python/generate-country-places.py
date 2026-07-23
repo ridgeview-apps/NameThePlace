@@ -60,6 +60,19 @@ NE_COUNTRIES_URLS = {
         "/master/geojson/ne_10m_admin_0_countries.geojson"
     ),
 }
+# Map-units dataset: same schema as countries, but overseas territories are
+# separate features rather than parts of the sovereign country's MultiPolygon.
+# Use map_units_ids in a region config for territories not in the countries file.
+NE_MAP_UNITS_URLS = {
+    "50m": (
+        "https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
+        "/master/geojson/ne_50m_admin_0_map_units.geojson"
+    ),
+    "10m": (
+        "https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
+        "/master/geojson/ne_10m_admin_0_map_units.geojson"
+    ),
+}
 NE_PLACES_URL = (
     "https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
     "/master/geojson/ne_10m_populated_places.geojson"
@@ -152,8 +165,16 @@ REGIONS = {
         "output": "../../NameThatPlace/Resources/south-america-places.geojson",
         "adm0_ids": [
             "ARG", "BOL", "BRA", "CHL", "COL", "ECU",
-            "GUY", "PER", "PRY", "SUR", "URY", "VEN",
+            "FRA", "GUY", "PER", "PRY", "SUR", "URY", "VEN",
         ],
+        # French Guiana is part of France's MultiPolygon in the Natural Earth
+        # countries dataset (ADM0_A3 = FRA). The SA clip region keeps only the
+        # South American part (French Guiana; centroid ≈ -53°E, 4°N) and
+        # discards mainland France and all other French territories. The
+        # overrides below rename and re-ID the resulting feature correctly.
+        "name_overrides": {"FRA": "French Guiana"},
+        "id_overrides":   {"FRA": "GUF"},
+        "iso2_overrides": {"FRA": "GF"},
         "include_capitals": False,
         "clip_regions": [
             [-82.0, -56.0, -34.0, 13.0],  # South American mainland
@@ -286,6 +307,9 @@ def main():
     exclude_regions = region.get("exclude_regions", [])
     no_clip_ids = region.get("no_clip_ids", set())
     clip_geometry = region.get("clip_geometry", {})
+    name_overrides = region.get("name_overrides", {})
+    id_overrides = region.get("id_overrides", {})
+    iso2_overrides = region.get("iso2_overrides", {})
     target_ids = set(region["adm0_ids"])
     skip_caps = region.get("skip_cap_ids", set())
     cap_label_dir = region.get("cap_label_dir", {})
@@ -308,6 +332,7 @@ def main():
         aid = _get(p, "ADM0_A3", "adm0_a3")
         if aid in target_ids:
             country_lookup[aid] = (feat, p)
+
 
     # ── Download capitals (populated places) ─────────────────────────────────
     caps_lookup = dict(MANUAL_CAPITALS)
@@ -354,22 +379,31 @@ def main():
                 sys.exit(f"  ✗ {aid} — clip_geometry failed: {e}")
         bb = bbox_of(cg)
 
-        name  = _get(p, "ADMIN", "admin", "NAME", "name", default=aid)
-        iso2  = _get(p, "ISO_A2", "iso_a2") or ISO2_OVERRIDES.get(aid)
+        output_id = id_overrides.get(aid, aid)
+        name = name_overrides.get(aid) or _get(p, "ADMIN", "admin", "NAME", "name", default=aid)
+        iso2 = iso2_overrides.get(aid) or _get(p, "ISO_A2", "iso_a2") or ISO2_OVERRIDES.get(aid)
 
         # labelAnchor: Natural Earth LABEL_X/LABEL_Y are human-curated visual centers.
         # Review after running — adjust manually if any look off.
-        lx = _get(p, "LABEL_X", "label_x")
-        ly = _get(p, "LABEL_Y", "label_y")
-        label_anchor = (
-            [round(float(lx), 4), round(float(ly), 4)]
-            if lx is not None and ly is not None
-            else [round((bb[0] + bb[2]) / 2, 4), round((bb[1] + bb[3]) / 2, 4)]
-        )
+        # Skip NE label properties when id_overrides remaps this feature (e.g. FRA→GUF):
+        # the NE properties belong to the original country, not the output one.
+        bbox_center = [round((bb[0] + bb[2]) / 2, 4), round((bb[1] + bb[3]) / 2, 4)]
+        if output_id == aid:
+            lx = _get(p, "LABEL_X", "label_x")
+            ly = _get(p, "LABEL_Y", "label_y")
+            label_anchor = (
+                [round(float(lx), 4), round(float(ly), 4)]
+                if lx is not None and ly is not None
+                else bbox_center
+            )
+        else:
+            label_anchor = bbox_center
 
         # Centroid = capital city coordinates (see design doc §16)
         cap_info = caps_lookup.get(aid)
-        if cap_info:
+        if output_id != aid:
+            centroid = bbox_center
+        elif cap_info:
             centroid = [cap_info["lon"], cap_info["lat"]]
         else:
             lon_raw = _get(p, "LONGITUDE", "longitude")
@@ -381,7 +415,7 @@ def main():
             )
 
         country_props = {
-            "id": aid,
+            "id": output_id,
             "name": name,
             "kind": "country",
             "centroid": centroid,
@@ -418,7 +452,8 @@ def main():
                 features.append({"type": "Feature", "properties": cap_props, "geometry": None})
 
         cap_note = f" + {cap_info['name']}" if cap_info and aid not in skip_caps and region.get("include_capitals") else ""
-        print(f"  ✓ {aid} ({name}){cap_note}")
+        label = output_id if output_id != aid else aid
+        print(f"  ✓ {label} ({name}){cap_note}")
 
     missing = [a for a in region["adm0_ids"] if a not in country_lookup]
     for a in missing:
