@@ -1,0 +1,55 @@
+import Foundation
+
+/// A single course within a pack, with its own free/premium flag.
+struct CourseEntry {
+    /// Bundle resource name (no extension) of the Course JSON file.
+    let resource: String
+    /// True if this course requires the IAP to play.
+    let isPremium: Bool
+}
+
+/// A continent-level pack grouping related courses.
+/// The catalogue is hardcoded here; wire to a JSON catalogue if it grows unwieldy.
+struct CourseCollection: Identifiable {
+    let id: String
+    let title: String
+    let symbol: String
+    /// Short descriptor shown on the pack card (e.g. "Countries & Capitals").
+    let subtitle: String
+    let courses: [CourseEntry]
+
+    // Stub: replace with StoreKit receipt check once IAP is wired.
+    static let purchased = true
+
+    static let catalogue: [CourseCollection] = [
+        CourseCollection(
+            id: "europe",
+            title: "Europe",
+            symbol: "globe.europe.africa.fill",
+            subtitle: "Countries & Capitals",
+            courses: [
+                CourseEntry(resource: "europe-countries", isPremium: false),
+                CourseEntry(resource: "europe-capitals", isPremium: false)
+            ]
+        ),
+        CourseCollection(
+            id: "south-america",
+            title: "South America",
+            symbol: "globe.americas.fill",
+            subtitle: "Countries",
+            courses: [
+                CourseEntry(resource: "south-america-countries", isPremium: false)
+            ]
+        ),
+        CourseCollection(
+            id: "north-america",
+            title: "North America",
+            symbol: "globe.americas.fill",
+            subtitle: "US States & Capitals",
+            courses: [
+                CourseEntry(resource: "us-states", isPremium: true),
+                CourseEntry(resource: "us-state-capitals", isPremium: true)
+            ]
+        )
+    ]
+}

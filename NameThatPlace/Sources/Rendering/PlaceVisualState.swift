@@ -16,7 +16,7 @@ enum PlaceVisualState {
         case .current: .orange.opacity(0.7)
         case .context: .orange.opacity(0.30)
         case .visitedCorrect, .contextVisitedCorrect:
-            Color(red: 0.45, green: 0.75, blue: 0.50, opacity: 0.65)
+            Color.correctGreen.opacity(0.65)
         case .visitedMissed, .contextVisitedMissed:
             Color(red: 0.85, green: 0.80, blue: 0.35, opacity: 0.70)
         case .neutral: Color(red: 0.84, green: 0.87, blue: 0.80, opacity: 0.85)

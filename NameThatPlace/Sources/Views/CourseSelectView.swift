@@ -3,54 +3,113 @@ import SwiftUI
 struct CourseSelectView: View {
     let onSelect: (String) -> Void
 
-    private static let courseResources = [
-        "europe-countries",
-        "europe-capitals",
-        "south-america-countries",
-        "us-states",
-        "us-state-capitals"
-    ]
-
-    @State private var courses: [(resource: String, course: Course)] = []
+    @State private var selectedPack: CourseCollection? = nil
+    @State private var loadedCourses: [String: Course] = [:]
 
     var body: some View {
+        Group {
+            if let pack = selectedPack {
+                packDetailView(pack)
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
+            } else {
+                packListView
+                    .transition(.move(edge: .leading).combined(with: .opacity))
+            }
+        }
+        .padding(28)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
+        .shadow(color: .black.opacity(0.2), radius: 24, y: 8)
+        .padding(.horizontal, 32)
+        .frame(maxWidth: 500)
+        .animation(.spring(duration: 0.35), value: selectedPack?.id)
+        .task { loadAllCourses() }
+    }
+
+    // MARK: - Level 1: Pack list
+
+    private var packListView: some View {
         VStack(spacing: 28) {
             VStack(spacing: 6) {
                 Text("Name That Place").font(.largeTitle.bold())
                 Text("Choose a course").font(.subheadline).foregroundStyle(.secondary)
             }
-
             VStack(spacing: 12) {
-                ForEach(courses, id: \.resource) { entry in
+                ForEach(CourseCollection.catalogue) { pack in
                     Button {
-                        onSelect(entry.resource)
+                        selectedPack = pack
                     } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(entry.course.title).font(.headline).foregroundStyle(.primary)
-                                Text("\(entry.course.nodes.count) questions").font(.subheadline)
-                                    .foregroundStyle(.secondary)
+                        HStack(spacing: 14) {
+                            Image(systemName: pack.symbol).font(.title2).frame(width: 28)
+                                .foregroundStyle(.correctGreen)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(pack.title).font(.headline).foregroundStyle(.primary)
+                                Text(pack.subtitle).font(.subheadline).foregroundStyle(.secondary)
                             }
                             Spacer()
                             Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-                        }.padding(16).background(
-                            .regularMaterial,
-                            in: RoundedRectangle(cornerRadius: 14)
-                        )
+                        }
+                        .padding(16)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
                     }
                 }
             }
-        }.padding(28).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24)).shadow(
-            color: .black.opacity(0.2),
-            radius: 24,
-            y: 8
-        ).padding(.horizontal, 32).frame(maxWidth: 500).task { loadCourses() }
+        }
     }
 
-    private func loadCourses() {
-        courses = Self.courseResources.compactMap { resource in
-            guard let course = try? PlaceLoader.course(fromResource: resource) else { return nil }
-            return (resource, course)
+    // MARK: - Level 2: Courses within a pack
+
+    private func packDetailView(_ pack: CourseCollection) -> some View {
+        VStack(spacing: 28) {
+            HStack {
+                Button {
+                    selectedPack = nil
+                } label: {
+                    Label("All Courses", systemImage: "chevron.left")
+                        .font(.subheadline)
+                }
+                Spacer()
+            }
+
+            VStack(spacing: 6) {
+                Image(systemName: pack.symbol).font(.system(size: 44))
+                    .foregroundStyle(.correctGreen)
+                Text(pack.title).font(.largeTitle.bold())
+            }
+
+            VStack(spacing: 12) {
+                ForEach(pack.courses, id: \.resource) { entry in
+                    let isLocked = entry.isPremium && !CourseCollection.purchased
+                    if let course = loadedCourses[entry.resource] {
+                        Button {
+                            if !isLocked { onSelect(entry.resource) }
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(course.title).font(.headline).foregroundStyle(.primary)
+                                    Text("\(course.nodes.count) questions")
+                                        .font(.subheadline).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: isLocked ? "lock.fill" : "chevron.right")
+                                    .foregroundStyle(.tertiary)
+                            }
+                            .padding(16)
+                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+                        }
+                        .disabled(isLocked)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Data loading
+
+    private func loadAllCourses() {
+        for entry in CourseCollection.catalogue.flatMap(\.courses) {
+            if let course = try? PlaceLoader.course(fromResource: entry.resource) {
+                loadedCourses[entry.resource] = course
+            }
         }
     }
 }
