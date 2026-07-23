@@ -63,7 +63,7 @@
     { "placeId": "WA-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["WA"] },
     { "placeId": "OR-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["OR"] },
     { "placeId": "CA-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["CA"] },
-    { "placeId": "AK-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["AK"] },
+    { "placeId": "AK-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["AK"], "cameraOverride": { "bbox": { "minLatitude": 54.0, "maxLatitude": 72.0, "minLongitude": -168.0, "maxLongitude": -129.0 }, "paddingFraction": 0.05 } },
     { "placeId": "HI-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["HI"] }
   ]
 }

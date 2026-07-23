@@ -62,7 +62,7 @@
     { "placeId": "WA", "questionType": "mcqStateName" },
     { "placeId": "OR", "questionType": "mcqStateName" },
     { "placeId": "CA", "questionType": "mcqStateName" },
-    { "placeId": "AK", "questionType": "mcqStateName" },
+    { "placeId": "AK", "questionType": "mcqStateName", "cameraOverride": { "bbox": { "minLatitude": 54.0, "maxLatitude": 72.0, "minLongitude": -168.0, "maxLongitude": -129.0 }, "paddingFraction": 0.05 } },
     { "placeId": "HI", "questionType": "mcqStateName" }
   ]
 }
