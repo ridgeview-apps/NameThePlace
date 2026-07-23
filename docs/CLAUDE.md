@@ -8,17 +8,15 @@
 
 ## Current milestone
 
-Core gameplay loop is complete and validated. Five courses ship: Europe Countries (`mcqCountryName`), Europe Capitals (`mcqCapitalName`), South America Countries (`mcqCountryName`), Northeast US States (`mcqStateName`), Northeast US State Capitals (`mcqStateCapitalName`). The rendering stack, camera transitions, trail reveal, pulse/glow animations, and MCQ panel are all working. No persistence/mastery tracking yet.
+Core gameplay loop is complete and validated. Five courses ship: Europe Countries (`mcqCountryName`), Europe Capitals (`mcqCapitalName`), South America Countries (`mcqCountryName`), Northeast US States (`mcqStateName`), Northeast US State Capitals (`mcqStateCapitalName`). The rendering stack, camera transitions, trail reveal, pulse/glow animations, and MCQ panel are all working. SwiftData persistence is in place — best score per course is stored in `CourseRecord` and displayed in `CourseSelectView`.
 
-Course completeness: Europe Countries has all 46 countries (including Russia clipped to European territory and French Guiana as its own country). South America has 13 countries. US has 10 northeast states only — the rest are placeholders not yet implemented.
+Course completeness: Europe Countries has all 46 countries (including Russia clipped to European territory and French Guiana as its own country). South America has 13 countries. US has all 50 states and capitals, with regional `startPoints` (Northeast, Mid-Atlantic & South, Midwest, Great Plains, South, Mountain West, Pacific Coast, Alaska & Hawaii).
 
 Active areas of development: expanding US states beyond the 10 northeast starter set, flag rendering on visited labels (data model ready, render layer deferred — §18), localization (§19).
 
 ## Pending tasks (priority order)
 
-1. **SwiftData score persistence** — `CourseRecord` model with `bestCorrect: Int`, `bestTotal: Int`, `lastPlayedDate: Date`, keyed by course resource name. Write a new record (or update if better score) when session reaches `.finished`. Display personal best beneath each course card in `CourseSelectView`.
-
-3. **Expand US states** — currently only 10 northeast states. Follow the existing `generate-us-states.py` data pipeline for the remaining states.
+_No pending tasks. See design doc for future ideas (flag rendering §18, localization §19)._
 
 ## Architectural decisions (already made — do not relitigate)
 

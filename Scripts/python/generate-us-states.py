@@ -24,16 +24,64 @@ NE_URL = (
 
 # State name as it appears in Natural Earth → app metadata.
 STATES = {
-    "Maine":         {"id": "ME", "labelAnchor": [-69.0,  45.5],  "capital": "Augusta",    "capCoord": [-69.77, 44.32]},
-    "New Hampshire": {"id": "NH", "labelAnchor": [-71.6,  43.7],  "capital": "Concord",    "capCoord": [-71.54, 43.21]},
-    "Vermont":       {"id": "VT", "labelAnchor": [-72.65, 44.0],  "capital": "Montpelier", "capCoord": [-72.58, 44.26]},
-    "Massachusetts": {"id": "MA", "labelAnchor": [-72.0,  42.4],  "capital": "Boston",     "capCoord": [-71.06, 42.36]},
-    "Rhode Island":  {"id": "RI", "labelAnchor": [-71.5,  41.68], "capital": "Providence", "capCoord": [-71.41, 41.82]},
-    "Connecticut":   {"id": "CT", "labelAnchor": [-72.7,  41.6],  "capital": "Hartford",   "capCoord": [-72.68, 41.76]},
-    "New York":      {"id": "NY", "labelAnchor": [-76.0,  43.2],  "capital": "Albany",     "capCoord": [-73.75, 42.65]},
-    "New Jersey":    {"id": "NJ", "labelAnchor": [-74.4,  40.1],  "capital": "Trenton",    "capCoord": [-74.76, 40.22]},
-    "Pennsylvania":  {"id": "PA", "labelAnchor": [-77.2,  40.9],  "capital": "Harrisburg", "capCoord": [-76.89, 40.27]},
-    "Delaware":      {"id": "DE", "labelAnchor": [-75.5,  39.1],  "capital": "Dover",      "capCoord": [-75.52, 39.16]},
+    # Northeast
+    "Maine":              {"id": "ME", "labelAnchor": [-69.0,   45.5],  "capital": "Augusta",        "capCoord": [-69.77,  44.32]},
+    "New Hampshire":      {"id": "NH", "labelAnchor": [-71.6,   43.7],  "capital": "Concord",        "capCoord": [-71.54,  43.21]},
+    "Vermont":            {"id": "VT", "labelAnchor": [-72.65,  44.0],  "capital": "Montpelier",     "capCoord": [-72.58,  44.26]},
+    "Massachusetts":      {"id": "MA", "labelAnchor": [-72.0,   42.4],  "capital": "Boston",         "capCoord": [-71.06,  42.36]},
+    "Rhode Island":       {"id": "RI", "labelAnchor": [-71.5,   41.68], "capital": "Providence",     "capCoord": [-71.41,  41.82]},
+    "Connecticut":        {"id": "CT", "labelAnchor": [-72.7,   41.6],  "capital": "Hartford",       "capCoord": [-72.68,  41.76]},
+    "New York":           {"id": "NY", "labelAnchor": [-76.0,   43.2],  "capital": "Albany",         "capCoord": [-73.75,  42.65]},
+    "New Jersey":         {"id": "NJ", "labelAnchor": [-74.4,   40.1],  "capital": "Trenton",        "capCoord": [-74.76,  40.22]},
+    "Pennsylvania":       {"id": "PA", "labelAnchor": [-77.2,   40.9],  "capital": "Harrisburg",     "capCoord": [-76.89,  40.27]},
+    "Delaware":           {"id": "DE", "labelAnchor": [-75.5,   39.1],  "capital": "Dover",          "capCoord": [-75.52,  39.16]},
+    # Mid-Atlantic & South
+    "Maryland":           {"id": "MD", "labelAnchor": [-77.0,   39.4],  "capital": "Annapolis",      "capCoord": [-76.49,  38.98]},
+    "Virginia":           {"id": "VA", "labelAnchor": [-78.5,   37.5],  "capital": "Richmond",       "capCoord": [-77.46,  37.54]},
+    "West Virginia":      {"id": "WV", "labelAnchor": [-80.5,   38.7],  "capital": "Charleston",     "capCoord": [-81.63,  38.35]},
+    "North Carolina":     {"id": "NC", "labelAnchor": [-79.5,   35.5],  "capital": "Raleigh",        "capCoord": [-78.64,  35.78]},
+    "South Carolina":     {"id": "SC", "labelAnchor": [-80.9,   33.9],  "capital": "Columbia",       "capCoord": [-81.03,  34.00]},
+    "Georgia":            {"id": "GA", "labelAnchor": [-83.5,   32.7],  "capital": "Atlanta",        "capCoord": [-84.39,  33.75]},
+    "Florida":            {"id": "FL", "labelAnchor": [-82.0,   28.5],  "capital": "Tallahassee",    "capCoord": [-84.28,  30.44]},
+    # Midwest
+    "Ohio":               {"id": "OH", "labelAnchor": [-82.7,   40.4],  "capital": "Columbus",       "capCoord": [-82.99,  39.96]},
+    "Michigan":           {"id": "MI", "labelAnchor": [-84.5,   43.5],  "capital": "Lansing",        "capCoord": [-84.55,  42.73]},
+    "Indiana":            {"id": "IN", "labelAnchor": [-86.2,   40.0],  "capital": "Indianapolis",   "capCoord": [-86.16,  39.77]},
+    "Illinois":           {"id": "IL", "labelAnchor": [-89.2,   40.0],  "capital": "Springfield",    "capCoord": [-89.65,  39.80]},
+    "Wisconsin":          {"id": "WI", "labelAnchor": [-89.8,   44.5],  "capital": "Madison",        "capCoord": [-89.40,  43.07]},
+    "Minnesota":          {"id": "MN", "labelAnchor": [-94.5,   46.5],  "capital": "Saint Paul",     "capCoord": [-93.09,  44.94]},
+    "Iowa":               {"id": "IA", "labelAnchor": [-93.5,   42.1],  "capital": "Des Moines",     "capCoord": [-93.62,  41.59]},
+    "Missouri":           {"id": "MO", "labelAnchor": [-92.5,   38.4],  "capital": "Jefferson City", "capCoord": [-92.17,  38.58]},
+    # Great Plains
+    "North Dakota":       {"id": "ND", "labelAnchor": [-100.5,  47.5],  "capital": "Bismarck",       "capCoord": [-100.78, 46.81]},
+    "South Dakota":       {"id": "SD", "labelAnchor": [-100.3,  44.5],  "capital": "Pierre",         "capCoord": [-100.34, 44.37]},
+    "Nebraska":           {"id": "NE", "labelAnchor": [-99.5,   41.5],  "capital": "Lincoln",        "capCoord": [-96.68,  40.81]},
+    "Kansas":             {"id": "KS", "labelAnchor": [-98.4,   38.5],  "capital": "Topeka",         "capCoord": [-95.69,  39.05]},
+    # South
+    "Kentucky":           {"id": "KY", "labelAnchor": [-85.3,   37.5],  "capital": "Frankfort",      "capCoord": [-84.87,  38.20]},
+    "Tennessee":          {"id": "TN", "labelAnchor": [-86.5,   35.8],  "capital": "Nashville",      "capCoord": [-86.78,  36.17]},
+    "Alabama":            {"id": "AL", "labelAnchor": [-86.8,   32.7],  "capital": "Montgomery",     "capCoord": [-86.30,  32.36]},
+    "Mississippi":        {"id": "MS", "labelAnchor": [-89.7,   32.7],  "capital": "Jackson",        "capCoord": [-90.18,  32.30]},
+    "Arkansas":           {"id": "AR", "labelAnchor": [-92.4,   34.8],  "capital": "Little Rock",    "capCoord": [-92.29,  34.75]},
+    "Louisiana":          {"id": "LA", "labelAnchor": [-92.5,   31.0],  "capital": "Baton Rouge",    "capCoord": [-91.19,  30.45]},
+    "Oklahoma":           {"id": "OK", "labelAnchor": [-97.5,   35.5],  "capital": "Oklahoma City",  "capCoord": [-97.52,  35.47]},
+    "Texas":              {"id": "TX", "labelAnchor": [-99.5,   31.5],  "capital": "Austin",         "capCoord": [-97.74,  30.27]},
+    # Mountain West
+    "Montana":            {"id": "MT", "labelAnchor": [-110.0,  47.0],  "capital": "Helena",         "capCoord": [-112.03, 46.60]},
+    "Wyoming":            {"id": "WY", "labelAnchor": [-107.5,  43.0],  "capital": "Cheyenne",       "capCoord": [-104.82, 41.14]},
+    "Colorado":           {"id": "CO", "labelAnchor": [-105.5,  39.0],  "capital": "Denver",         "capCoord": [-104.99, 39.74]},
+    "New Mexico":         {"id": "NM", "labelAnchor": [-106.1,  34.4],  "capital": "Santa Fe",       "capCoord": [-105.96, 35.69]},
+    "Arizona":            {"id": "AZ", "labelAnchor": [-111.8,  34.3],  "capital": "Phoenix",        "capCoord": [-112.07, 33.45]},
+    "Utah":               {"id": "UT", "labelAnchor": [-111.5,  39.5],  "capital": "Salt Lake City", "capCoord": [-111.89, 40.76]},
+    "Nevada":             {"id": "NV", "labelAnchor": [-116.8,  39.5],  "capital": "Carson City",    "capCoord": [-119.77, 39.16]},
+    "Idaho":              {"id": "ID", "labelAnchor": [-114.5,  44.5],  "capital": "Boise",          "capCoord": [-116.20, 43.62]},
+    # Pacific
+    "Washington":         {"id": "WA", "labelAnchor": [-120.5,  47.4],  "capital": "Olympia",        "capCoord": [-122.90, 47.04]},
+    "Oregon":             {"id": "OR", "labelAnchor": [-120.5,  44.0],  "capital": "Salem",          "capCoord": [-123.03, 44.93]},
+    "California":         {"id": "CA", "labelAnchor": [-119.5,  37.5],  "capital": "Sacramento",     "capCoord": [-121.47, 38.58]},
+    # Non-continental
+    "Alaska":             {"id": "AK", "labelAnchor": [-153.0,  64.0],  "capital": "Juneau",         "capCoord": [-134.42, 58.30]},
+    "Hawaii":             {"id": "HI", "labelAnchor": [-156.5,  20.5],  "capital": "Honolulu",       "capCoord": [-157.83, 21.31]},
 }
 
 # Minimum bbox span (degrees, both axes) for a MultiPolygon part to be kept.
