@@ -1,4 +1,4 @@
-# Name That Place — Design Doc
+# Name the Place — Design Doc
 
 *iOS / SwiftUI geography learning game. Offline-first, zoomable map, route-based learning.*
 
@@ -6,7 +6,7 @@ Last updated: 2026-07-22
 
 ## 1. Concept
 
-A geography quiz game that teaches places of the world by "traveling" along pre-planned routes rather than jumping randomly around the map. Starting scope: countries and capitals. Planned expansion: cities, states/provinces, counties. Longer-term: the same engine repurposed for other "Name that ___" games outside geography (e.g. history — kings/queens; science — elements).
+A geography quiz game that teaches places of the world by "traveling" along pre-planned routes rather than jumping randomly around the map. Starting scope: countries and capitals. Planned expansion: cities, states/provinces, counties. Longer-term: the same engine repurposed for other "Name the ___" games outside geography (e.g. history — kings/queens; science — elements).
 
 Must work fully offline. Country polygons need enough detail that shapes are recognizable (good coastlines), not simplified blobs.
 
@@ -23,7 +23,7 @@ Routes are intentionally sequential — e.g. Iceland → Ireland → UK → Port
 
 ## 3. Architecture Overview
 
-Split the system into two layers so the geography game isn't a dead end if/when other "Name that ___" domains get built:
+Split the system into two layers so the geography game isn't a dead end if/when other "Name the ___" domains get built:
 
 - **Core engine** (domain-agnostic): course/node progression, question generation, distractor selection, scoring, mastery/spaced-repetition tracking (SwiftData). Has no knowledge of maps.
 - **Renderer** (domain-specific): implements a `PlaceRenderer`-style protocol — "focus on node X," "present these answer options," "handle a selection." The map view is one implementation. A future periodic-table grid or historical timeline would be others, reusing the same engine, progress store, and question UI chrome.
@@ -42,7 +42,7 @@ Considered: MapKit purely as a gesture/camera engine, with Apple's imagery repla
 
 **Data source:** Natural Earth (public domain, no attribution required). Admin-0 country polygons at 1:10m resolution give good coastline detail; a populated-places layer supplies capitals. Natural Earth also ships 50m/110m simplified tiers — bundle multiple resolutions and swap by zoom level (full detail zoomed into one country, simplified for whole-world views) for performance and file size.
 
-**Data pipeline:** Natural Earth GeoJSON (downloaded once from GitHub) → filter/clean → write to `NameThatPlace/Resources/*.geojson` → parsed at launch into `Place` structs with centroid and bbox pre-computed. Scripts live in `Scripts/python/`; dependencies are managed with [uv](https://docs.astral.sh/uv/) (`pyproject.toml` + `uv.lock` in that directory). Run `uv sync` once inside `Scripts/python/` to set up the virtualenv, then invoke scripts from the project root via `uv run --project Scripts/python python Scripts/python/<script>.py`. A custom binary format is a later optimization if load time becomes an issue.
+**Data pipeline:** Natural Earth GeoJSON (downloaded once from GitHub) → filter/clean → write to `NameThePlace/Resources/*.geojson` → parsed at launch into `Place` structs with centroid and bbox pre-computed. Scripts live in `Scripts/python/`; dependencies are managed with [uv](https://docs.astral.sh/uv/) (`pyproject.toml` + `uv.lock` in that directory). Run `uv sync` once inside `Scripts/python/` to set up the virtualenv, then invoke scripts from the project root via `uv run --project Scripts/python python Scripts/python/<script>.py`. A custom binary format is a later optimization if load time becomes an issue.
 
 **Topology rule (critical for shared borders):** Never apply polygon simplification independently to co-bordering polygons in the same resource file. Adjacent polygons that share a border must produce bit-for-bit identical coordinates along that border — otherwise gaps or overlaps appear during the pulse animation. For sub-national data within one country (e.g. US states), Natural Earth 10m admin-1 data is already topologically consistent within a country, so no simplification should be applied at all (`generate-us-states.py` enforces this). For country-level data, if simplification is ever needed, use a topologically-aware tool (e.g. TopoJSON) rather than running Douglas-Peucker per polygon independently. Note: this rule does not conflict with the micro-state gap-fitting approach (§16) — gap-fitting works at any level of detail. However, if a resource file is ever regenerated at a different detail level, all micro-state polygons in that file must be re-derived to match the new neighbour coordinates.
 
@@ -170,14 +170,14 @@ MVP: multiple choice ("Name the country," 4 options). Candidate future types: ta
 
 ## 13. Extensibility to Other Domains
 
-The engine/renderer split (§3) is designed so a "Name that king/queen" (chronological succession) or "Name that element" (periodic table / atomic number adjacency) game could reuse the course/node/distractor/mastery machinery with a different renderer. Open question, not yet resolved: how literally the "linear travel through space" metaphor generalizes to non-spatial domains — worth validating with a rough second-domain sketch before the engine's abstractions get too map-specific.
+The engine/renderer split (§3) is designed so a "Name the king/queen" (chronological succession) or "Name the element" (periodic table / atomic number adjacency) game could reuse the course/node/distractor/mastery machinery with a different renderer. Open question, not yet resolved: how literally the "linear travel through space" metaphor generalizes to non-spatial domains — worth validating with a rough second-domain sketch before the engine's abstractions get too map-specific.
 
 ## 14. Open Questions
 
 - Question variety beyond MCQ, and whether a node can support multiple types.
 - Difficulty adaptivity: static routes vs. distractor difficulty scaling with player performance.
 - ~~Monetization shape~~ — resolved, see §20.
-- How well the spatial "travel" metaphor generalizes to non-geographic "Name that ___" domains.
+- How well the spatial "travel" metaphor generalizes to non-geographic "Name the ___" domains.
 
 ## 15. Suggested MVP Scope
 
@@ -187,7 +187,7 @@ One hardcoded Europe route. Custom `Canvas` renderer with Natural Earth 10m poly
 
 Decisions made during the MVP that constrain future work and aren't obvious from the code:
 
-**Capital coordinates as centroid.** The `centroid` field on `Place` stores the capital city's coordinates, not the geographic centroid. This was chosen so the route trail connects capital-to-capital (more natural for a geography game) and so the data is ready for a "Name that capital" question type without a schema change.
+**Capital coordinates as centroid.** The `centroid` field on `Place` stores the capital city's coordinates, not the geographic centroid. This was chosen so the route trail connects capital-to-capital (more natural for a geography game) and so the data is ready for a "Name the capital" question type without a schema change.
 
 **Canvas re-render tracking.** SwiftUI `Canvas` rendering closures execute outside the `@Observable` tracking window, so they don't register read dependencies. Reading `camera.center` and `camera.zoomScale` explicitly in the view `body` — not inside the Canvas closure — is what causes re-renders when the camera moves. Do not move these reads inside the Canvas closure, and do not remove them as "unused."
 

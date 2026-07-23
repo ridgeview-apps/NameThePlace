@@ -31,7 +31,7 @@ struct CourseSelectView: View {
     private var packListView: some View {
         VStack(spacing: 28) {
             VStack(spacing: 6) {
-                Text("Name That Place").font(.largeTitle.bold())
+                Text("Name The Place").font(.largeTitle.bold())
                 Text("Choose a course").font(.subheadline).foregroundStyle(.secondary)
             }
             VStack(spacing: 12) {

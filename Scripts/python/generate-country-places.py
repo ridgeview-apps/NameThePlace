@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generates NameThatPlace GeoJSON place files for country-level courses.
+Generates NameThePlace GeoJSON place files for country-level courses.
 
 Downloads Natural Earth admin-0 country polygons and, optionally, admin-0
 capital points from the populated-places dataset.
@@ -102,7 +102,7 @@ NE_PLACES_URL = (
 
 REGIONS = {
     "europe": {
-        "output": "../../NameThatPlace/Resources/europe-places.geojson",
+        "output": "../../NameThePlace/Resources/europe-places.geojson",
         "adm0_ids": [
             # Atlantic / British Isles
             "ISL", "IRL", "GBR",
@@ -162,7 +162,7 @@ REGIONS = {
         ],
     },
     "south-america": {
-        "output": "../../NameThatPlace/Resources/south-america-places.geojson",
+        "output": "../../NameThePlace/Resources/south-america-places.geojson",
         "adm0_ids": [
             "ARG", "BOL", "BRA", "CHL", "COL", "ECU",
             "FRA", "GUY", "PER", "PRY", "SUR", "URY", "VEN",

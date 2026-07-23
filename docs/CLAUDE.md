@@ -1,14 +1,44 @@
-# CLAUDE.md — Name That Place
+# CLAUDE.md — Name the Place
 
 ## Project
 
-"Name That Place" is an offline-first iOS/SwiftUI geography quiz game. Players travel along pre-planned routes (e.g. Iceland → Ireland → UK) answering multiple-choice questions as the camera pans/zooms to each place. Starting scope: countries and capitals. See `/docs/name-that-place-design-doc.md` for the full design — read the relevant section before implementing any new subsystem.
+> The app was previously named "Name That Place" (`NameThatPlace`). If any script, file, or reference uses that old identifier, update it to "Name The Place" / `NameThePlace`.
+
+"Name the Place" is an offline-first iOS/SwiftUI geography quiz game. Players travel along pre-planned routes (e.g. Iceland → Ireland → UK) answering multiple-choice questions as the camera pans/zooms to each place. Starting scope: countries and capitals. See `/docs/name-the-place-design-doc.md` for the full design — read the relevant section before implementing any new subsystem.
 
 ## Current milestone
 
 Core gameplay loop is complete and validated. Five courses ship: Europe Countries (`mcqCountryName`), Europe Capitals (`mcqCapitalName`), South America Countries (`mcqCountryName`), Northeast US States (`mcqStateName`), Northeast US State Capitals (`mcqStateCapitalName`). The rendering stack, camera transitions, trail reveal, pulse/glow animations, and MCQ panel are all working. No persistence/mastery tracking yet.
 
-Active areas of development: completing the Europe courses (currently ~20 countries, missing Luxembourg and many others — these are placeholders, not finished courses), expanding US states beyond the 10 northeast starter set, flag rendering on visited labels (data model ready, render layer deferred — §18), localization (§19).
+Course completeness: Europe Countries has all 46 countries (including Russia clipped to European territory and French Guiana as its own country). South America has 13 countries. US has 10 northeast states only — the rest are placeholders not yet implemented.
+
+Active areas of development: expanding US states beyond the 10 northeast starter set, flag rendering on visited labels (data model ready, render layer deferred — §18), localization (§19).
+
+## Pending tasks (priority order)
+
+1. **Unit test target** — add a unit test target via Xcode: File → New → Target → Unit Testing Bundle. Use the Swift Testing framework (`import Testing`), not XCTest. Write engine tests for:
+   - `CourseSession` state machine: correct transitions (`idle → framingNode → questionShown → answered → framingNode → … → finished`), `restart()` resets all state
+   - Question generation: correct answer is always among the 4 options, options contain no duplicates, `correctPlace` matches the node's place ID
+   - Distractor selection: distractors drawn from the same course, never include the correct answer, never repeat
+
+2. **SwiftData score persistence** — `CourseRecord` model with `bestCorrect: Int`, `bestTotal: Int`, `lastPlayedDate: Date`, keyed by course resource name. Write a new record (or update if better score) when session reaches `.finished`. Display personal best beneath each course card in `CourseSelectView`.
+
+3. **Expand US states** — currently only 10 northeast states. Follow the existing `generate-us-states.py` data pipeline for the remaining states.
+
+## Architectural decisions (already made — do not relitigate)
+
+- **Tests before SwiftData** — establish the test harness before adding persistence.
+- **Local Swift package extraction deferred** — the engine/renderer boundary exists structurally in the source folders. Do not extract to a local SPM package until it demonstrably earns the complexity (likely after tests and SwiftData are in place).
+- **No Combine** — use async/await throughout. `@Observable` for mutable state, not `ObservableObject`/`@Published`.
+- **Separate apps for different domains** — geography, history, science etc. are separate apps, not one app with modes. Cross-promotion between own apps is Apple-permitted.
+- **Debug animation speed** — `CameraState.animationScale` is `0.15` in `DEBUG`, `1.0` in release. `ContentView.feedbackPauseDuration` is `150ms` in `DEBUG`, `1.5s` in release. Do not remove these.
+
+## Key implementation notes (non-obvious decisions)
+
+- **MCQ button height equalization** — uses `Grid` + `GridRow` (not `LazyVGrid`) with `.fixedSize(horizontal: false, vertical: true)` on the Grid and `.frame(maxHeight: .infinity)` inside each button label. Background and overlay must be inside the Button label (after `frame(maxHeight: .infinity)`) for the full cell area to be tappable — a background outside the button is decorative only.
+- **`selectedId` reset** — `QuestionPanelView` resets `@State private var selectedId` via `.onChange(of: question.correctPlace.id) { selectedId = nil }` to handle SwiftUI reusing the same view instance across question transitions before the exit animation completes.
+- **French Guiana** — treated as its own country (`GUF`) in all course data. The generate script uses bbox center (not Natural Earth centroid properties) for any `id_overrides` remapped feature, because Natural Earth properties point to the source country (mainland France).
+- **Russia in Europe course** — polygon clipped to European territory west of the Ural Mountains via Shapely in the generate script.
 
 ## Data pipeline
 
@@ -24,7 +54,7 @@ GeoJSON resource files are generated by scripts in `Scripts/python/`. See design
 
 ## Project structure
 
-- `Sources/Engine/` — domain-agnostic game engine: course/node progression, question generation, distractor selection, scoring, state machine (design doc §8). Must not import anything Canvas/rendering-specific — this layer is meant to be reusable for future non-geography "Name that ___" games (design doc §3, §13).
+- `Sources/Engine/` — domain-agnostic game engine: course/node progression, question generation, distractor selection, scoring, state machine (design doc §8). Must not import anything Canvas/rendering-specific — this layer is meant to be reusable for future non-geography "Name the ___" games (design doc §3, §13).
 - `Sources/Rendering/` — the map renderer: Canvas drawing, projection math, camera model (design doc §6), hit-testing, map state/trail visualization (design doc §7).
 - `Sources/Models/` — `Place`, `Course`, `Node` and related data structures (design doc §5).
 - `Sources/Data/` — bundled place/course data and the loader that parses it into `Place`/`Course` at launch.
@@ -36,9 +66,9 @@ GeoJSON resource files are generated by scripts in `Scripts/python/`. See design
 
 This is a standard Xcode-managed project (`.xcodeproj`), created and maintained through Xcode's UI.
 
-- Add new source files via Xcode (File > New > File, or drag into the navigator) so they're automatically registered with the `NameThatPlace` target. If a file is ever added directly on disk outside Xcode, open the project afterward and confirm "Target Membership" is checked for it in the File Inspector — otherwise it won't be compiled.
-- Build: `xcodebuild -scheme NameThatPlace -destination 'platform=iOS Simulator,name=iPhone 16' build`
-- Test: `xcodebuild -scheme NameThatPlace -destination 'platform=iOS Simulator,name=iPhone 16' test`
+- Add new source files via Xcode (File > New > File, or drag into the navigator) so they're automatically registered with the app target. If a file is ever added directly on disk outside Xcode, open the project afterward and confirm "Target Membership" is checked for it in the File Inspector — otherwise it won't be compiled.
+- Build: `xcodebuild -scheme <SchemeName> -destination 'platform=iOS Simulator,name=iPhone 16' build`
+- Test: `xcodebuild -scheme <SchemeName> -destination 'platform=iOS Simulator,name=iPhone 16' test`
 
 ## Coding conventions
 

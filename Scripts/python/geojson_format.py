@@ -1,5 +1,5 @@
 """
-Shared GeoJSON pretty-printer for NameThatPlace scripts.
+Shared GeoJSON pretty-printer for NameThePlace scripts.
 
 Format: structured indentation for feature metadata, compact per-ring
 coordinate lines (one ring per line, not one point per line).

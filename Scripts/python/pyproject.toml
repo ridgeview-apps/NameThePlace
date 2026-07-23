@@ -1,7 +1,7 @@
 [project]
 name = "ntp-data-pipeline"
 version = "0.1.0"
-description = "Data pipeline scripts for Name That Place — generates GeoJSON assets from Natural Earth data"
+description = "Data pipeline scripts for Name The Place — generates GeoJSON assets from Natural Earth data"
 requires-python = ">=3.11"
 dependencies = [
     "shapely>=2.1.2",

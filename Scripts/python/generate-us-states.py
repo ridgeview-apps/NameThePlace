@@ -15,7 +15,7 @@ from urllib.request import urlopen
 from geojson_format import write_geojson
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThatPlace/Resources/us-states-places.geojson")
+OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/us-states-places.geojson")
 
 NE_URL = (
     "https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
