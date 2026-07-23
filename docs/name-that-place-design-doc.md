@@ -119,7 +119,7 @@ Each place in a course is in one of several visual states, managed by `PlaceVisu
 - **Current** (`.current`): boldest treatment — orange fill + stroke, pulse/glow animation driven by `MapPulseStyle`.
 - **Context** (`.context`): lighter orange fill, used for country polygons that provide visual context during a capital question (e.g. France highlighted while asking "Name the capital").
 - **Visited correct** (`.visitedCorrect`): muted green fill + checkmark badge at `pinCoordinate`.
-- **Visited missed** (`.visitedMissed`): muted yellow fill + exclamation badge at `pinCoordinate`.
+- **Visited missed** (`.visitedMissed`): muted yellow fill + red exclamation badge at `pinCoordinate`.
 - **Context visited correct/missed** (`.contextVisitedCorrect`, `.contextVisitedMissed`): same fill/stroke as their visited counterparts but **no badge icon** — used for parent country polygons coloured after a capital question is answered, so the country changes colour without gaining a duplicate badge.
 - **Neutral** (`.neutral`): base fill, used for all non-active places.
 
@@ -157,6 +157,8 @@ Wrong answers do **not** force retry-until-correct — that breaks the pacing of
 **Chosen:** content-sized floating panel, not screen-fraction-sized. The panel (4-option grid + padding, capped max-height) sizes to its own content; the map renders full-bleed behind it as a rounded/blurred floating card rather than a hard top/bottom split. Capped max-width (~500–600pt), centered, so answer buttons don't stretch full-width on a tablet. The map's available framing rect (§6) is computed as full bounds minus panel bounds plus safe area — this scales correctly across phone/tablet and portrait/landscape without special-casing.
 
 Future refinement: use `horizontalSizeClass` to switch to a side-by-side layout (map left, fixed-width question card right) on regular-width devices/landscape, instead of always stacking.
+
+**Progress and score display.** The panel includes a progress section above the question prompt: a system `ProgressView(value:total:)` tracking answered/total questions, tinted `.correctGreen`, spring-animated on each answer; plus score chips (✓ N correct / ✗ N missed) that appear once the first answer is submitted (hidden initially to avoid showing "✓ 0 ✗ 0"). Progress value is driven by `correctCount + missedCount` — not `currentNodeIndex` — so the bar fills immediately on answer, not on node advance.
 
 ## 12. Question Types
 
@@ -245,9 +247,9 @@ The game UI has not been localized. Outstanding decisions before starting:
 
 As content grows, a flat list of courses becomes unmanageable. Courses are organised into **packs** — each pack covering a single subject geography. Some packs are continent-scale (Europe, South America); others are country-scale (United States, France, United Kingdom). The pack is *what you're learning about*, not a strict geographic tier — a "United States" pack sits alongside a "Europe" pack without implying they're at the same geographic level.
 
-A `CourseCollection` model groups courses into packs with fields: `id`, `title`, `courses[]`, `isPremium`. This is data-driven (a bundled JSON catalogue), so new packs can be added without structural changes to the engine or views.
+A `CourseCollection` model groups courses into packs with fields: `id`, `title`, `symbol`, `subtitle`, `courses[]`. Each course within a pack is a `CourseEntry` with `resource` (bundle JSON name) and `isPremium` — free and premium courses can coexist inside the same pack. The catalogue is hardcoded in `CourseCollection.swift`; new packs are added there without structural changes to the engine or views.
 
-**Select screen structure:** two levels — a pack list (first level), then courses within the selected pack (second level). The pack card shows title, course count, and a lock badge for premium packs.
+**Select screen structure (`CourseSelectView`):** two levels — a pack list (first level), then courses within the selected pack (second level). Pack cards show an SF Symbol globe icon (e.g. `globe.europe.africa.fill`), title, subtitle, and a chevron; there is no lock at the pack level — all packs are always browseable. Individual course rows within a pack show a lock icon if `entry.isPremium && !CourseCollection.purchased`. Level transitions animate with `.move(edge: .trailing).combined(with: .opacity)` keyed on the selected pack ID.
 
 ### Continent as the natural route boundary
 
@@ -257,13 +259,13 @@ Note: "North America" may need to split into sub-continental courses (e.g. Count
 
 ### Monetization
 
-**Free tier:** Countries and Capitals courses for each continent — one course pair per continent (e.g. Countries of Europe + Capitals of Europe). Eventually ~12 free courses across 6 continents. This ensures every user gets a meaningful free experience regardless of their regional interest, and the breadth of free content serves as the hook for the upgrade.
+**Free tier:** All "Countries" courses for every continent, plus **Capitals of Europe** only. This gives every user meaningful free content regardless of regional interest, and the depth of the Europe pack (countries + capitals both free) serves as the hook for the upgrade.
 
-**Paid tier — single "Unlock Everything" IAP:** One purchase unlocks all sub-national content — states, provinces, counties, cities, regions. Examples: US States, US State Capitals, US Cities, UK Counties, French Cities, Spanish Provinces.
+**Paid tier — single "Unlock Everything" IAP:** One purchase unlocks all non-European capitals (e.g. Capitals of South America, Capitals of Asia) and all sub-national deep-dives — US States, US State Capitals, UK Counties, French Cities, Spanish Provinces, etc.
 
-The split has a clear user-facing logic: *broad-strokes world geography is free; go deeper with premium.* Per-region pricing can be introduced later if warranted, but a single unlock is the right starting point — simpler to communicate, simpler to maintain.
+The split has a clear user-facing logic: *world geography at the country level is free; capitals beyond Europe and all deeper sub-national content are premium.* Per-region pricing can be introduced later if warranted, but a single unlock is the right starting point — simpler to communicate, simpler to maintain.
 
-**`isPremium` lives on `CourseCollection`**, not on individual `Course` entries — entire packs are free or paid, never a mix. Lock state is `isPremium && !purchased`. Stub `purchased = true` during development; wire StoreKit once content is closer to complete.
+**`isPremium` lives on `CourseEntry`** (per-course), not on `CourseCollection` (per-pack) — free and premium courses can coexist in the same pack. Example: the Europe pack has both `europe-countries` (free) and `europe-capitals` (free), while a hypothetical Asia pack would have `asia-countries` (free) and `asia-capitals` (premium). Lock state is `entry.isPremium && !CourseCollection.purchased`. Stub `purchased = true` during development; wire StoreKit once content is closer to complete.
 
 ## 21. Deferred: Future Course Types
 
@@ -273,3 +275,18 @@ Planned but not yet built. Each requires data pipeline work (GeoJSON + course JS
 - **UK counties / regions** — similar to US states. Polygon complexity is higher; may need an additional zoom tier.
 - **Cities of a country** — "Name the city" where `subtitle` is left nil (no parent country label reveal). Distractors must be filtered by country to avoid cross-country confusion.
 - **Shuffled route mode** — reuse the same course JSON with a different node-ordering strategy (randomized) rather than sequential. No engine changes needed; `CourseSession` already takes a `Course` value — a shuffle wrapper around the nodes array is sufficient.
+
+## 22. Deferred: Score Persistence
+
+Course results are currently ephemeral — they exist only in `CourseSession` during play and briefly in `CourseCompleteView`. When the player returns to the course select screen, all progress is discarded. There is no record of whether a course has been played, what the best score was, or which places were missed.
+
+**What needs to be built:**
+- A persistent store (SwiftData recommended) that records, keyed by course resource name: best score (correct / total), last-played date, and optionally the set of missed place IDs for future "weak spots" review.
+- `CourseSelectView` course rows should read this store to display a best-score badge or "✓ Completed" indicator.
+- `CourseCompleteView` should write results on session end; if a new score beats the stored best, update the record.
+- The engine already tracks `correctPlaceIds` and `missedPlaceIds` — persistence is purely additive: write on finish, read for display. No engine changes needed.
+
+**Open questions before implementing:**
+- Best score only, or full history? Full history enables progress graphs but complicates the model; best-only is sufficient for MVP persistence.
+- Does replaying a course reset the stored score, or only update if the new score beats the best?
+- Spaced repetition is the natural next step: surface "You missed 3 places last time — review them?" on re-entry to a course, using the stored missed place IDs.
