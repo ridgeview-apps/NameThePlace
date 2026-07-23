@@ -36,6 +36,9 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				NameThePlaceApp.swift,
+				"Resources/africa-capitals.json",
+				"Resources/africa-countries.json",
+				"Resources/africa-places.geojson",
 				Resources/Assets.xcassets,
 				"Resources/europe-capitals.json",
 				"Resources/europe-countries.json",

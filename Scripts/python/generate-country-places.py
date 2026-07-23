@@ -180,6 +180,34 @@ REGIONS = {
             [-180.0, 7.0, -50.0, 84.0],
         ],
     },
+    "africa": {
+        "output": "../../NameThePlace/Resources/africa-places.geojson",
+        "adm0_ids": [
+            # North Africa
+            "MAR", "DZA", "TUN", "LBY", "EGY",
+            # West Africa
+            "MRT", "SEN", "GMB", "GNB", "GIN", "SLE", "LBR",
+            "CIV", "GHA", "BFA", "TGO", "BEN", "NGA", "MLI", "NER",
+            # Central Africa
+            "CMR", "TCD", "CAF", "COD", "COG", "GAB", "GNQ", "STP", "AGO",
+            # East Africa / Horn (South Sudan: NE ADM0_A3 is "SDS", remapped to "SSD")
+            "SDN", "SDS", "ERI", "ETH", "DJI", "SOM",
+            "UGA", "RWA", "BDI", "KEN", "TZA",
+            # Southern Africa
+            "MOZ", "MWI", "ZMB", "ZWE", "NAM", "BWA", "ZAF", "LSO", "SWZ",
+            # Islands
+            "CPV", "MDG", "COM", "SYC", "MUS",
+        ],
+        "include_capitals": True,
+        "id_overrides": {"SDS": "SSD"},  # remap NE code to ISO 3166-1 alpha-3
+        "cap_name_overrides": {
+            "DZA": "Algiers",   # NE may use "Alger"
+            "ZAF": "Pretoria",  # use administrative capital; NE may say "Tshwane"
+        },
+        "clip_regions": [
+            [-26.0, -35.5, 60.0, 38.0],  # covers all of Africa + offshore islands
+        ],
+    },
     "south-america": {
         "output": "../../NameThePlace/Resources/south-america-places.geojson",
         "adm0_ids": [
@@ -222,6 +250,22 @@ MANUAL_CAPITALS = {
     "ATG": {"name": "Saint John's",    "lon": -61.8456, "lat": 17.1175},
     "DMA": {"name": "Roseau",          "lon": -61.3881, "lat": 15.3017},
     "KNA": {"name": "Basseterre",      "lon": -62.7196, "lat": 17.2968},
+    # African island nations often absent from NE populated-places as Admin-0 capital.
+    "CPV": {"name": "Praia",       "lon": -23.5133, "lat":  14.9315},
+    "STP": {"name": "São Tomé",    "lon":   6.7273, "lat":   0.3365},
+    "COM": {"name": "Moroni",      "lon":  43.2551, "lat": -11.7022},
+    "SYC": {"name": "Victoria",    "lon":  55.4513, "lat":  -4.6191},
+    "MUS": {"name": "Port Louis",  "lon":  57.4989, "lat": -20.1654},
+    # Burundi moved its capital from Bujumbura to Gitega in 2019; NE may lag.
+    "BDI": {"name": "Gitega",      "lon":  29.9247, "lat":  -3.4271},
+    # Equatorial Guinea capital on Bioko island may be absent or misclassified.
+    "GNQ": {"name": "Malabo",      "lon":   8.7832, "lat":   3.7504},
+    # South Sudan: NE ADM0_A3 is "SDS" (ISO is "SSD"); keyed by ADM0_A3 here.
+    "SDS": {"name": "Juba",        "lon":  31.5825, "lat":   4.8517},
+    # Tanzania: NE populated-places uses Dar es Salaam; Dodoma is the official capital.
+    "TZA": {"name": "Dodoma",      "lon":  35.7396, "lat":  -6.1722},
+    # Benin: NE uses Cotonou (de facto); Porto-Novo is the constitutional capital.
+    "BEN": {"name": "Porto-Novo",  "lon":   2.6289, "lat":   6.3654},
 }
 
 
@@ -461,7 +505,7 @@ def main():
                 print(f"  ⚠ {aid} — no capital in populated places; skipping cap entry", file=sys.stderr)
             else:
                 cap_props = {
-                    "id": f"{aid}-cap",
+                    "id": f"{output_id}-cap",
                     "name": cap_info["name"],
                     "kind": "capital",
                     "centroid": [cap_info["lon"], cap_info["lat"]],
