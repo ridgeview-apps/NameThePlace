@@ -1,6 +1,8 @@
+import SwiftData
 import SwiftUI
 
 struct RootView: View {
+    @Environment(\.modelContext) private var modelContext
     @State private var camera = CameraState()
     @State private var session: CourseSession?
     @State private var mapPlaces: [Place] = []
@@ -191,8 +193,36 @@ struct RootView: View {
                 session?.continueToNext()
             }
         case .finished:
+            saveRecord()
             Task { await camera.animateTo(overviewBBox, paddingFraction: 0.05, duration: 1.5) }
         default: break
+        }
+    }
+
+    // MARK: - Persistence
+
+    private func saveRecord() {
+        guard let resource = selectedCourseResource, let session else { return }
+        let correct = session.correctPlaceIds.count
+        let total = session.totalNodeCount
+        let descriptor = FetchDescriptor<CourseRecord>(
+            predicate: #Predicate<CourseRecord> { $0.courseResource == resource }
+        )
+        if let existing = try? modelContext.fetch(descriptor).first {
+            if correct > existing.bestCorrect {
+                existing.bestCorrect = correct
+                existing.bestTotal = total
+            }
+            existing.lastPlayedDate = .now
+        } else {
+            modelContext.insert(
+                CourseRecord(
+                    courseResource: resource,
+                    bestCorrect: correct,
+                    bestTotal: total,
+                    lastPlayedDate: .now
+                )
+            )
         }
     }
 

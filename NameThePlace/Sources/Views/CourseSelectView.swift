@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 struct CourseSelectView: View {
@@ -6,6 +7,11 @@ struct CourseSelectView: View {
 
     @State private var selectedPack: CourseCollection? = nil
     @State private var loadedCourses: [String: Course] = [:]
+    @Query private var records: [CourseRecord]
+
+    private var recordsByResource: [String: CourseRecord] {
+        Dictionary(uniqueKeysWithValues: records.map { ($0.courseResource, $0) })
+    }
 
     var body: some View {
         Group {
@@ -91,6 +97,7 @@ struct CourseSelectView: View {
     @ViewBuilder
     private func courseRow(entry: CourseEntry, course: Course, isLocked: Bool) -> some View {
         let startPoints = course.startPoints ?? []
+        let record = recordsByResource[entry.resource]
         HStack(spacing: 0) {
             Button {
                 if !isLocked { onSelect(entry.resource, 0) }
@@ -100,6 +107,14 @@ struct CourseSelectView: View {
                         Text(course.title).font(.headline).foregroundStyle(.primary)
                         Text("\(course.nodes.count) questions")
                             .font(.subheadline).foregroundStyle(.secondary)
+                        if let record {
+                            Text("Best: \(record.bestCorrect) / \(record.bestTotal)")
+                                .font(.caption)
+                                .foregroundStyle(
+                                    record.bestCorrect == record.bestTotal
+                                        ? Color.correctGreen : .secondary
+                                )
+                        }
                     }
                     Spacer()
                 }

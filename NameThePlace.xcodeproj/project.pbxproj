@@ -35,7 +35,6 @@
 		31EA967530126DD20014A1A5 /* Exceptions for "NameThePlace" folder in "NameThePlace" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				ContentView.swift,
 				NameThePlaceApp.swift,
 				Resources/Assets.xcassets,
 				"Resources/europe-capitals.json",
@@ -47,12 +46,14 @@
 				"Resources/us-states-places.geojson",
 				"Resources/us-states.json",
 				"Resources/world-land.geojson",
+				RootView.swift,
 				Sources/AppColors.swift,
 				Sources/Data/PlaceLoader.swift,
 				Sources/Engine/CourseSession.swift,
 				Sources/Engine/Question.swift,
 				Sources/Models/Course.swift,
 				Sources/Models/CourseCollection.swift,
+				Sources/Models/CourseRecord.swift,
 				Sources/Models/Node.swift,
 				Sources/Models/Place.swift,
 				Sources/Rendering/CameraState.swift,
