@@ -18,8 +18,16 @@ centroid falls within any of the clip_regions. Use multiple regions to handle
 countries whose relevant parts are not all in one contiguous area (e.g. Iceland
 is far from mainland Europe).
 
-Usage:
-    python3 Scripts/python/generate-country-places.py <region>
+For countries whose main landmass spans continents (e.g. Russia), use the
+clip_geometry config key to apply a Shapely polygon intersection after the
+centroid filter. This produces a clean geometric clip (e.g. European Russia
+only) rather than a whole-part keep/drop. Requires: pip install shapely
+
+Usage (run from project root):
+    uv run --project Scripts/python python Scripts/python/generate-country-places.py <region>
+
+Requires the uv virtual environment in Scripts/python/.venv (created by running
+`uv sync` inside Scripts/python/ once). Shapely is declared in pyproject.toml.
 
 Regions: europe, south-america
 
@@ -32,6 +40,13 @@ MANUAL_CAPITALS or MANUAL_GEOMETRIES below.
 import json, os, sys
 from urllib.request import urlopen
 from geojson_format import write_geojson
+
+try:
+    from shapely.geometry import shape, box, mapping
+    from shapely.ops import unary_union
+    HAS_SHAPELY = True
+except ImportError:
+    HAS_SHAPELY = False
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -91,7 +106,7 @@ REGIONS = {
             # Western & Southern Balkans
             "ALB", "MNE", "KOS", "MKD", "BGR", "SRB", "BIH", "HRV", "SVN",
             # Eastern Europe
-            "HUN", "ROU", "MDA", "UKR", "BLR",
+            "HUN", "ROU", "MDA", "UKR", "BLR", "RUS",
             # Baltic states
             "POL", "LTU", "LVA", "EST",
             # Nordic
@@ -99,6 +114,16 @@ REGIONS = {
             # Central (completing the loop)
             "CZE", "SVK",
         ],
+        # Countries whose main landmass centroid falls outside clip_regions (so the
+        # centroid filter would drop them) but which should be geometrically clipped
+        # to a specific bbox. Requires Shapely. Keyed by ADM0_A3; value is
+        # [minLon, minLat, maxLon, maxLat] of the region to retain.
+        "no_clip_ids": {"RUS"},  # bypass centroid filter so all parts reach Shapely
+        "clip_geometry": {
+            # European Russia west of the Urals (~65°E). Retains Kaliningrad,
+            # Kola Peninsula, and Novaya Zemlya; removes Siberia and the Far East.
+            "RUS": [19.0, 44.0, 65.0, 77.0],
+        },
         "include_capitals": True,
         # City-states: self-referential as capital questions — skip capital entries.
         "skip_cap_ids": {"VAT", "MCO", "SMR"},
@@ -190,6 +215,43 @@ def clean_geom(geom, clip_regions, exclude_regions):
     return geom
 
 
+def shapely_clip(geom_dict, clip_bbox):
+    """Intersect a GeoJSON geometry dict with a [minLon,minLat,maxLon,maxLat] bbox.
+
+    Returns a normalized GeoJSON geometry dict (Polygon or MultiPolygon only).
+    Raises RuntimeError if Shapely isn't installed or the result is empty.
+    """
+    if not HAS_SHAPELY:
+        raise RuntimeError("Shapely required for clip_geometry. Install with: pip install shapely")
+    clip = box(clip_bbox[0], clip_bbox[1], clip_bbox[2], clip_bbox[3])
+    result = shape(geom_dict).intersection(clip)
+    if result.is_empty:
+        raise RuntimeError(f"clip_geometry produced an empty result for bbox {clip_bbox}")
+    # Normalize to Polygon/MultiPolygon — intersection can return GeometryCollection.
+    if result.geom_type == "GeometryCollection":
+        polys = [g for g in result.geoms if g.geom_type in ("Polygon", "MultiPolygon")]
+        if not polys:
+            raise RuntimeError("clip_geometry result contains no polygon parts")
+        result = unary_union(polys)
+    raw = mapping(result)
+    # Round coordinates to 6dp and strip any Z values.
+    if raw["type"] == "Polygon":
+        return {
+            "type": "Polygon",
+            "coordinates": [
+                [[round(c[0], 6), round(c[1], 6)] for c in ring]
+                for ring in raw["coordinates"]
+            ],
+        }
+    return {
+        "type": "MultiPolygon",
+        "coordinates": [
+            [[[round(c[0], 6), round(c[1], 6)] for c in ring] for ring in poly]
+            for poly in raw["coordinates"]
+        ],
+    }
+
+
 def bbox_of(geom):
     coords = []
     if geom["type"] == "Polygon":
@@ -222,6 +284,8 @@ def main():
     region = REGIONS[sys.argv[1]]
     clip_regions = region["clip_regions"]
     exclude_regions = region.get("exclude_regions", [])
+    no_clip_ids = region.get("no_clip_ids", set())
+    clip_geometry = region.get("clip_geometry", {})
     target_ids = set(region["adm0_ids"])
     skip_caps = region.get("skip_cap_ids", set())
     cap_label_dir = region.get("cap_label_dir", {})
@@ -281,7 +345,13 @@ def main():
             print(f"  ✗ {aid} — no geometry", file=sys.stderr)
             continue
 
-        cg = clean_geom(geom, clip_regions, exclude_regions)
+        effective_clip = [[-180.0, -90.0, 180.0, 90.0]] if aid in no_clip_ids else clip_regions
+        cg = clean_geom(geom, effective_clip, exclude_regions)
+        if aid in clip_geometry:
+            try:
+                cg = shapely_clip(cg, clip_geometry[aid])
+            except RuntimeError as e:
+                sys.exit(f"  ✗ {aid} — clip_geometry failed: {e}")
         bb = bbox_of(cg)
 
         name  = _get(p, "ADMIN", "admin", "NAME", "name", default=aid)

@@ -9,7 +9,7 @@
     { "name": "Balkans", "nodeIndex": 14 },
     { "name": "Central Europe", "nodeIndex": 22 },
     { "name": "Eastern Europe", "nodeIndex": 30 },
-    { "name": "Baltics & Scandinavia", "nodeIndex": 38 }
+    { "name": "Baltics & Scandinavia", "nodeIndex": 39 }
   ],
   "nodes": [
     { "placeId": "ISL", "questionType": "mcqCountryName" },
@@ -143,6 +143,19 @@
     { "placeId": "MDA", "questionType": "mcqCountryName" },
     { "placeId": "UKR", "questionType": "mcqCountryName" },
     { "placeId": "BLR", "questionType": "mcqCountryName" },
+    {
+      "placeId": "RUS",
+      "questionType": "mcqCountryName",
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": 47.0,
+          "maxLatitude": 70.0,
+          "minLongitude": 20.0,
+          "maxLongitude": 65.0
+        },
+        "paddingFraction": 0.05
+      }
+    },
     { "placeId": "LTU", "questionType": "mcqCountryName" },
     { "placeId": "LVA", "questionType": "mcqCountryName" },
     { "placeId": "EST", "questionType": "mcqCountryName" },

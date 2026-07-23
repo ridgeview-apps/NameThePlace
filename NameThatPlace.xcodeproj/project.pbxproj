@@ -329,6 +329,12 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/Scripts/python/.venv/lib/python3.14/site-packages/numpy/_core/lib",
+					"$(PROJECT_DIR)/Scripts/python/.venv/lib/python3.14/site-packages/numpy/random/lib",
+					"$(PROJECT_DIR)/Scripts/python/.venv/lib/python3.14/site-packages/shapely/.dylibs",
+				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ridgeviewapps.NameThatPlace;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -361,6 +367,12 @@
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/Scripts/python/.venv/lib/python3.14/site-packages/numpy/_core/lib",
+					"$(PROJECT_DIR)/Scripts/python/.venv/lib/python3.14/site-packages/numpy/random/lib",
+					"$(PROJECT_DIR)/Scripts/python/.venv/lib/python3.14/site-packages/shapely/.dylibs",
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ridgeviewapps.NameThatPlace;
