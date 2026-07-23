@@ -36,6 +36,14 @@ import Observation
         self.panelHeight = panelHeight
     }
 
+    // MARK: - Debug
+
+    #if DEBUG
+        static let animationScale: Double = 0.15
+    #else
+        static let animationScale: Double = 1.0
+    #endif
+
     // MARK: - Projection
 
     /// Projects a geographic coordinate to a point in the current viewport's coordinate space.
@@ -114,7 +122,7 @@ import Observation
 
         guard let departing else {
             // First node — no trail segment to reveal yet; direct animation suffices.
-            await animateTo(arriving, duration: 1.4)
+            await animateTo(arriving, duration: 1.4 * Self.animationScale)
             trailRevealProgress = 1.0
             return
         }
@@ -135,7 +143,7 @@ import Observation
 
         if min(logStart, logEnd) - logUnion <= 0.65 {
             // Adjacent hop — pan/zoom directly, revealing the trail segment in sync.
-            let duration = 1.4
+            let duration = 1.4 * Self.animationScale
             let startDate = Date()
             while true {
                 let elapsed = Date().timeIntervalSince(startDate)
@@ -153,7 +161,7 @@ import Observation
             // Distant hop — parabolic arc with 60% dip depth, trail reveals in sync.
             let fullDip = logUnion - (logStart + logEnd) / 2.0
             let dip = fullDip * 0.6
-            let duration = 2.0
+            let duration = 2.0 * Self.animationScale
             let startDate = Date()
             while true {
                 let elapsed = Date().timeIntervalSince(startDate)
@@ -193,12 +201,13 @@ import Observation
         // Interpolate zoom in log space so halving and doubling feel equal in speed.
         let startLogZoom = log(zoomScale)
         let targetLogZoom = log(targetZoom)
+        let scaledDuration = duration * Self.animationScale
         let startDate = Date()
 
         while true {
             let elapsed = Date().timeIntervalSince(startDate)
-            guard elapsed < duration else { break }
-            let t = easeInOut(elapsed / duration)
+            guard elapsed < scaledDuration else { break }
+            let t = easeInOut(elapsed / scaledDuration)
             center = Coordinate(
                 latitude: startLat + (targetCenter.latitude - startLat) * t,
                 longitude: startLon + (targetCenter.longitude - startLon) * t

@@ -38,6 +38,7 @@ struct QuestionPanelView: View {
             trigger: answeredCorrectly
         )
         .sensoryFeedback(.error, trigger: answeredIncorrectly)
+        .onChange(of: question.correctPlace.id) { selectedId = nil }
     }
 
     private var progressSection: some View {

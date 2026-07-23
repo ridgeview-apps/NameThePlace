@@ -14,7 +14,11 @@ struct RootView: View {
     @State private var selectedCourseResource: String?
     @State private var showQuitConfirmation = false
 
-    private static let feedbackPauseDuration: Duration = .seconds(1.5)
+    #if DEBUG
+        private static let feedbackPauseDuration: Duration = .milliseconds(150)
+    #else
+        private static let feedbackPauseDuration: Duration = .seconds(1.5)
+    #endif
 
     // MARK: - Body
 
@@ -56,14 +60,14 @@ struct RootView: View {
                     correctCount: session.correctPlaceIds.count,
                     missedCount: session.missedPlaceIds.count
                 ) { placeId in session.submitAnswer(placeId) }
-                    .padding(.bottom, 48)
-                    .transition(.move(edge: .bottom).combined(with: .opacity)).onGeometryChange(
-                        for: CGFloat.self
-                    ) {
-                        $0.size.height
-                    } action: { h in
-                        if h > 0 { camera.panelHeight = h }
-                    }
+                .padding(.bottom, 48)
+                .transition(.move(edge: .bottom).combined(with: .opacity)).onGeometryChange(
+                    for: CGFloat.self
+                ) {
+                    $0.size.height
+                } action: { h in
+                    if h > 0 { camera.panelHeight = h }
+                }
             }
         }.overlay(alignment: .topLeading) { quitButton }
             .overlay(alignment: .topTrailing) { returnToCurrentButton }
