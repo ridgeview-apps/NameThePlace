@@ -16,12 +16,7 @@ Active areas of development: expanding US states beyond the 10 northeast starter
 
 ## Pending tasks (priority order)
 
-1. **Unit test target** — add a unit test target via Xcode: File → New → Target → Unit Testing Bundle. Use the Swift Testing framework (`import Testing`), not XCTest. Write engine tests for:
-   - `CourseSession` state machine: correct transitions (`idle → framingNode → questionShown → answered → framingNode → … → finished`), `restart()` resets all state
-   - Question generation: correct answer is always among the 4 options, options contain no duplicates, `correctPlace` matches the node's place ID
-   - Distractor selection: distractors drawn from the same course, never include the correct answer, never repeat
-
-2. **SwiftData score persistence** — `CourseRecord` model with `bestCorrect: Int`, `bestTotal: Int`, `lastPlayedDate: Date`, keyed by course resource name. Write a new record (or update if better score) when session reaches `.finished`. Display personal best beneath each course card in `CourseSelectView`.
+1. **SwiftData score persistence** — `CourseRecord` model with `bestCorrect: Int`, `bestTotal: Int`, `lastPlayedDate: Date`, keyed by course resource name. Write a new record (or update if better score) when session reaches `.finished`. Display personal best beneath each course card in `CourseSelectView`.
 
 3. **Expand US states** — currently only 10 northeast states. Follow the existing `generate-us-states.py` data pipeline for the remaining states.
 

@@ -6,10 +6,21 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		312DF3223012749000731923 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 31195F58300E57D300058090 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 31195F5F300E57D300058090;
+			remoteInfo = NameThePlace;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		31195F60300E57D300058090 /* NameThePlace.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NameThePlace.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		31195FAB300F858D00058090 /* .swift-format */ = {isa = PBXFileReference; lastKnownFileType = text; path = ".swift-format"; sourceTree = "<group>"; };
 		31196A953012558200058090 /* Scripts */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Scripts; sourceTree = "<group>"; };
+		312DF31E3012749000731923 /* NameThePlaceTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NameThePlaceTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -73,10 +84,22 @@
 			path = NameThePlace;
 			sourceTree = "<group>";
 		};
+		312DF31F3012749000731923 /* NameThePlaceTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = NameThePlaceTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		31195F5D300E57D300058090 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		312DF31B3012749000731923 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -91,6 +114,7 @@
 			children = (
 				31195FAB300F858D00058090 /* .swift-format */,
 				311BDA5A30126A38001165B6 /* NameThePlace */,
+				312DF31F3012749000731923 /* NameThePlaceTests */,
 				31195F79300E58EF00058090 /* docs */,
 				31196A953012558200058090 /* Scripts */,
 				31195F61300E57D300058090 /* Products */,
@@ -101,6 +125,7 @@
 			isa = PBXGroup;
 			children = (
 				31195F60300E57D300058090 /* NameThePlace.app */,
+				312DF31E3012749000731923 /* NameThePlaceTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -131,6 +156,29 @@
 			productReference = 31195F60300E57D300058090 /* NameThePlace.app */;
 			productType = "com.apple.product-type.application";
 		};
+		312DF31D3012749000731923 /* NameThePlaceTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 312DF3263012749000731923 /* Build configuration list for PBXNativeTarget "NameThePlaceTests" */;
+			buildPhases = (
+				312DF31A3012749000731923 /* Sources */,
+				312DF31B3012749000731923 /* Frameworks */,
+				312DF31C3012749000731923 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				312DF3233012749000731923 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				312DF31F3012749000731923 /* NameThePlaceTests */,
+			);
+			name = NameThePlaceTests;
+			packageProductDependencies = (
+			);
+			productName = NameThePlaceTests;
+			productReference = 312DF31E3012749000731923 /* NameThePlaceTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -143,6 +191,10 @@
 				TargetAttributes = {
 					31195F5F300E57D300058090 = {
 						CreatedOnToolsVersion = 26.6;
+					};
+					312DF31D3012749000731923 = {
+						CreatedOnToolsVersion = 26.6;
+						TestTargetID = 31195F5F300E57D300058090;
 					};
 				};
 			};
@@ -161,12 +213,20 @@
 			projectRoot = "";
 			targets = (
 				31195F5F300E57D300058090 /* NameThePlace */,
+				312DF31D3012749000731923 /* NameThePlaceTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		31195F5E300E57D300058090 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		312DF31C3012749000731923 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -205,7 +265,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		312DF31A3012749000731923 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		312DF3233012749000731923 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 31195F5F300E57D300058090 /* NameThePlace */;
+			targetProxy = 312DF3223012749000731923 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		31195F69300E57D400058090 /* Debug */ = {
@@ -395,6 +470,60 @@
 			};
 			name = Release;
 		};
+		312DF3243012749000731923 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3H5L23529U;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				MACOSX_DEPLOYMENT_TARGET = 26.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ridgeviewapps.NameThePlaceTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NameThePlace.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/NameThePlace";
+				XROS_DEPLOYMENT_TARGET = 26.5;
+			};
+			name = Debug;
+		};
+		312DF3253012749000731923 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3H5L23529U;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				MACOSX_DEPLOYMENT_TARGET = 26.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ridgeviewapps.NameThePlaceTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NameThePlace.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/NameThePlace";
+				XROS_DEPLOYMENT_TARGET = 26.5;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -412,6 +541,15 @@
 			buildConfigurations = (
 				31195F6C300E57D400058090 /* Debug */,
 				31195F6D300E57D400058090 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		312DF3263012749000731923 /* Build configuration list for PBXNativeTarget "NameThePlaceTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				312DF3243012749000731923 /* Debug */,
+				312DF3253012749000731923 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
