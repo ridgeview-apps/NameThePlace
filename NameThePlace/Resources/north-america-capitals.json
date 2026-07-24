@@ -30,7 +30,15 @@
     },
     { "placeId": "MEX-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["MEX"] },
     { "placeId": "GTM-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["GTM"] },
-    { "placeId": "BLZ-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["BLZ"] },
+    {
+      "placeId": "BLZ-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": ["BLZ"],
+      "cameraOverride": {
+        "bbox": { "minLatitude": 14.5, "maxLatitude": 19.5, "minLongitude": -91, "maxLongitude": -86.5 },
+        "paddingFraction": 0.05
+      }
+    },
     { "placeId": "HND-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["HND"] },
     { "placeId": "SLV-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["SLV"] },
     { "placeId": "NIC-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["NIC"] },
