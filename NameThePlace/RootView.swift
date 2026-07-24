@@ -17,6 +17,8 @@ struct RootView: View {
     @State private var showCourseSelect = true
     @State private var allCourses: [String: Course] = [:]
     @State private var showQuitConfirmation = false
+    @State private var completionData: CompletionData? = nil
+    @State private var showCompletionSheet = false
     @AppStorage("featureFlag.fastPlay") private var fastPlay = false
 
     private var feedbackPauseDuration: Duration {
@@ -37,15 +39,10 @@ struct RootView: View {
                 showContextLabels: session?.showContextLabels ?? false
             )
 
-            if let session, session.state == .finished {
-                CourseCompleteView(
-                    courseTitle: session.courseTitle,
-                    correctCount: session.correctPlaceIds.count,
-                    totalCount: session.totalNodeCount,
-                    missedEntries: session.missedPlaceEntries,
-                    onReplay: { session.restart() },
-                    onChooseCourse: { returnToCourseSelect() }
-                ).transition(.scale(scale: 0.92).combined(with: .opacity))
+            if let data = completionData, !showCompletionSheet {
+                completionScoreChip(data: data)
+                    .padding(.bottom, 48)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
 
             if let session, isPanelVisible(session.state), let question = session.currentQuestion {
@@ -99,6 +96,28 @@ struct RootView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
                 .interactiveDismissDisabled()
+            }
+            .sheet(isPresented: $showCompletionSheet) {
+                if let data = completionData {
+                    CourseCompleteView(
+                        courseTitle: data.courseTitle,
+                        correctCount: data.correctCount,
+                        totalCount: data.totalCount,
+                        missedEntries: data.missedEntries,
+                        onReplay: {
+                            showCompletionSheet = false
+                            completionData = nil
+                            session?.restart()
+                        },
+                        onChooseCourse: {
+                            showCompletionSheet = false
+                            completionData = nil
+                            returnToCourseSelect()
+                        }
+                    )
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+                }
             }
     }
 
@@ -206,6 +225,15 @@ struct RootView: View {
         case .finished:
             saveRecord()
             Task { await camera.animateTo(overviewBBox, paddingFraction: 0.05, duration: 1.5) }
+            if let session {
+                completionData = CompletionData(
+                    courseTitle: session.courseTitle,
+                    correctCount: session.correctPlaceIds.count,
+                    totalCount: session.totalNodeCount,
+                    missedEntries: session.missedPlaceEntries
+                )
+                showCompletionSheet = true
+            }
         default: break
         }
     }
@@ -272,6 +300,8 @@ struct RootView: View {
     private func returnToCourseSelect() {
         session = nil
         selectedCourseResource = nil
+        completionData = nil
+        showCompletionSheet = false
         showCourseSelect = true
     }
 
@@ -284,6 +314,43 @@ struct RootView: View {
             minLongitude: (bboxes.map(\.minLongitude).min() ?? 0) - pad,
             maxLongitude: (bboxes.map(\.maxLongitude).max() ?? 0) + pad
         )
+    }
+
+    // MARK: - Completion state
+
+    private struct CompletionData {
+        let courseTitle: String
+        let correctCount: Int
+        let totalCount: Int
+        let missedEntries: [(name: String, flagEmoji: String?)]
+        var isPerfect: Bool { correctCount == totalCount }
+    }
+
+    @ViewBuilder private func completionScoreChip(data: CompletionData) -> some View {
+        Button {
+            showCompletionSheet = true
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: data.isPerfect ? "star.fill" : "checkmark.circle.fill")
+                    .foregroundStyle(data.isPerfect ? Color.yellow : Color.correctGreen)
+                Text(
+                    data.isPerfect
+                        ? "Perfect score!"
+                        : "\(data.correctCount) / \(data.totalCount) correct"
+                )
+                .font(.subheadline.bold())
+                .foregroundStyle(.primary)
+                Spacer()
+                Label("Results", systemImage: "chevron.up")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+            .padding(.horizontal, 16)
+        }
+        .buttonStyle(.plain)
     }
 }
 
