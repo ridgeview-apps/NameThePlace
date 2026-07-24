@@ -10,22 +10,22 @@
 
 Core gameplay loop is complete and validated. Courses shipped:
 - **Europe**: Countries (46, incl. Russia clipped to European territory) + Capitals
-- **Africa**: Countries + Capitals
-- **Asia**: Countries + Capitals
 - **South America**: Countries (13)
 - **North America**: Countries (23 sovereign states: mainland, Central America, Caribbean) + Capitals
 - **US States**: All 50 states + Capitals, with 8 regional `startPoints`
 
 The rendering stack, camera transitions, trail reveal, pulse/glow animations, and MCQ panel are all working. SwiftData persistence is in place — best score per course is stored in `CourseRecord` and displayed in `CourseSelectView`.
 
-Active areas of development: expanding continent coverage (Oceania, South America capitals — in priority order), flag rendering on visited labels (data model ready, render layer deferred — §18), localization (§19).
+Active areas of development: expanding continent coverage (Africa, Asia, Oceania, South America capitals — in priority order), flag rendering on visited labels (data model ready, render layer deferred — §18), localization (§19).
 
 ## Pending tasks (priority order)
 
-1. Countries & Capitals — Oceania
-2. Capitals — South America (countries already done)
-3. Flag rendering on visited labels (§18)
-4. Localization (§19)
+1. Countries & Capitals — Africa (data files exist, bugs pending)
+2. Countries & Capitals — Asia (data files exist, bugs pending)
+3. Countries & Capitals — Oceania
+4. Capitals — South America (countries already done)
+5. Flag rendering on visited labels (§18)
+6. Localization (§19)
 
 ## Architectural decisions (already made — do not relitigate)
 
