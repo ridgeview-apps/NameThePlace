@@ -176,6 +176,19 @@ REGIONS = {
         "cap_name_overrides": {
             "MEX": "Mexico City",
         },
+        # Shapely clips for countries whose full NE polygon is too complex at 50m.
+        # Canada: strips the Arctic Archipelago above 70°N, camera frames to 65°N so
+        #   the cut edge is off-screen; leaves the 10 provinces + southern territories.
+        # USA: two-box union keeps the contiguous lower-48 AND mainland Alaska (west to
+        #   168°W), while dropping Hawaii and the far Aleutian chain that crosses the
+        #   antimeridian and inflates the bbox to near-world width.
+        "clip_geometry": {
+            "CAN": [-141.0, 41.0, -52.0, 70.0],
+            "USA": [
+                [-126.0, 24.0, -65.0, 50.0],   # contiguous lower-48
+                [-168.0, 54.0, -130.0, 72.0],   # Alaska mainland + panhandle
+            ],
+        },
         "clip_regions": [
             [-180.0, 7.0, -50.0, 84.0],
         ],
@@ -349,14 +362,20 @@ def clean_geom(geom, clip_regions, exclude_regions):
 
 
 def shapely_clip(geom_dict, clip_bbox):
-    """Intersect a GeoJSON geometry dict with a [minLon,minLat,maxLon,maxLat] bbox.
+    """Intersect a GeoJSON geometry dict with one or more bounding boxes.
+
+    clip_bbox may be a single [minLon,minLat,maxLon,maxLat] list, or a list of
+    such lists — in the latter case the boxes are unioned so disjoint regions
+    (e.g. lower-48 + Alaska) can be retained in one pass.
 
     Returns a normalized GeoJSON geometry dict (Polygon or MultiPolygon only).
     Raises RuntimeError if Shapely isn't installed or the result is empty.
     """
     if not HAS_SHAPELY:
         raise RuntimeError("Shapely required for clip_geometry. Install with: pip install shapely")
-    clip = box(clip_bbox[0], clip_bbox[1], clip_bbox[2], clip_bbox[3])
+    if isinstance(clip_bbox[0], (int, float)):
+        clip_bbox = [clip_bbox]
+    clip = unary_union([box(b[0], b[1], b[2], b[3]) for b in clip_bbox])
     result = shape(geom_dict).intersection(clip)
     if result.is_empty:
         raise RuntimeError(f"clip_geometry produced an empty result for bbox {clip_bbox}")

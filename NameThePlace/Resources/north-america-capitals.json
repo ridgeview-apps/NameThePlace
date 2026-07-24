@@ -10,8 +10,24 @@
     { "name": "Caribbean",       "nodeIndex": 10 }
   ],
   "nodes": [
-    { "placeId": "CAN-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["CAN"] },
-    { "placeId": "USA-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["USA"] },
+    {
+      "placeId": "CAN-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": ["CAN"],
+      "cameraOverride": {
+        "bbox": { "minLatitude": 41, "maxLatitude": 62, "minLongitude": -95, "maxLongitude": -52 },
+        "paddingFraction": 0.05
+      }
+    },
+    {
+      "placeId": "USA-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": ["USA"],
+      "cameraOverride": {
+        "bbox": { "minLatitude": 25, "maxLatitude": 47, "minLongitude": -100, "maxLongitude": -65 },
+        "paddingFraction": 0.05
+      }
+    },
     { "placeId": "MEX-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["MEX"] },
     { "placeId": "GTM-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["GTM"] },
     { "placeId": "BLZ-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["BLZ"] },

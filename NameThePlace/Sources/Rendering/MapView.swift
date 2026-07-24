@@ -221,7 +221,9 @@ struct MapView: View {
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(Color.white)
             )
-            let textSize = resolved.measure(in: CGSize(width: 200, height: 40))
+            // Measure with generous max width so long names (e.g. "Washington D.C., United
+            // States of America") fit on one line rather than wrapping into a wide pill.
+            let textSize = resolved.measure(in: CGSize(width: 280, height: 60))
             let hPad: CGFloat = 5
             let vPad: CGFloat = 2.5
             let pinR: CGFloat = 8
@@ -249,7 +251,16 @@ struct MapView: View {
                 Path(roundedRect: pillRect, cornerRadius: 4),
                 with: .color(.black.opacity(0.45))
             )
-            context.draw(resolved, at: pt, anchor: .center)
+            // draw(in:) bounds the text to the measured rect, preventing overflow beyond the pill.
+            context.draw(
+                resolved,
+                in: CGRect(
+                    x: pt.x - textSize.width / 2,
+                    y: pt.y - textSize.height / 2,
+                    width: textSize.width,
+                    height: textSize.height
+                )
+            )
         }
     }
 
