@@ -180,6 +180,31 @@ REGIONS = {
             [-180.0, 7.0, -50.0, 84.0],
         ],
     },
+    "asia": {
+        "output": "../../NameThePlace/Resources/asia-places.geojson",
+        "adm0_ids": [
+            # Middle East / West Asia
+            "TUR", "GEO", "ARM", "AZE",
+            "SYR", "LBN", "ISR", "PSX", "JOR", "IRQ", "IRN",
+            "SAU", "YEM", "OMN", "ARE", "QAT", "BHR", "KWT",
+            # Central Asia
+            "KAZ", "UZB", "TKM", "KGZ", "TJK",
+            # South Asia
+            "AFG", "PAK", "IND", "NPL", "BTN", "BGD", "LKA", "MDV",
+            # East Asia
+            "CHN", "MNG", "PRK", "KOR", "JPN", "TWN",
+            # Southeast Asia (NE ADM0_A3 for Timor-Leste is "TLS")
+            "MMR", "THA", "LAO", "VNM", "KHM", "MYS", "SGP", "BRN", "IDN", "PHL", "TLS",
+        ],
+        "id_overrides": {"PSX": "PSE"},  # remap NE code to ISO 3166-1 alpha-3
+        "include_capitals": True,
+        "cap_name_overrides": {
+            "CHN": "Beijing",
+        },
+        "clip_regions": [
+            [24.0, -12.0, 148.0, 56.0],
+        ],
+    },
     "africa": {
         "output": "../../NameThePlace/Resources/africa-places.geojson",
         "adm0_ids": [
@@ -235,6 +260,7 @@ ISO2_OVERRIDES = {
     "FRA": "FR",
     "NOR": "NO",
     "KOS": "XK",  # Kosovo uses XK informally; Natural Earth ISO_A2 = -99
+    "TWN": "TW",  # Taiwan: NE ISO_A2 = "CN-TW"; standard ISO code is TW
 }
 
 # Manual fallbacks — used when Natural Earth populated-places lacks a capital
@@ -242,6 +268,20 @@ ISO2_OVERRIDES = {
 MANUAL_CAPITALS = {
     # USA: NE may classify Washington D.C. differently; pin it explicitly.
     "USA": {"name": "Washington D.C.", "lon": -77.0369, "lat": 38.8951},
+    # Asian small states and politically complex capitals.
+    "SGP": {"name": "Singapore",           "lon": 103.8198, "lat":  1.3521},
+    "MDV": {"name": "Malé",                "lon":  73.5093, "lat":  4.1755},
+    "BRN": {"name": "Bandar Seri Begawan", "lon": 114.9480, "lat":  4.9431},
+    "TLS": {"name": "Dili",                "lon": 125.5736, "lat": -8.5569},
+    "BTN": {"name": "Thimphu",             "lon":  89.6386, "lat": 27.4728},
+    "ISR": {"name": "Jerusalem",           "lon":  35.2160, "lat": 31.7683},
+    "TWN": {"name": "Taipei",              "lon": 121.5654, "lat": 25.0330},
+    # Palestine: NE ADM0_A3 is "PSX"; de facto admin capital is Ramallah.
+    "PSX": {"name": "Ramallah",            "lon":  35.2004, "lat": 31.9044},
+    # Myanmar moved capital from Yangon to Naypyidaw in 2006; NE may lag.
+    "MMR": {"name": "Naypyidaw",           "lon":  96.1297, "lat": 19.7633},
+    # Kazakhstan renamed Nur-Sultan back to Astana in 2022; NE may use old name.
+    "KAZ": {"name": "Astana",              "lon":  71.4460, "lat": 51.1801},
     # Small Caribbean sovereign states are often absent or misclassified in NE.
     "BRB": {"name": "Bridgetown",      "lon": -59.6167, "lat": 13.0975},
     "LCA": {"name": "Castries",        "lon": -60.9875, "lat": 14.0101},

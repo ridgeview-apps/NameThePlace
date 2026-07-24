@@ -23,6 +23,16 @@ struct CourseCollection: Identifiable {
 
     static let catalogue: [CourseCollection] = [
         CourseCollection(
+            id: "asia",
+            title: "Asia",
+            symbol: "globe.asia.australia.fill",
+            subtitle: "Countries & Capitals",
+            courses: [
+                CourseEntry(resource: "asia-countries", isPremium: false),
+                CourseEntry(resource: "asia-capitals", isPremium: false)
+            ]
+        ),
+        CourseCollection(
             id: "africa",
             title: "Africa",
             symbol: "globe.europe.africa.fill",
