@@ -33,7 +33,7 @@ Active areas of development: expanding continent coverage (Countries & Capitals 
 - **Local Swift package extraction deferred** — the engine/renderer boundary exists structurally in the source folders. Do not extract to a local SPM package until it demonstrably earns the complexity (likely after tests and SwiftData are in place).
 - **No Combine** — use async/await throughout. `@Observable` for mutable state, not `ObservableObject`/`@Published`.
 - **Separate apps for different domains** — geography, history, science etc. are separate apps, not one app with modes. Cross-promotion between own apps is Apple-permitted.
-- **Debug animation speed** — `CameraState.animationScale` is `0.15` in `DEBUG`, `1.0` in release. `ContentView.feedbackPauseDuration` is `150ms` in `DEBUG`, `1.5s` in release. Do not remove these.
+- **Fast Play feature flag** — `@AppStorage("featureFlag.fastPlay")` in `RootView` and `FeatureFlagsView` (persisted to `UserDefaults`). `RootView` seeds `camera.animationScale` on launch and keeps it in sync via `.onChange`. When `true`: `CameraState.animationScale` = `0.15`, `RootView.feedbackPauseDuration` = `150ms`. When `false`: `1.0` and `1.5s` respectively. Toggled via the hidden Feature Flags screen (tap the app title 10 times on the course select screen). Do not replace these with a compile-time `#if DEBUG`.
 
 ## Key implementation notes (non-obvious decisions)
 

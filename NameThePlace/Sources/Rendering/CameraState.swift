@@ -36,13 +36,9 @@ import Observation
         self.panelHeight = panelHeight
     }
 
-    // MARK: - Debug
+    // MARK: - Animation speed
 
-    #if DEBUG
-        static let animationScale: Double = 0.15
-    #else
-        static let animationScale: Double = 1.0
-    #endif
+    var animationScale: Double = 1.0
 
     // MARK: - Projection
 
@@ -122,7 +118,7 @@ import Observation
 
         guard let departing else {
             // First node — no trail segment to reveal yet; direct animation suffices.
-            await animateTo(arriving, duration: 1.4 * Self.animationScale)
+            await animateTo(arriving, duration: 1.4 * animationScale)
             trailRevealProgress = 1.0
             return
         }
@@ -143,7 +139,7 @@ import Observation
 
         if min(logStart, logEnd) - logUnion <= 0.65 {
             // Adjacent hop — pan/zoom directly, revealing the trail segment in sync.
-            let duration = 1.4 * Self.animationScale
+            let duration = 1.4 * animationScale
             let startDate = Date()
             while true {
                 let elapsed = Date().timeIntervalSince(startDate)
@@ -161,7 +157,7 @@ import Observation
             // Distant hop — parabolic arc with 60% dip depth, trail reveals in sync.
             let fullDip = logUnion - (logStart + logEnd) / 2.0
             let dip = fullDip * 0.6
-            let duration = 2.0 * Self.animationScale
+            let duration = 2.0 * animationScale
             let startDate = Date()
             while true {
                 let elapsed = Date().timeIntervalSince(startDate)
@@ -201,7 +197,7 @@ import Observation
         // Interpolate zoom in log space so halving and doubling feel equal in speed.
         let startLogZoom = log(zoomScale)
         let targetLogZoom = log(targetZoom)
-        let scaledDuration = duration * Self.animationScale
+        let scaledDuration = duration * animationScale
         let startDate = Date()
 
         while true {

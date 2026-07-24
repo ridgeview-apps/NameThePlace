@@ -15,12 +15,11 @@ struct RootView: View {
     )
     @State private var selectedCourseResource: String?
     @State private var showQuitConfirmation = false
+    @AppStorage("featureFlag.fastPlay") private var fastPlay = false
 
-    #if DEBUG
-        private static let feedbackPauseDuration: Duration = .milliseconds(150)
-    #else
-        private static let feedbackPauseDuration: Duration = .seconds(1.5)
-    #endif
+    private var feedbackPauseDuration: Duration {
+        fastPlay ? .milliseconds(150) : .seconds(1.5)
+    }
 
     // MARK: - Body
 
@@ -78,7 +77,10 @@ struct RootView: View {
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text("Your progress will be lost.")
-            }.task { await loadBackground() }
+            }.task {
+                camera.animationScale = fastPlay ? 0.15 : 1.0
+                await loadBackground()
+            }
             .animation(
                 .spring(duration: 0.35),
                 value: session?.state
@@ -88,6 +90,9 @@ struct RootView: View {
             ) { _, newState in
                 guard let newState else { return }
                 handleStateChange(newState)
+            }
+            .onChange(of: fastPlay) { _, new in
+                camera.animationScale = new ? 0.15 : 1.0
             }
     }
 
@@ -186,7 +191,7 @@ struct RootView: View {
             }
         case .answered:
             Task {
-                try? await Task.sleep(for: Self.feedbackPauseDuration)
+                try? await Task.sleep(for: feedbackPauseDuration)
                 // Zero the trail reveal before advancing the node index so the new
                 // segment doesn't flash fully-drawn for one frame before travelTo resets it.
                 camera.trailRevealProgress = 0.0

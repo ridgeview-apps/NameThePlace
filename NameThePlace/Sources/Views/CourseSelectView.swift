@@ -7,6 +7,8 @@ struct CourseSelectView: View {
 
     @State private var selectedPack: CourseCollection? = nil
     @State private var loadedCourses: [String: Course] = [:]
+    @State private var titleTapCount = 0
+    @State private var showFeatureFlags = false
     @Query private var records: [CourseRecord]
 
     private var recordsByResource: [String: CourseRecord] {
@@ -29,6 +31,7 @@ struct CourseSelectView: View {
         .padding(.horizontal, 32)
         .frame(maxWidth: 500)
         .animation(.spring(duration: 0.35), value: selectedPack?.id)
+        .sheet(isPresented: $showFeatureFlags) { FeatureFlagsView() }
         .task { loadAllCourses() }
     }
 
@@ -38,6 +41,13 @@ struct CourseSelectView: View {
         VStack(spacing: 28) {
             VStack(spacing: 6) {
                 Text("Name The Place").font(.largeTitle.bold())
+                    .onTapGesture {
+                        titleTapCount += 1
+                        if titleTapCount >= 10 {
+                            titleTapCount = 0
+                            showFeatureFlags = true
+                        }
+                    }
                 Text("Choose a course").font(.subheadline).foregroundStyle(.secondary)
             }
             VStack(spacing: 12) {
