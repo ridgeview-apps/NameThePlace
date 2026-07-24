@@ -1231,7 +1231,7 @@
         "kind": "country",
         "centroid": [-61.8456, 17.1175],
         "bbox": [-61.887109, 16.997168, -61.686035, 17.714062],
-        "labelAnchor": [-61.7906, 17.3522],
+        "labelAnchor": [-61.78, 17.09],
         "isoAlpha2": "AG"
       },
       "geometry": {
@@ -1396,7 +1396,7 @@
         "kind": "country",
         "centroid": [-61.2248, 13.16],
         "bbox": [-61.353516, 12.694727, -61.124023, 13.35874],
-        "labelAnchor": [-61.3359, 13.0879],
+        "labelAnchor": [-61.20, 13.26],
         "isoAlpha2": "VC"
       },
       "geometry": {
@@ -1466,7 +1466,7 @@
         "kind": "country",
         "centroid": [-61.517, 10.652],
         "bbox": [-61.906104, 10.064648, -60.525488, 11.325391],
-        "labelAnchor": [-60.9184, 10.9989],
+        "labelAnchor": [-61.40, 10.45],
         "isoAlpha2": "TT"
       },
       "geometry": {

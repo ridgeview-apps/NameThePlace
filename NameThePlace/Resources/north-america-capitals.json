@@ -45,17 +45,89 @@
     { "placeId": "CRI-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["CRI"] },
     { "placeId": "PAN-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["PAN"] },
     { "placeId": "CUB-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["CUB"] },
-    { "placeId": "JAM-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["JAM"] },
+    {
+      "placeId": "JAM-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": ["JAM"],
+      "cameraOverride": {
+        "bbox": { "minLatitude": 17.2, "maxLatitude": 19.0, "minLongitude": -78.8, "maxLongitude": -75.7 },
+        "paddingFraction": 0.05
+      }
+    },
     { "placeId": "HTI-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["HTI"] },
     { "placeId": "DOM-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["DOM"] },
     { "placeId": "BHS-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["BHS"] },
-    { "placeId": "ATG-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["ATG"] },
-    { "placeId": "KNA-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["KNA"] },
-    { "placeId": "DMA-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["DMA"] },
-    { "placeId": "LCA-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["LCA"] },
-    { "placeId": "BRB-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["BRB"] },
-    { "placeId": "VCT-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["VCT"] },
-    { "placeId": "GRD-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["GRD"] },
-    { "placeId": "TTO-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["TTO"] }
+    {
+      "placeId": "ATG-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": ["ATG"],
+      "cameraOverride": {
+        "bbox": { "minLatitude": 16.4, "maxLatitude": 18.3, "minLongitude": -62.5, "maxLongitude": -61.1 },
+        "paddingFraction": 0.05
+      }
+    },
+    {
+      "placeId": "KNA-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": ["KNA"],
+      "cameraOverride": {
+        "bbox": { "minLatitude": 16.7, "maxLatitude": 17.9, "minLongitude": -63.3, "maxLongitude": -62.1 },
+        "paddingFraction": 0.05
+      }
+    },
+    {
+      "placeId": "DMA-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": ["DMA"],
+      "cameraOverride": {
+        "bbox": { "minLatitude": 14.8, "maxLatitude": 16.0, "minLongitude": -61.9, "maxLongitude": -60.8 },
+        "paddingFraction": 0.05
+      }
+    },
+    {
+      "placeId": "LCA-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": ["LCA"],
+      "cameraOverride": {
+        "bbox": { "minLatitude": 13.4, "maxLatitude": 14.5, "minLongitude": -61.5, "maxLongitude": -60.5 },
+        "paddingFraction": 0.05
+      }
+    },
+    {
+      "placeId": "BRB-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": ["BRB"],
+      "cameraOverride": {
+        "bbox": { "minLatitude": 12.7, "maxLatitude": 13.7, "minLongitude": -60.0, "maxLongitude": -59.1 },
+        "paddingFraction": 0.05
+      }
+    },
+    {
+      "placeId": "VCT-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": ["VCT"],
+      "cameraOverride": {
+        "bbox": { "minLatitude": 12.2, "maxLatitude": 13.8, "minLongitude": -61.7, "maxLongitude": -60.7 },
+        "paddingFraction": 0.05
+      }
+    },
+    {
+      "placeId": "GRD-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": ["GRD"],
+      "cameraOverride": {
+        "bbox": { "minLatitude": 11.5, "maxLatitude": 12.7, "minLongitude": -62.2, "maxLongitude": -61.1 },
+        "paddingFraction": 0.05
+      }
+    },
+    {
+      "placeId": "TTO-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": ["TTO"],
+      "cameraOverride": {
+        "bbox": { "minLatitude": 9.5, "maxLatitude": 11.8, "minLongitude": -62.4, "maxLongitude": -60.0 },
+        "paddingFraction": 0.05
+      }
+    }
   ]
 }
