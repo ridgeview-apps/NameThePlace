@@ -249,7 +249,7 @@
         "kind": "country",
         "centroid": [34.8851, 31.8714],
         "bbox": [34.198145, 31.208301, 35.57207, 32.534424],
-        "labelAnchor": [34.8851, 31.8714],
+        "labelAnchor": [35.2478, 31.948],
         "isoAlpha2": "PS"
       },
       "geometry": {

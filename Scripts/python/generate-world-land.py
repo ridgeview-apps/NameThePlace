@@ -36,6 +36,14 @@ NE_URL = (
 )
 
 
+# Natural Earth ADM0_A3 codes that differ from the ISO alpha-3 codes used by the
+# course place datasets. Keep in sync with any id_overrides in the course generators.
+ADM0_A3_TO_ISO = {
+    "PSX": "PSE",  # Palestine
+    "SDS": "SSD",  # South Sudan
+}
+
+
 def _get(props, *keys, default=None):
     for k in keys:
         v = props.get(k)
@@ -91,6 +99,12 @@ def main():
         aid = _get(p, "ADM0_A3", "adm0_a3")
         if not aid:
             continue
+        # Natural Earth uses a few non-ISO ADM0_A3 codes; normalise them to the ISO
+        # codes the course place files use, so RootView.filteredBackgroundPlaces can
+        # strip the coarse 110m polygon under the detailed course polygon. Without this
+        # the background shape bleeds through the (semi-transparent) course fill —
+        # e.g. Palestine (PSX→PSE), South Sudan (SDS→SSD).
+        aid = ADM0_A3_TO_ISO.get(aid, aid)
 
         cg = clean_geom(geom)
         bb = bbox_of(cg)

@@ -1527,7 +1527,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "PSX",
+        "id": "PSE",
         "name": "Palestine",
         "kind": "country",
         "centroid": [35.2913, 32.0474],
@@ -3212,7 +3212,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "SDS",
+        "id": "SSD",
         "name": "South Sudan",
         "kind": "country",
         "centroid": [30.3902, 7.2305],
