@@ -19,6 +19,7 @@ struct RootView: View {
     @State private var showQuitConfirmation = false
     @State private var completionData: CompletionData? = nil
     @State private var showCompletionSheet = false
+    @State private var completionDetent: PresentationDetent = .medium
     @AppStorage("featureFlag.fastPlay") private var fastPlay = false
 
     private var feedbackPauseDuration: Duration {
@@ -115,7 +116,7 @@ struct RootView: View {
                             returnToCourseSelect()
                         }
                     )
-                    .presentationDetents([.medium, .large])
+                    .presentationDetents([.medium, .large], selection: $completionDetent)
                     .presentationDragIndicator(.visible)
                 }
             }
@@ -226,12 +227,15 @@ struct RootView: View {
             saveRecord()
             Task { await camera.animateTo(overviewBBox, paddingFraction: 0.05, duration: 1.5) }
             if let session {
-                completionData = CompletionData(
+                let data = CompletionData(
                     courseTitle: session.courseTitle,
                     correctCount: session.correctPlaceIds.count,
                     totalCount: session.totalNodeCount,
                     missedEntries: session.missedPlaceEntries
                 )
+                completionData = data
+                // Open expanded when there's a list to review so it's visible without scrolling.
+                completionDetent = data.missedEntries.isEmpty ? .medium : .large
                 showCompletionSheet = true
             }
         default: break
@@ -328,6 +332,7 @@ struct RootView: View {
 
     @ViewBuilder private func completionScoreChip(data: CompletionData) -> some View {
         Button {
+            completionDetent = data.missedEntries.isEmpty ? .medium : .large
             showCompletionSheet = true
         } label: {
             HStack(spacing: 10) {
