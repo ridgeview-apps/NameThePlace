@@ -10,22 +10,22 @@
 
 Core gameplay loop is complete and validated. Courses shipped:
 - **Europe**: Countries (46, incl. Russia clipped to European territory) + Capitals
+- **Africa**: Countries + Capitals
+- **Asia**: Countries + Capitals
 - **South America**: Countries (13)
 - **North America**: Countries (23 sovereign states: mainland, Central America, Caribbean) + Capitals
 - **US States**: All 50 states + Capitals, with 8 regional `startPoints`
 
 The rendering stack, camera transitions, trail reveal, pulse/glow animations, and MCQ panel are all working. SwiftData persistence is in place — best score per course is stored in `CourseRecord` and displayed in `CourseSelectView`.
 
-Active areas of development: expanding continent coverage (Countries & Capitals for Africa, Asia, Oceania, South America capitals — in priority order), flag rendering on visited labels (data model ready, render layer deferred — §18), localization (§19).
+Active areas of development: expanding continent coverage (Oceania, South America capitals — in priority order), flag rendering on visited labels (data model ready, render layer deferred — §18), localization (§19).
 
 ## Pending tasks (priority order)
 
-1. Countries & Capitals — Africa
-2. Countries & Capitals — Asia
-3. Countries & Capitals — Oceania
-4. Capitals — South America (countries already done)
-5. Flag rendering on visited labels (§18)
-6. Localization (§19)
+1. Countries & Capitals — Oceania
+2. Capitals — South America (countries already done)
+3. Flag rendering on visited labels (§18)
+4. Localization (§19)
 
 ## Architectural decisions (already made — do not relitigate)
 
@@ -41,6 +41,8 @@ Active areas of development: expanding continent coverage (Countries & Capitals 
 - **`selectedId` reset** — `QuestionPanelView` resets `@State private var selectedId` via `.onChange(of: question.correctPlace.id) { selectedId = nil }` to handle SwiftUI reusing the same view instance across question transitions before the exit animation completes.
 - **French Guiana** — treated as its own country (`GUF`) in all course data. The generate script uses bbox center (not Natural Earth centroid properties) for any `id_overrides` remapped feature, because Natural Earth properties point to the source country (mainland France).
 - **Russia in Europe course** — polygon clipped to European territory west of the Ural Mountains via Shapely in the generate script.
+- **Course select sheet** — `CourseSelectView` is presented as a bottom sheet (`.medium`/`.large` detents) so the map is always visible behind it. It uses a `NavigationStack(path:)` internally for pack → course drill-down, with iOS 18 zoom transitions (`matchedTransitionSource` + `navigationTransition(.zoom(sourceID:in:))`). Two non-obvious details: (1) `showCourseSelect: Bool` is explicit state in `RootView` (not derived from `selectedCourseResource`) so the sheet view is fully recreated on each presentation — using a binding on the resource caused a blank second open. (2) `allCourses: [String: Course]` is loaded once in `RootView.task` and passed to `CourseSelectView`, so course data survives across sheet presentations and push/pop navigation. The sheet uses `.interactiveDismissDisabled()`.
+- **Completion screen sheet** — `CourseCompleteView` is a dismissable bottom sheet (`.medium`/`.large` detents). When dismissed, a score chip appears at the bottom of the map allowing the user to re-open results. Session data is captured into a `CompletionData` value-type struct (`RootView.CompletionData`) at the moment the game ends, so the sheet and chip keep rendering correctly after `session` is cleared. `showCompletionSheet` and `completionData` are separate state variables: setting `completionData = nil` removes the chip entirely (e.g. after replay or course change); setting `showCompletionSheet = false` dismisses the sheet but leaves the chip visible.
 
 ## Data pipeline
 
