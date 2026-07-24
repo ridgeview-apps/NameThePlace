@@ -1,7 +1,7 @@
 import Foundation
 
 /// A single course within a pack, with its own free/premium flag.
-struct CourseEntry {
+struct CourseEntry: Hashable {
     /// Bundle resource name (no extension) of the Course JSON file.
     let resource: String
     /// True if this course requires the IAP to play.
@@ -10,7 +10,7 @@ struct CourseEntry {
 
 /// A continent-level pack grouping related courses.
 /// The catalogue is hardcoded here; wire to a JSON catalogue if it grows unwieldy.
-struct CourseCollection: Identifiable {
+struct CourseCollection: Identifiable, Hashable {
     let id: String
     let title: String
     let symbol: String

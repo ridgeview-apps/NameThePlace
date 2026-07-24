@@ -14,6 +14,8 @@ struct RootView: View {
         maxLongitude: 60
     )
     @State private var selectedCourseResource: String?
+    @State private var showCourseSelect = true
+    @State private var allCourses: [String: Course] = [:]
     @State private var showQuitConfirmation = false
     @AppStorage("featureFlag.fastPlay") private var fastPlay = false
 
@@ -34,13 +36,6 @@ struct RootView: View {
                 pulseStyle: mapPulseStyle,
                 showContextLabels: session?.showContextLabels ?? false
             )
-
-            if selectedCourseResource == nil {
-                CourseSelectView { resource, startIndex in
-                    selectedCourseResource = resource
-                    Task { await loadAndStart(courseResource: resource, startIndex: startIndex) }
-                }.transition(.scale(scale: 0.92).combined(with: .opacity))
-            }
 
             if let session, session.state == .finished {
                 CourseCompleteView(
@@ -79,12 +74,13 @@ struct RootView: View {
                 Text("Your progress will be lost.")
             }.task {
                 camera.animationScale = fastPlay ? 0.15 : 1.0
+                loadAllCourseMeta()
                 await loadBackground()
             }
             .animation(
                 .spring(duration: 0.35),
                 value: session?.state
-            ).animation(.spring(duration: 0.35), value: selectedCourseResource).ignoresSafeArea()
+            ).ignoresSafeArea()
             .onChange(
                 of: session?.state
             ) { _, newState in
@@ -93,6 +89,16 @@ struct RootView: View {
             }
             .onChange(of: fastPlay) { _, new in
                 camera.animationScale = new ? 0.15 : 1.0
+            }
+            .sheet(isPresented: $showCourseSelect) {
+                CourseSelectView(allCourses: allCourses) { resource, startIndex in
+                    showCourseSelect = false
+                    selectedCourseResource = resource
+                    Task { await loadAndStart(courseResource: resource, startIndex: startIndex) }
+                }
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+                .interactiveDismissDisabled()
             }
     }
 
@@ -243,7 +249,18 @@ struct RootView: View {
             let newSession = CourseSession(course: course, places: placesById, startIndex: startIndex)
             session = newSession
             newSession.start()
-        } catch { selectedCourseResource = nil }
+        } catch {
+            selectedCourseResource = nil
+            showCourseSelect = true
+        }
+    }
+
+    private func loadAllCourseMeta() {
+        for entry in CourseCollection.catalogue.flatMap(\.courses) {
+            if let course = try? PlaceLoader.course(fromResource: entry.resource) {
+                allCourses[entry.resource] = course
+            }
+        }
     }
 
     private func loadBackground() async {
@@ -255,6 +272,7 @@ struct RootView: View {
     private func returnToCourseSelect() {
         session = nil
         selectedCourseResource = nil
+        showCourseSelect = true
     }
 
     private func computedOverviewBBox(for places: [String: Place]) -> BoundingBox {
