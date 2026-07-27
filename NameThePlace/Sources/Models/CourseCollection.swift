@@ -56,9 +56,10 @@ struct CourseCollection: Identifiable, Hashable {
             id: "south-america",
             title: "South America",
             symbol: "globe.americas.fill",
-            subtitle: "Countries",
+            subtitle: "Countries & Capitals",
             courses: [
-                CourseEntry(resource: "south-america-countries", isPremium: false)
+                CourseEntry(resource: "south-america-countries", isPremium: false),
+                CourseEntry(resource: "south-america-capitals", isPremium: false)
             ]
         ),
         CourseCollection(

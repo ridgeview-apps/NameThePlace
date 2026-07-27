@@ -1,0 +1,22 @@
+{
+  "id": "south-america-capitals-v1",
+  "title": "South America Capitals",
+  "region": "south-america",
+  "placesResource": "south-america-places",
+  "showContextLabels": true,
+  "nodes": [
+    { "placeId": "COL-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["COL"] },
+    { "placeId": "VEN-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["VEN"] },
+    { "placeId": "GUY-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["GUY"] },
+    { "placeId": "SUR-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["SUR"] },
+    { "placeId": "GUF-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["GUF"] },
+    { "placeId": "BRA-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["BRA"] },
+    { "placeId": "ECU-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["ECU"] },
+    { "placeId": "PER-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["PER"] },
+    { "placeId": "BOL-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["BOL"] },
+    { "placeId": "PRY-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["PRY"] },
+    { "placeId": "CHL-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["CHL"] },
+    { "placeId": "ARG-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["ARG"] },
+    { "placeId": "URY-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["URY"] }
+  ]
+}

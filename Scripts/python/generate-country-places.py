@@ -299,7 +299,13 @@ REGIONS = {
         "name_overrides": {"FRA": "French Guiana"},
         "id_overrides":   {"FRA": "GUF"},
         "iso2_overrides": {"FRA": "GF"},
-        "include_capitals": False,
+        "include_capitals": True,
+        # Natural Earth maps the FRA feature's capital to Paris (outside the SA clip),
+        # so set French Guiana's capital (Cayenne) explicitly. Keyed by ADM0_A3.
+        "cap_overrides": {"FRA": {"name": "Cayenne", "lon": -52.3333, "lat": 4.9333}},
+        # Brazil's label pulled north-west (central Amazonas) so the French Guiana →
+        # Brazil → Ecuador flight path is shorter than routing via the Brasília area.
+        "label_anchor_overrides": {"BRA": [-60.0, -6.0]},
         "clip_regions": [
             [-82.0, -56.0, -34.0, 13.0],  # South American mainland
         ],
@@ -539,6 +545,11 @@ def main():
 
     # ── Download capitals (populated places) ─────────────────────────────────
     caps_lookup = dict(MANUAL_CAPITALS)
+    # Region-specific capital overrides beat both MANUAL_CAPITALS and Natural Earth
+    # (seeded here so the NE pass below skips these aids). Use when NE's capital for
+    # a feature is wrong for this region — e.g. FRA→Cayenne for French Guiana, since
+    # NE points the FRA feature at Paris. Keyed by ADM0_A3.
+    caps_lookup.update(region.get("cap_overrides", {}))
     if region.get("include_capitals"):
         print("Downloading Natural Earth populated places (~5 MB)…")
         try:

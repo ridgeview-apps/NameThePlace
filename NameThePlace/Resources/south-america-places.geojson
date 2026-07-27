@@ -7,7 +7,7 @@
         "id": "ARG",
         "name": "Argentina",
         "kind": "country",
-        "centroid": [-64.1733, -33.5012],
+        "centroid": [-58.3995, -34.6006],
         "bbox": [-73.57627, -55.032129, -53.668555, -21.802539],
         "labelAnchor": [-64.1733, -33.5012],
         "isoAlpha2": "AR"
@@ -33,10 +33,23 @@
     {
       "type": "Feature",
       "properties": {
+        "id": "ARG-cap",
+        "name": "Buenos Aires",
+        "kind": "capital",
+        "centroid": [-58.3995, -34.6006],
+        "bbox": [-61.3995, -37.6006, -55.3995, -31.6006],
+        "subtitle": "Argentina",
+        "isoAlpha2": "AR"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "id": "BOL",
         "name": "Bolivia",
         "kind": "country",
-        "centroid": [-64.5934, -16.666],
+        "centroid": [-65.2595, -19.041],
         "bbox": [-69.645703, -22.891699, -57.495654, -9.710449],
         "labelAnchor": [-64.5934, -16.666],
         "isoAlpha2": "BO"
@@ -51,12 +64,25 @@
     {
       "type": "Feature",
       "properties": {
+        "id": "BOL-cap",
+        "name": "Sucre",
+        "kind": "capital",
+        "centroid": [-65.2595, -19.041],
+        "bbox": [-68.2595, -22.041, -62.2595, -16.041],
+        "subtitle": "Bolivia",
+        "isoAlpha2": "BO"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "id": "BRA",
         "name": "Brazil",
         "kind": "country",
-        "centroid": [-49.5594, -12.0987],
+        "centroid": [-47.918, -15.7814],
         "bbox": [-74.002051, -33.742188, -34.805469, 5.257959],
-        "labelAnchor": [-49.5594, -12.0987],
+        "labelAnchor": [-60.0, -6.0],
         "isoAlpha2": "BR"
       },
       "geometry": {
@@ -119,10 +145,23 @@
     {
       "type": "Feature",
       "properties": {
+        "id": "BRA-cap",
+        "name": "Brasília",
+        "kind": "capital",
+        "centroid": [-47.918, -15.7814],
+        "bbox": [-50.918, -18.7814, -44.918, -12.7814],
+        "subtitle": "Brazil",
+        "isoAlpha2": "BR"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "id": "CHL",
         "name": "Chile",
         "kind": "country",
-        "centroid": [-72.3189, -38.1518],
+        "centroid": [-70.669, -33.4481],
         "bbox": [-78.989453, -55.891699, -66.435791, -17.506055],
         "labelAnchor": [-72.3189, -38.1518],
         "isoAlpha2": "CL"
@@ -226,10 +265,23 @@
     {
       "type": "Feature",
       "properties": {
+        "id": "CHL-cap",
+        "name": "Santiago",
+        "kind": "capital",
+        "centroid": [-70.669, -33.4481],
+        "bbox": [-73.669, -36.4481, -67.669, -30.4481],
+        "subtitle": "Chile",
+        "isoAlpha2": "CL"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "id": "COL",
         "name": "Colombia",
         "kind": "country",
-        "centroid": [-73.1743, 3.3731],
+        "centroid": [-74.0853, 4.5984],
         "bbox": [-79.025439, -4.235938, -66.876025, 12.434375],
         "labelAnchor": [-73.1743, 3.3731],
         "isoAlpha2": "CO"
@@ -249,10 +301,23 @@
     {
       "type": "Feature",
       "properties": {
+        "id": "COL-cap",
+        "name": "Bogota",
+        "kind": "capital",
+        "centroid": [-74.0853, 4.5984],
+        "bbox": [-77.0853, 1.5984, -71.0853, 7.5984],
+        "subtitle": "Colombia",
+        "isoAlpha2": "CO"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "id": "ECU",
         "name": "Ecuador",
         "kind": "country",
-        "centroid": [-78.1884, -1.2591],
+        "centroid": [-78.502, -0.213],
         "bbox": [-80.962793, -4.990625, -75.249609, 1.455371],
         "labelAnchor": [-78.1884, -1.2591],
         "isoAlpha2": "EC"
@@ -275,6 +340,19 @@
     {
       "type": "Feature",
       "properties": {
+        "id": "ECU-cap",
+        "name": "Quito",
+        "kind": "capital",
+        "centroid": [-78.502, -0.213],
+        "bbox": [-81.502, -3.213, -75.502, 2.787],
+        "subtitle": "Ecuador",
+        "isoAlpha2": "EC"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "id": "GUF",
         "name": "French Guiana",
         "kind": "country",
@@ -293,10 +371,23 @@
     {
       "type": "Feature",
       "properties": {
+        "id": "GUF-cap",
+        "name": "Cayenne",
+        "kind": "capital",
+        "centroid": [-52.3333, 4.9333],
+        "bbox": [-55.3333, 1.9333, -49.3333, 7.9333],
+        "subtitle": "French Guiana",
+        "isoAlpha2": "GF"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "id": "GUY",
         "name": "Guyana",
         "kind": "country",
-        "centroid": [-58.9426, 5.1243],
+        "centroid": [-58.167, 6.802],
         "bbox": [-61.39082, 1.201221, -56.482812, 8.549316],
         "labelAnchor": [-58.9426, 5.1243],
         "isoAlpha2": "GY"
@@ -311,10 +402,23 @@
     {
       "type": "Feature",
       "properties": {
+        "id": "GUY-cap",
+        "name": "Georgetown",
+        "kind": "capital",
+        "centroid": [-58.167, 6.802],
+        "bbox": [-61.167, 3.802, -55.167, 9.802],
+        "subtitle": "Guyana",
+        "isoAlpha2": "GY"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "id": "PER",
         "name": "Peru",
         "kind": "country",
-        "centroid": [-72.9002, -12.9767],
+        "centroid": [-77.052, -12.0461],
         "bbox": [-81.336621, -18.345605, -68.685254, -0.041748],
         "labelAnchor": [-72.9002, -12.9767],
         "isoAlpha2": "PE"
@@ -329,10 +433,23 @@
     {
       "type": "Feature",
       "properties": {
+        "id": "PER-cap",
+        "name": "Lima",
+        "kind": "capital",
+        "centroid": [-77.052, -12.0461],
+        "bbox": [-80.052, -15.0461, -74.052, -9.0461],
+        "subtitle": "Peru",
+        "isoAlpha2": "PE"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "id": "PRY",
         "name": "Paraguay",
         "kind": "country",
-        "centroid": [-60.1464, -21.6745],
+        "centroid": [-57.6435, -25.2945],
         "bbox": [-62.650977, -27.553809, -54.241797, -19.28623],
         "labelAnchor": [-60.1464, -21.6745],
         "isoAlpha2": "PY"
@@ -347,10 +464,23 @@
     {
       "type": "Feature",
       "properties": {
+        "id": "PRY-cap",
+        "name": "Asunción",
+        "kind": "capital",
+        "centroid": [-57.6435, -25.2945],
+        "bbox": [-60.6435, -28.2945, -54.6435, -22.2945],
+        "subtitle": "Paraguay",
+        "isoAlpha2": "PY"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "id": "SUR",
         "name": "Suriname",
         "kind": "country",
-        "centroid": [-55.9109, 4.144],
+        "centroid": [-55.167, 5.835],
         "bbox": [-58.054492, 1.842236, -53.990479, 5.993457],
         "labelAnchor": [-55.9109, 4.144],
         "isoAlpha2": "SR"
@@ -365,10 +495,23 @@
     {
       "type": "Feature",
       "properties": {
+        "id": "SUR-cap",
+        "name": "Paramaribo",
+        "kind": "capital",
+        "centroid": [-55.167, 5.835],
+        "bbox": [-58.167, 2.835, -52.167, 8.835],
+        "subtitle": "Suriname",
+        "isoAlpha2": "SR"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "id": "URY",
         "name": "Uruguay",
         "kind": "country",
-        "centroid": [-55.9669, -32.9611],
+        "centroid": [-56.173, -34.8561],
         "bbox": [-58.438135, -34.932813, -53.125586, -30.101074],
         "labelAnchor": [-55.9669, -32.9611],
         "isoAlpha2": "UY"
@@ -383,10 +526,23 @@
     {
       "type": "Feature",
       "properties": {
+        "id": "URY-cap",
+        "name": "Montevideo",
+        "kind": "capital",
+        "centroid": [-56.173, -34.8561],
+        "bbox": [-59.173, -37.8561, -53.173, -31.8561],
+        "subtitle": "Uruguay",
+        "isoAlpha2": "UY"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "id": "VEN",
         "name": "Venezuela",
         "kind": "country",
-        "centroid": [-64.5994, 7.1825],
+        "centroid": [-66.919, 10.5029],
         "bbox": [-73.366211, 0.687988, -59.828906, 12.177881],
         "labelAnchor": [-64.5994, 7.1825],
         "isoAlpha2": "VE"
@@ -411,6 +567,19 @@
           ]
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "VEN-cap",
+        "name": "Caracas",
+        "kind": "capital",
+        "centroid": [-66.919, 10.5029],
+        "bbox": [-69.919, 7.5029, -63.919, 13.5029],
+        "subtitle": "Venezuela",
+        "isoAlpha2": "VE"
+      },
+      "geometry": null
     }
   ]
 }

@@ -4,18 +4,18 @@
   "region": "south-america",
   "placesResource": "south-america-places",
   "nodes": [
-    { "placeId": "VEN", "questionType": "mcqCountryName" },
     { "placeId": "COL", "questionType": "mcqCountryName" },
+    { "placeId": "VEN", "questionType": "mcqCountryName" },
+    { "placeId": "GUY", "questionType": "mcqCountryName" },
+    { "placeId": "SUR", "questionType": "mcqCountryName" },
+    { "placeId": "GUF", "questionType": "mcqCountryName" },
+    { "placeId": "BRA", "questionType": "mcqCountryName" },
     { "placeId": "ECU", "questionType": "mcqCountryName" },
     { "placeId": "PER", "questionType": "mcqCountryName" },
     { "placeId": "BOL", "questionType": "mcqCountryName" },
+    { "placeId": "PRY", "questionType": "mcqCountryName" },
     { "placeId": "CHL", "questionType": "mcqCountryName" },
     { "placeId": "ARG", "questionType": "mcqCountryName" },
-    { "placeId": "URY", "questionType": "mcqCountryName" },
-    { "placeId": "PRY", "questionType": "mcqCountryName" },
-    { "placeId": "BRA", "questionType": "mcqCountryName" },
-    { "placeId": "GUY", "questionType": "mcqCountryName" },
-    { "placeId": "SUR", "questionType": "mcqCountryName" },
-    { "placeId": "GUF", "questionType": "mcqCountryName" }
+    { "placeId": "URY", "questionType": "mcqCountryName" }
   ]
 }
