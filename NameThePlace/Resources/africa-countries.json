@@ -5,14 +5,15 @@
   "placesResource": "africa-places",
   "startPoints": [
     { "name": "North Africa",    "nodeIndex": 0 },
-    { "name": "West Africa",     "nodeIndex": 5 },
-    { "name": "Central Africa",  "nodeIndex": 20 },
-    { "name": "East Africa",     "nodeIndex": 29 },
-    { "name": "Southern Africa", "nodeIndex": 40 },
-    { "name": "Islands",         "nodeIndex": 49 }
+    { "name": "West Africa",     "nodeIndex": 6 },
+    { "name": "Central Africa",  "nodeIndex": 21 },
+    { "name": "East Africa",     "nodeIndex": 30 },
+    { "name": "Southern Africa", "nodeIndex": 41 },
+    { "name": "Islands",         "nodeIndex": 50 }
   ],
   "nodes": [
     { "placeId": "MAR", "questionType": "mcqCountryName" },
+    { "placeId": "ESH", "questionType": "mcqCountryName" },
     { "placeId": "DZA", "questionType": "mcqCountryName" },
     { "placeId": "TUN", "questionType": "mcqCountryName" },
     { "placeId": "LBY", "questionType": "mcqCountryName" },

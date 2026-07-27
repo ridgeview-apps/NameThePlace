@@ -242,6 +242,26 @@ REGIONS = {
             "DZA": "Algiers",   # NE may use "Alger"
             "ZAF": "Pretoria",  # use administrative capital; NE may say "Tshwane"
         },
+        # Carve Western Sahara out of Morocco. Natural Earth's default POV splits
+        # the territory along the Moroccan Wall (berm): the MAR feature already
+        # includes the Moroccan-controlled western portion (El Aaiún, Dakhla) and
+        # only the Polisario "Free Zone" is the separate SAH feature — so neither
+        # is the full internationally-recognised territory. Union MAR+SAH and split
+        # at the treaty boundary (parallel 27°40'N) to yield Morocco proper (north)
+        # and the whole of Western Sahara (south). Requires Shapely.
+        "split_territories": [
+            {
+                "output_id": "ESH",
+                "name": "Western Sahara",
+                "iso2": "EH",
+                "parent_id": "MAR",       # NE feature carved from; keeps the north side
+                "merge_ids": ["SAH"],     # extra NE features unioned in before the split
+                "split_lat": 27.6667,     # parallel 27°40'N (Morocco–W. Sahara boundary)
+                "keep": "south",          # ESH takes the southern side of the split
+                "label_anchor": [-12.63, 23.97],
+                "capital": {"name": "El Aaiún", "lon": -13.2033, "lat": 27.1536},
+            }
+        ],
         "clip_regions": [
             [-26.0, -35.5, 60.0, 38.0],  # covers all of Africa + offshore islands
         ],
@@ -361,6 +381,37 @@ def clean_geom(geom, clip_regions, exclude_regions):
     return geom
 
 
+def _normalize_shape(result):
+    """Normalize a Shapely geometry to a rounded GeoJSON Polygon/MultiPolygon dict.
+
+    Collapses GeometryCollections to their polygon parts and rounds coordinates
+    to 6dp (stripping any Z values). Raises RuntimeError if no polygon remains.
+    """
+    if result.is_empty:
+        raise RuntimeError("geometry operation produced an empty result")
+    if result.geom_type == "GeometryCollection":
+        polys = [g for g in result.geoms if g.geom_type in ("Polygon", "MultiPolygon")]
+        if not polys:
+            raise RuntimeError("geometry operation result contains no polygon parts")
+        result = unary_union(polys)
+    raw = mapping(result)
+    if raw["type"] == "Polygon":
+        return {
+            "type": "Polygon",
+            "coordinates": [
+                [[round(c[0], 6), round(c[1], 6)] for c in ring]
+                for ring in raw["coordinates"]
+            ],
+        }
+    return {
+        "type": "MultiPolygon",
+        "coordinates": [
+            [[[round(c[0], 6), round(c[1], 6)] for c in ring] for ring in poly]
+            for poly in raw["coordinates"]
+        ],
+    }
+
+
 def shapely_clip(geom_dict, clip_bbox):
     """Intersect a GeoJSON geometry dict with one or more bounding boxes.
 
@@ -377,31 +428,23 @@ def shapely_clip(geom_dict, clip_bbox):
         clip_bbox = [clip_bbox]
     clip = unary_union([box(b[0], b[1], b[2], b[3]) for b in clip_bbox])
     result = shape(geom_dict).intersection(clip)
-    if result.is_empty:
-        raise RuntimeError(f"clip_geometry produced an empty result for bbox {clip_bbox}")
-    # Normalize to Polygon/MultiPolygon — intersection can return GeometryCollection.
-    if result.geom_type == "GeometryCollection":
-        polys = [g for g in result.geoms if g.geom_type in ("Polygon", "MultiPolygon")]
-        if not polys:
-            raise RuntimeError("clip_geometry result contains no polygon parts")
-        result = unary_union(polys)
-    raw = mapping(result)
-    # Round coordinates to 6dp and strip any Z values.
-    if raw["type"] == "Polygon":
-        return {
-            "type": "Polygon",
-            "coordinates": [
-                [[round(c[0], 6), round(c[1], 6)] for c in ring]
-                for ring in raw["coordinates"]
-            ],
-        }
-    return {
-        "type": "MultiPolygon",
-        "coordinates": [
-            [[[round(c[0], 6), round(c[1], 6)] for c in ring] for ring in poly]
-            for poly in raw["coordinates"]
-        ],
-    }
+    return _normalize_shape(result)
+
+
+def split_at_latitude(geom_dicts, split_lat):
+    """Union the given GeoJSON geometry dicts, then split at a parallel of latitude.
+
+    Returns (north, south) normalized GeoJSON geometry dicts — the parts of the
+    union above and below split_lat respectively. Used to carve a territory out
+    of a parent country along an internationally-recognised boundary that
+    Natural Earth's point-of-view data draws elsewhere (e.g. Western Sahara).
+    """
+    if not HAS_SHAPELY:
+        raise RuntimeError("Shapely required for split_territories. Install with: pip install shapely")
+    merged = unary_union([shape(g) for g in geom_dicts])
+    north = merged.intersection(box(-180.0, split_lat, 180.0, 90.0))
+    south = merged.intersection(box(-180.0, -90.0, 180.0, split_lat))
+    return _normalize_shape(north), _normalize_shape(south)
 
 
 def bbox_of(geom):
@@ -447,6 +490,14 @@ def main():
     cap_name_overrides = region.get("cap_name_overrides", {})
     resolution = region.get("resolution", "50m")
 
+    # Territory splits: carve a child territory out of a parent along a latitude
+    # boundary (see split_at_latitude / the africa config for Western Sahara).
+    # merge_ids reference NE features that aren't emitted standalone but must be
+    # fetched so they can be unioned into the parent before the split.
+    split_territories = region.get("split_territories", [])
+    split_by_parent = {st["parent_id"]: st for st in split_territories}
+    split_extra_ids = {mid for st in split_territories for mid in st.get("merge_ids", [])}
+
     # ── Download countries ────────────────────────────────────────────────────
     url = NE_COUNTRIES_URLS[resolution]
     size = "~4 MB" if resolution == "50m" else "~15 MB"
@@ -458,10 +509,11 @@ def main():
         sys.exit(f"Download failed: {e}")
 
     country_lookup = {}
+    fetch_ids = target_ids | split_extra_ids
     for feat in countries_raw["features"]:
         p = feat.get("properties", {})
         aid = _get(p, "ADM0_A3", "adm0_a3")
-        if aid in target_ids:
+        if aid in fetch_ids:
             country_lookup[aid] = (feat, p)
 
 
@@ -508,6 +560,25 @@ def main():
                 cg = shapely_clip(cg, clip_geometry[aid])
             except RuntimeError as e:
                 sys.exit(f"  ✗ {aid} — clip_geometry failed: {e}")
+
+        # Territory split: union the parent with any merge_ids, cut at split_lat,
+        # keep the configured side for the parent and stash the other for the
+        # child feature emitted just after this country (+ its capital).
+        st = split_by_parent.get(aid)
+        child_geom = None
+        if st:
+            merge_geoms = [cg]
+            for mid in st.get("merge_ids", []):
+                mfeat = country_lookup.get(mid)
+                if not mfeat or not mfeat[0].get("geometry"):
+                    sys.exit(f"  ✗ {aid} — split merge id {mid} missing from Natural Earth data")
+                merge_geoms.append(clean_geom(mfeat[0]["geometry"], effective_clip, exclude_regions))
+            try:
+                north, south = split_at_latitude(merge_geoms, st["split_lat"])
+            except RuntimeError as e:
+                sys.exit(f"  ✗ {aid} — split_territories failed: {e}")
+            cg, child_geom = (north, south) if st["keep"] == "south" else (south, north)
+
         bb = bbox_of(cg)
 
         output_id = id_overrides.get(aid, aid)
@@ -585,6 +656,45 @@ def main():
         cap_note = f" + {cap_info['name']}" if cap_info and aid not in skip_caps and region.get("include_capitals") else ""
         label = output_id if output_id != aid else aid
         print(f"  ✓ {label} ({name}){cap_note}")
+
+        # Emit the split-off child territory (country + capital) after its parent.
+        if st and child_geom is not None:
+            child_bb = bbox_of(child_geom)
+            child_center = [round((child_bb[0] + child_bb[2]) / 2, 4),
+                            round((child_bb[1] + child_bb[3]) / 2, 4)]
+            child_cap = st.get("capital")
+            child_props = {
+                "id": st["output_id"],
+                "name": st["name"],
+                "kind": "country",
+                "centroid": [child_cap["lon"], child_cap["lat"]] if child_cap else child_center,
+                "bbox": [round(v, 6) for v in child_bb],
+                "labelAnchor": st.get("label_anchor", child_center),
+            }
+            if st.get("iso2"):
+                child_props["isoAlpha2"] = st["iso2"]
+            features.append({"type": "Feature", "properties": child_props, "geometry": child_geom})
+
+            if region.get("include_capitals") and child_cap:
+                child_cap_props = {
+                    "id": f'{st["output_id"]}-cap',
+                    "name": child_cap["name"],
+                    "kind": "capital",
+                    "centroid": [child_cap["lon"], child_cap["lat"]],
+                    "bbox": [
+                        round(child_cap["lon"] - 3.0, 4),
+                        round(child_cap["lat"] - 3.0, 4),
+                        round(child_cap["lon"] + 3.0, 4),
+                        round(child_cap["lat"] + 3.0, 4),
+                    ],
+                    "subtitle": st["name"],
+                }
+                if st.get("iso2"):
+                    child_cap_props["isoAlpha2"] = st["iso2"]
+                features.append({"type": "Feature", "properties": child_cap_props, "geometry": None})
+
+            child_note = f" + {child_cap['name']}" if child_cap else ""
+            print(f'  ✓ {st["output_id"]} ({st["name"]}){child_note} [split from {aid}]')
 
     missing = [a for a in region["adm0_ids"] if a not in country_lookup]
     for a in missing:
