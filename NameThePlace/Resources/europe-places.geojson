@@ -334,6 +334,19 @@
     {
       "type": "Feature",
       "properties": {
+        "id": "MCO-cap",
+        "name": "Monaco",
+        "kind": "capital",
+        "centroid": [7.4069, 43.7396],
+        "bbox": [4.4069, 40.7396, 10.4069, 46.7396],
+        "subtitle": "Monaco",
+        "isoAlpha2": "MC"
+      },
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "id": "LUX",
         "name": "Luxembourg",
         "kind": "country",
@@ -588,7 +601,7 @@
         "bbox": [13.3647, 45.202, 19.3647, 51.202],
         "subtitle": "Austria",
         "isoAlpha2": "AT",
-        "labelDirection": "right"
+        "labelDirection": "left"
       },
       "geometry": null
     },
@@ -665,6 +678,19 @@
           [[12.485254,43.901416],[12.426367,43.894092],[12.396875,43.93457],[12.441113,43.982422],[12.503711,43.989746],[12.514648,43.952979],[12.485254,43.901416]]
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "SMR-cap",
+        "name": "San Marino",
+        "kind": "capital",
+        "centroid": [12.4418, 43.9361],
+        "bbox": [9.4418, 40.9361, 15.4418, 46.9361],
+        "subtitle": "San Marino",
+        "isoAlpha2": "SM"
+      },
+      "geometry": null
     },
     {
       "type": "Feature",

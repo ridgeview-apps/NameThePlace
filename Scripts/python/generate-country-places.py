@@ -130,11 +130,13 @@ REGIONS = {
             "RUS": [19.0, 44.0, 65.0, 77.0],
         },
         "include_capitals": True,
-        # City-states: self-referential as capital questions — skip capital entries.
-        "skip_cap_ids": {"VAT", "MCO", "SMR"},
+        # Vatican City's capital is itself (Vatican City) — a self-referential question,
+        # so skip it. Monaco and San Marino are kept: their capitals (Monaco / City of
+        # San Marino) are still worth asking even though they share the country name.
+        "skip_cap_ids": {"VAT"},
         "cap_label_dir": {
             "SVK": "right",   # Bratislava: avoids overlap with Vienna
-            "AUT": "right",   # Vienna: avoids overlap with Bratislava
+            "AUT": "left",    # Vienna: avoids overlap with Bratislava
         },
         "cap_name_overrides": {
             "DNK": "Copenhagen",        # Natural Earth uses 'København'
