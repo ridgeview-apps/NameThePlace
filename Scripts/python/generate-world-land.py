@@ -30,9 +30,14 @@ OUTPUT = os.path.abspath(
     os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/world-land.geojson")
 )
 
+# Pinned Natural Earth release. Do NOT use a moving ref (e.g. "master"): the
+# generated GeoJSON is committed, and verify_data.py regenerates and byte-compares
+# against it, so the source must be immutable for the check to be meaningful.
+# Bump this tag deliberately, then regenerate and commit the resulting data.
+NE_REF = "v5.1.2"
 NE_URL = (
-    "https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
-    "/master/geojson/ne_110m_admin_0_countries.geojson"
+    f"https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
+    f"/{NE_REF}/geojson/ne_110m_admin_0_countries.geojson"
 )
 
 

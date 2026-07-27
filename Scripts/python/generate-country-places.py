@@ -50,33 +50,25 @@ except ImportError:
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
+# Pinned Natural Earth release. Do NOT use a moving ref (e.g. "master"): the
+# generated GeoJSON is committed, and verify_data.py regenerates and byte-compares
+# against it, so the source must be immutable for the check to be meaningful.
+# Bump this tag deliberately, then regenerate and commit the resulting data.
+NE_REF = "v5.1.2"
+_NE_BASE = f"https://raw.githubusercontent.com/nvkelso/natural-earth-vector/{NE_REF}/geojson"
+
 NE_COUNTRIES_URLS = {
-    "50m": (
-        "https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
-        "/master/geojson/ne_50m_admin_0_countries.geojson"
-    ),
-    "10m": (
-        "https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
-        "/master/geojson/ne_10m_admin_0_countries.geojson"
-    ),
+    "50m": f"{_NE_BASE}/ne_50m_admin_0_countries.geojson",
+    "10m": f"{_NE_BASE}/ne_10m_admin_0_countries.geojson",
 }
 # Map-units dataset: same schema as countries, but overseas territories are
 # separate features rather than parts of the sovereign country's MultiPolygon.
 # Use map_units_ids in a region config for territories not in the countries file.
 NE_MAP_UNITS_URLS = {
-    "50m": (
-        "https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
-        "/master/geojson/ne_50m_admin_0_map_units.geojson"
-    ),
-    "10m": (
-        "https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
-        "/master/geojson/ne_10m_admin_0_map_units.geojson"
-    ),
+    "50m": f"{_NE_BASE}/ne_50m_admin_0_map_units.geojson",
+    "10m": f"{_NE_BASE}/ne_10m_admin_0_map_units.geojson",
 }
-NE_PLACES_URL = (
-    "https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
-    "/master/geojson/ne_10m_populated_places.geojson"
-)
+NE_PLACES_URL = f"{_NE_BASE}/ne_10m_populated_places.geojson"
 
 # ── Region configuration ──────────────────────────────────────────────────────
 #

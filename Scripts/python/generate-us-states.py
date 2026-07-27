@@ -17,9 +17,14 @@ from geojson_format import write_geojson
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/us-states-places.geojson")
 
+# Pinned Natural Earth release. Do NOT use a moving ref (e.g. "master"): the
+# generated GeoJSON is committed, and verify_data.py regenerates and byte-compares
+# against it, so the source must be immutable for the check to be meaningful.
+# Bump this tag deliberately, then regenerate and commit the resulting data.
+NE_REF = "v5.1.2"
 NE_URL = (
-    "https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
-    "/master/geojson/ne_10m_admin_1_states_provinces.geojson"
+    f"https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
+    f"/{NE_REF}/geojson/ne_10m_admin_1_states_provinces.geojson"
 )
 
 # State name as it appears in Natural Earth → app metadata.
