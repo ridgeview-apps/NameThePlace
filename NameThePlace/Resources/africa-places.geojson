@@ -863,7 +863,7 @@
         "kind": "country",
         "centroid": [8.7832, 3.7504],
         "bbox": [8.434277, 0.960107, 11.335352, 3.758301],
-        "labelAnchor": [8.9902, 2.333],
+        "labelAnchor": [10.4705, 1.5652],
         "isoAlpha2": "GQ"
       },
       "geometry": {
@@ -899,7 +899,7 @@
         "kind": "country",
         "centroid": [6.7273, 0.3365],
         "bbox": [6.468164, 0.047363, 7.452344, 1.699121],
-        "labelAnchor": [7.021, 0.9709],
+        "labelAnchor": [6.6066, 0.2381],
         "isoAlpha2": "ST"
       },
       "geometry": {
