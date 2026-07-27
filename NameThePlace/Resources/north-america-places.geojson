@@ -853,8 +853,8 @@
         "centroid": [-87.2195, 14.104],
         "bbox": [-90.2195, 11.104, -84.2195, 17.104],
         "subtitle": "Honduras",
-        "labelDirection": "above",
-        "isoAlpha2": "HN"
+        "isoAlpha2": "HN",
+        "labelDirection": "above"
       },
       "geometry": null
     },
@@ -1396,7 +1396,7 @@
         "kind": "country",
         "centroid": [-61.2248, 13.16],
         "bbox": [-61.353516, 12.694727, -61.124023, 13.35874],
-        "labelAnchor": [-61.20, 13.26],
+        "labelAnchor": [-61.2, 13.26],
         "isoAlpha2": "VC"
       },
       "geometry": {
@@ -1466,7 +1466,7 @@
         "kind": "country",
         "centroid": [-61.517, 10.652],
         "bbox": [-61.906104, 10.064648, -60.525488, 11.325391],
-        "labelAnchor": [-61.40, 10.45],
+        "labelAnchor": [-61.4, 10.45],
         "isoAlpha2": "TT"
       },
       "geometry": {

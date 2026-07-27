@@ -176,6 +176,22 @@ REGIONS = {
         "cap_name_overrides": {
             "MEX": "Mexico City",
         },
+        "cap_label_dir": {
+            "HND": "above",  # Tegucigalpa: lift label clear of the Central America crowd
+        },
+        # Hand-tuned country labelAnchors (see label_anchor_overrides note in main).
+        # Small Caribbean/Central-American states and Canada, where NE's LABEL_X/Y
+        # lands offshore or crowds a neighbour.
+        "label_anchor_overrides": {
+            "CAN": [-80.0, 57.0],
+            "BLZ": [-88.6, 17.75],
+            "SLV": [-87.9, 13.8],
+            "CRI": [-82.8, 10.0],
+            "ATG": [-61.81, 17.64],
+            "KNA": [-62.58, 17.15],
+            "VCT": [-61.2, 13.26],
+            "TTO": [-61.4, 10.45],
+        },
         # Shapely clips for countries whose full NE polygon is too complex at 50m.
         # Canada: strips the Arctic Archipelago above 70°N, camera frames to 65°N so
         #   the cut edge is off-screen; leaves the 10 provinces + southern territories.
@@ -214,6 +230,10 @@ REGIONS = {
         "cap_name_overrides": {
             "CHN": "Beijing",
         },
+        # Hand-tuned country labelAnchor (see label_anchor_overrides note in main).
+        "label_anchor_overrides": {
+            "PSE": [35.2478, 31.948],  # West Bank; NE label sits over Gaza
+        },
         "clip_regions": [
             [24.0, -12.0, 148.0, 56.0],
         ],
@@ -241,6 +261,11 @@ REGIONS = {
         "cap_name_overrides": {
             "DZA": "Algiers",   # NE may use "Alger"
             "ZAF": "Pretoria",  # use administrative capital; NE may say "Tshwane"
+        },
+        # Hand-tuned country labelAnchors (see label_anchor_overrides note in main).
+        "label_anchor_overrides": {
+            "GNQ": [10.4705, 1.5652],  # mainland Río Muni; NE label sits offshore near Bioko
+            "STP": [6.6066, 0.2381],   # São Tomé island; NE label sits in the sea
         },
         # Carve Western Sahara out of Morocco. Natural Earth's default POV splits
         # the territory along the Moroccan Wall (berm): the MAR feature already
@@ -488,6 +513,7 @@ def main():
     skip_caps = region.get("skip_cap_ids", set())
     cap_label_dir = region.get("cap_label_dir", {})
     cap_name_overrides = region.get("cap_name_overrides", {})
+    label_anchor_overrides = region.get("label_anchor_overrides", {})
     resolution = region.get("resolution", "50m")
 
     # Territory splits: carve a child territory out of a parent along a latitude
@@ -600,6 +626,13 @@ def main():
             )
         else:
             label_anchor = bbox_center
+
+        # Manual labelAnchor override: hand-tuned visual centers that beat NE's
+        # LABEL_X/Y (e.g. anchors NE places offshore, or too close to a neighbour).
+        # Keyed by output id so these survive regeneration — the single source of
+        # truth for placements that would otherwise be lost on re-run.
+        if output_id in label_anchor_overrides:
+            label_anchor = label_anchor_overrides[output_id]
 
         # Centroid = capital city coordinates (see design doc §16)
         cap_info = caps_lookup.get(aid)
