@@ -19,7 +19,6 @@ struct RootView: View {
     @State private var showQuitConfirmation = false
     @State private var completionData: CompletionData? = nil
     @State private var showCompletionSheet = false
-    @State private var completionDetent: PresentationDetent = .medium
     @AppStorage("featureFlag.fastPlay") private var fastPlay = false
 
     private var feedbackPauseDuration: Duration {
@@ -116,7 +115,7 @@ struct RootView: View {
                             returnToCourseSelect()
                         }
                     )
-                    .presentationDetents([.medium, .large], selection: $completionDetent)
+                    .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
                 }
             }
@@ -235,7 +234,6 @@ struct RootView: View {
                 )
                 completionData = data
                 // Open expanded when there's a list to review so it's visible without scrolling.
-                completionDetent = data.missedEntries.isEmpty ? .medium : .large
                 showCompletionSheet = true
             }
         default: break
@@ -332,7 +330,6 @@ struct RootView: View {
 
     @ViewBuilder private func completionScoreChip(data: CompletionData) -> some View {
         Button {
-            completionDetent = data.missedEntries.isEmpty ? .medium : .large
             showCompletionSheet = true
         } label: {
             HStack(spacing: 10) {
