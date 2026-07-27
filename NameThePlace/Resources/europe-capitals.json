@@ -3,6 +3,7 @@
   "title": "Capitals of Europe",
   "region": "europe",
   "placesResource": "europe-places",
+  "showContextLabels": true,
   "nodes": [
     { "placeId": "ISL-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["ISL"] },
     { "placeId": "IRL-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["IRL"] },
