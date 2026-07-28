@@ -135,7 +135,7 @@ import Observation
             minLongitude: min(departing.minLongitude, arriving.minLongitude),
             maxLongitude: max(departing.maxLongitude, arriving.maxLongitude)
         )
-        let (_, unionZoom) = frameParameters(for: union, paddingFraction: 0.2)
+        let (unionCenter, unionZoom) = frameParameters(for: union, paddingFraction: 0.2)
 
         let startLat = center.latitude
         let startLon = center.longitude
@@ -160,24 +160,14 @@ import Observation
                 try? await Task.sleep(nanoseconds: 16_000_000)
             }
         } else {
-            // Distant hop — parabolic arc with 60% dip depth, trail reveals in sync.
-            let fullDip = logUnion - (logStart + logEnd) / 2.0
-            let dip = fullDip * 0.6
-            let duration = 2.0 * animationScale
-            let startDate = Date()
-            while true {
-                let elapsed = Date().timeIntervalSince(startDate)
-                guard elapsed < duration else { break }
-                let t = easeInOut(elapsed / duration)
-                center = Coordinate(
-                    latitude: startLat + (endCenter.latitude - startLat) * t,
-                    longitude: startLon + (endCenter.longitude - startLon) * t
-                )
-                // Parabola 4t(1−t) peaks at 1.0 when t=0.5.
-                zoomScale = exp(logStart + (logEnd - logStart) * t + dip * 4.0 * t * (1.0 - t))
-                trailRevealProgress = t
-                try? await Task.sleep(nanoseconds: 16_000_000)
-            }
+            await animateDistantHop(
+                startCenter: Coordinate(latitude: startLat, longitude: startLon),
+                unionCenter: unionCenter,
+                endCenter: endCenter,
+                logStart: logStart,
+                logUnion: logUnion,
+                logEnd: logEnd
+            )
         }
 
         center = endCenter
@@ -222,6 +212,50 @@ import Observation
         _frameZoom = targetZoom
     }
 
+    /// Animates distant node-to-node travel in three readable phases:
+    /// pull back to show context, pan across while wide, then zoom into arrival.
+    private func animateDistantHop(
+        startCenter: Coordinate,
+        unionCenter: Coordinate,
+        endCenter: Coordinate,
+        logStart: Double,
+        logUnion: Double,
+        logEnd: Double
+    ) async {
+        let duration = 2.2 * animationScale
+        let pullBackEnd = 0.3
+        let widePanEnd = 0.7
+        let startDate = Date()
+
+        while true {
+            let elapsed = Date().timeIntervalSince(startDate)
+            guard elapsed < duration else { break }
+
+            let t = elapsed / duration
+            let cameraCenter: Coordinate
+            let logZoom: Double
+
+            if t < pullBackEnd {
+                let phaseT = easeInOut(t / pullBackEnd)
+                cameraCenter = interpolate(from: startCenter, to: unionCenter, progress: phaseT)
+                logZoom = logStart + (logUnion - logStart) * phaseT
+            } else if t < widePanEnd {
+                let phaseT = easeInOut((t - pullBackEnd) / (widePanEnd - pullBackEnd))
+                cameraCenter = interpolate(from: unionCenter, to: endCenter, progress: phaseT)
+                logZoom = logUnion
+            } else {
+                let phaseT = easeInOut((t - widePanEnd) / (1 - widePanEnd))
+                cameraCenter = endCenter
+                logZoom = logUnion + (logEnd - logUnion) * phaseT
+            }
+
+            center = cameraCenter
+            zoomScale = exp(logZoom)
+            trailRevealProgress = easeInOut(t)
+            try? await Task.sleep(nanoseconds: 16_000_000)
+        }
+    }
+
     /// Animates the first course framing from overview to the first node.
     ///
     /// Unlike regular node-to-node travel, there is no route segment yet to provide
@@ -259,6 +293,13 @@ import Observation
 
     private func easeInOut(_ t: Double) -> Double {
         t < 0.5 ? 2 * t * t : 1 - pow(-2 * t + 2, 2) / 2
+    }
+
+    private func interpolate(from start: Coordinate, to end: Coordinate, progress: Double) -> Coordinate {
+        Coordinate(
+            latitude: start.latitude + (end.latitude - start.latitude) * progress,
+            longitude: start.longitude + (end.longitude - start.longitude) * progress
+        )
     }
 
     // MARK: - Gesture support
