@@ -173,6 +173,7 @@ enum SessionState: Equatable {
     /// 1-based question number within this play session.
     var sessionQuestionNumber: Int { sessionNodeIndex + 1 }
     var showContextLabels: Bool { course.showContextLabels }
+    var backgroundExcludeIds: [String] { course.backgroundExcludeIds }
     var contextPlaceIds: [String] { currentNode?.contextPlaceIds ?? [] }
 
     /// Name and optional flag emoji for nodes answered incorrectly, in session order.

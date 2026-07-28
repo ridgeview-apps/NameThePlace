@@ -141,8 +141,8 @@ struct RootView: View {
     /// Background layer with course countries removed so their higher-resolution
     /// course polygons render cleanly without the 110m background shape showing through.
     private var filteredBackgroundPlaces: [Place] {
-        let courseIds = Set(mapPlaces.map(\.id))
-        return backgroundPlaces.filter { !courseIds.contains($0.id) }
+        let excludedIds = Set(mapPlaces.map(\.id)).union(session?.backgroundExcludeIds ?? [])
+        return backgroundPlaces.filter { !excludedIds.contains($0.id) }
     }
 
     private var visualStates: [String: PlaceVisualState] {

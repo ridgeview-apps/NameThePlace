@@ -171,6 +171,9 @@ def _verify_course_pair(
     failed = False
     base_start_points = base_course.get("startPoints")
     capital_start_points = capital_course.get("startPoints")
+    if base_course.get("backgroundExcludeIds", []) != capital_course.get("backgroundExcludeIds", []):
+        print(f"  ✗ {label} — backgroundExcludeIds differ")
+        failed = True
 
     base_ids = [_node_place_id(node) for node in base_nodes]
     base_nodes_by_id = {_node_place_id(node): node for node in base_nodes}

@@ -6,9 +6,9 @@ Downloads Natural Earth 110m admin-0 country polygons, strips all properties
 except those needed by PlaceLoader (id, name, kind, centroid, bbox), and
 writes the result to NameThePlace/Resources/world-land.geojson.
 
-No polygon simplification is applied and no features are filtered — every
-country in the 110m dataset is included so the background provides complete
-global context.
+No polygon simplification is applied and no countries are filtered — the layer
+keeps global context while splitting French Guiana from France so the South
+America course can hide only the overlapping `GUF` background shape.
 
 Known data quirks handled at the rendering layer (not here):
   - Antarctica has a vertex at lat=-90 (Mercator infinity) — clamped in
@@ -86,6 +86,58 @@ def bbox_of(geom):
     return [min(lons), min(lats), max(lons), max(lats)]
 
 
+def geometry_from_polygons(polygons):
+    if len(polygons) == 1:
+        return {"type": "Polygon", "coordinates": polygons[0]}
+    return {"type": "MultiPolygon", "coordinates": polygons}
+
+
+def is_french_guiana_polygon(polygon):
+    bb = bbox_of({"type": "Polygon", "coordinates": polygon})
+    lon = (bb[0] + bb[2]) / 2
+    lat = (bb[1] + bb[3]) / 2
+    return -56.0 <= lon <= -50.0 and 0.0 <= lat <= 8.0
+
+
+def feature_for(aid, name, geom, centroid=None):
+    bb = bbox_of(geom)
+    if centroid is None:
+        centroid = [round((bb[0] + bb[2]) / 2, 4), round((bb[1] + bb[3]) / 2, 4)]
+
+    return {
+        "type": "Feature",
+        "properties": {
+            "id": aid,
+            "name": name,
+            "kind": "country",
+            "centroid": centroid,
+            "bbox": [round(v, 6) for v in bb],
+        },
+        "geometry": geom,
+    }
+
+
+def split_french_guiana(aid, geom):
+    if aid != "FRA" or geom["type"] != "MultiPolygon":
+        return geom, None
+
+    france_polygons = []
+    french_guiana_polygons = []
+    for polygon in geom["coordinates"]:
+        if is_french_guiana_polygon(polygon):
+            french_guiana_polygons.append(polygon)
+        else:
+            france_polygons.append(polygon)
+
+    if not france_polygons or not french_guiana_polygons:
+        return geom, None
+
+    return (
+        geometry_from_polygons(france_polygons),
+        geometry_from_polygons(french_guiana_polygons),
+    )
+
+
 def main():
     print(f"Downloading Natural Earth 110m admin-0 countries (~1 MB)…")
     try:
@@ -112,6 +164,7 @@ def main():
         aid = ADM0_A3_TO_ISO.get(aid, aid)
 
         cg = clean_geom(geom)
+        cg, french_guiana_geom = split_french_guiana(aid, cg)
         bb = bbox_of(cg)
 
         name = _get(p, "ADMIN", "admin", "NAME", "name", default=aid)
@@ -126,17 +179,9 @@ def main():
         else:
             centroid = [round((bb[0] + bb[2]) / 2, 4), round((bb[1] + bb[3]) / 2, 4)]
 
-        features.append({
-            "type": "Feature",
-            "properties": {
-                "id": aid,
-                "name": name,
-                "kind": "country",
-                "centroid": centroid,
-                "bbox": [round(v, 6) for v in bb],
-            },
-            "geometry": cg,
-        })
+        features.append(feature_for(aid, name, cg, centroid))
+        if french_guiana_geom:
+            features.append(feature_for("GUF", "French Guiana", french_guiana_geom))
 
     if not features:
         raise SystemExit("No features generated.")
