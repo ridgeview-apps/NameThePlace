@@ -45,13 +45,6 @@
       ]
     },
     {
-      "placeId": "GTM-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "GTM"
-      ]
-    },
-    {
       "placeId": "BLZ-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
@@ -68,10 +61,10 @@
       }
     },
     {
-      "placeId": "HND-cap",
+      "placeId": "GTM-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
-        "HND"
+        "GTM"
       ]
     },
     {
@@ -79,6 +72,13 @@
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "SLV"
+      ]
+    },
+    {
+      "placeId": "HND-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "HND"
       ]
     },
     {

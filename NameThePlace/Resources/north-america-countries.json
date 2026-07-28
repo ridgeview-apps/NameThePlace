@@ -35,19 +35,19 @@
       "questionType": "mcqCountryName"
     },
     {
-      "placeId": "GTM",
-      "questionType": "mcqCountryName"
-    },
-    {
       "placeId": "BLZ",
       "questionType": "mcqCountryName"
     },
     {
-      "placeId": "HND",
+      "placeId": "GTM",
       "questionType": "mcqCountryName"
     },
     {
       "placeId": "SLV",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "HND",
       "questionType": "mcqCountryName"
     },
     {
