@@ -4,20 +4,6 @@
   "region": "north-america",
   "placesResource": "north-america-places",
   "showContextLabels": true,
-  "startPoints": [
-    {
-      "name": "Mainland",
-      "nodeIndex": 0
-    },
-    {
-      "name": "Central America",
-      "nodeIndex": 3
-    },
-    {
-      "name": "Caribbean",
-      "nodeIndex": 10
-    }
-  ],
   "nodes": [
     {
       "placeId": "CAN-cap",

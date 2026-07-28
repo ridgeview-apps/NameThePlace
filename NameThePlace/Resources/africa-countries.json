@@ -3,32 +3,6 @@
   "title": "Africa Countries",
   "region": "africa",
   "placesResource": "africa-places",
-  "startPoints": [
-    {
-      "name": "North Africa",
-      "nodeIndex": 0
-    },
-    {
-      "name": "West Africa",
-      "nodeIndex": 6
-    },
-    {
-      "name": "Central Africa",
-      "nodeIndex": 21
-    },
-    {
-      "name": "East Africa",
-      "nodeIndex": 30
-    },
-    {
-      "name": "Southern Africa",
-      "nodeIndex": 41
-    },
-    {
-      "name": "Islands",
-      "nodeIndex": 50
-    }
-  ],
   "nodes": [
     {
       "placeId": "MAR",

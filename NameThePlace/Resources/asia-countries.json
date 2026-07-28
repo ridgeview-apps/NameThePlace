@@ -3,28 +3,6 @@
   "title": "Asia Countries",
   "region": "asia",
   "placesResource": "asia-places",
-  "startPoints": [
-    {
-      "name": "Middle East",
-      "nodeIndex": 0
-    },
-    {
-      "name": "Central Asia",
-      "nodeIndex": 18
-    },
-    {
-      "name": "South Asia",
-      "nodeIndex": 23
-    },
-    {
-      "name": "East Asia",
-      "nodeIndex": 31
-    },
-    {
-      "name": "Southeast Asia",
-      "nodeIndex": 37
-    }
-  ],
   "nodes": [
     {
       "placeId": "TUR",
