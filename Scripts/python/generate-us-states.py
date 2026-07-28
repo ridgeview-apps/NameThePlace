@@ -44,8 +44,8 @@ STATES = {
     "Maryland":           {"id": "MD", "labelAnchor": [-77.0,   39.4],  "capital": "Annapolis",      "capCoord": [-76.49,  38.98]},
     "Virginia":           {"id": "VA", "labelAnchor": [-78.5,   37.5],  "capital": "Richmond",       "capCoord": [-77.46,  37.54]},
     "West Virginia":      {"id": "WV", "labelAnchor": [-80.5,   38.7],  "capital": "Charleston",     "capCoord": [-81.63,  38.35]},
-    "North Carolina":     {"id": "NC", "labelAnchor": [-82.0,   35.5],  "capital": "Raleigh",        "capCoord": [-78.64,  35.78]},
-    "South Carolina":     {"id": "SC", "labelAnchor": [-79.5,   33.5],  "capital": "Columbia",       "capCoord": [-81.03,  34.00]},
+    "North Carolina":     {"id": "NC", "labelAnchor": [-79.5,   35.5],  "capital": "Raleigh",        "capCoord": [-78.64,  35.78]},
+    "South Carolina":     {"id": "SC", "labelAnchor": [-80.9,   33.9],  "capital": "Columbia",       "capCoord": [-81.03,  34.00]},
     "Georgia":            {"id": "GA", "labelAnchor": [-83.5,   32.7],  "capital": "Atlanta",        "capCoord": [-84.39,  33.75]},
     "Florida":            {"id": "FL", "labelAnchor": [-82.0,   28.5],  "capital": "Tallahassee",    "capCoord": [-84.28,  30.44]},
     # Midwest
@@ -56,10 +56,10 @@ STATES = {
     "Wisconsin":          {"id": "WI", "labelAnchor": [-89.8,   44.5],  "capital": "Madison",        "capCoord": [-89.40,  43.07]},
     "Minnesota":          {"id": "MN", "labelAnchor": [-94.5,   46.5],  "capital": "Saint Paul",     "capCoord": [-93.09,  44.94]},
     "Iowa":               {"id": "IA", "labelAnchor": [-93.5,   42.1],  "capital": "Des Moines",     "capCoord": [-93.62,  41.59]},
-    "Missouri":           {"id": "MO", "labelAnchor": [-94.5,   40.0],  "capital": "Jefferson City", "capCoord": [-92.17,  38.58]},
+    "Missouri":           {"id": "MO", "labelAnchor": [-92.5,   38.4],  "capital": "Jefferson City", "capCoord": [-92.17,  38.58]},
     # Great Plains
     "North Dakota":       {"id": "ND", "labelAnchor": [-100.5,  47.5],  "capital": "Bismarck",       "capCoord": [-100.78, 46.81]},
-    "South Dakota":       {"id": "SD", "labelAnchor": [-98.0,   44.8],  "capital": "Pierre",         "capCoord": [-100.34, 44.37]},
+    "South Dakota":       {"id": "SD", "labelAnchor": [-100.3,  44.5],  "capital": "Pierre",         "capCoord": [-100.34, 44.37]},
     "Nebraska":           {"id": "NE", "labelAnchor": [-99.5,   41.5],  "capital": "Lincoln",        "capCoord": [-96.68,  40.81]},
     "Kansas":             {"id": "KS", "labelAnchor": [-98.4,   38.5],  "capital": "Topeka",         "capCoord": [-95.69,  39.05]},
     # South
@@ -67,9 +67,9 @@ STATES = {
     "Tennessee":          {"id": "TN", "labelAnchor": [-86.5,   35.8],  "capital": "Nashville",      "capCoord": [-86.78,  36.17]},
     "Alabama":            {"id": "AL", "labelAnchor": [-86.8,   32.7],  "capital": "Montgomery",     "capCoord": [-86.30,  32.36]},
     "Mississippi":        {"id": "MS", "labelAnchor": [-89.7,   32.7],  "capital": "Jackson",        "capCoord": [-90.18,  32.30]},
-    "Arkansas":           {"id": "AR", "labelAnchor": [-91.0,   35.5],  "capital": "Little Rock",    "capCoord": [-92.29,  34.75]},
+    "Arkansas":           {"id": "AR", "labelAnchor": [-92.4,   34.8],  "capital": "Little Rock",    "capCoord": [-92.29,  34.75]},
     "Louisiana":          {"id": "LA", "labelAnchor": [-92.5,   31.0],  "capital": "Baton Rouge",    "capCoord": [-91.19,  30.45]},
-    "Oklahoma":           {"id": "OK", "labelAnchor": [-100.0,  36.0],  "capital": "Oklahoma City",  "capCoord": [-97.52,  35.47]},
+    "Oklahoma":           {"id": "OK", "labelAnchor": [-97.5,   35.5],  "capital": "Oklahoma City",  "capCoord": [-97.52,  35.47]},
     "Texas":              {"id": "TX", "labelAnchor": [-99.5,   31.5],  "capital": "Austin",         "capCoord": [-97.74,  30.27]},
     # Mountain West
     "Montana":            {"id": "MT", "labelAnchor": [-110.0,  47.0],  "capital": "Helena",         "capCoord": [-112.03, 46.60]},

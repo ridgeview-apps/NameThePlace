@@ -265,9 +265,10 @@ struct MapView: View {
     }
 
     private func drawContextLabels(context: GraphicsContext) {
+        // The active question pin (capital marker) that context labels must not sit under.
+        let pinPt = currentPlace.map { camera.project($0.pinCoordinate) }
         for place in places {
             guard visualStates[place.id] == .context else { continue }
-            let pt = camera.project(place.pinCoordinate)
             let resolved = context.resolve(
                 Text(place.name)
                     .font(.system(size: 10, weight: .medium))
@@ -276,11 +277,21 @@ struct MapView: View {
             let textSize = resolved.measure(in: CGSize(width: 200, height: 40))
             let hPad: CGFloat = 5
             let vPad: CGFloat = 2.5
+            let half = CGSize(width: textSize.width / 2 + hPad, height: textSize.height / 2 + vPad)
+            // A context label is anchored on its place's visual center (labelAnchor). Where
+            // that lands on the pulsing question pin (e.g. a capital near the country's
+            // centre), nudge it vertically clear — so labelAnchor can stay the true centre
+            // for every course rather than being hand-offset per place to dodge the pin.
+            let pt = Self.clearingPin(
+                camera.project(place.pinCoordinate),
+                half: half,
+                pin: pinPt
+            )
             let pillRect = CGRect(
-                x: pt.x - textSize.width / 2 - hPad,
-                y: pt.y - textSize.height / 2 - vPad,
-                width: textSize.width + hPad * 2,
-                height: textSize.height + vPad * 2
+                x: pt.x - half.width,
+                y: pt.y - half.height,
+                width: half.width * 2,
+                height: half.height * 2
             )
             context.fill(
                 Path(roundedRect: pillRect, cornerRadius: 4),
@@ -288,6 +299,31 @@ struct MapView: View {
             )
             context.draw(resolved, at: pt, anchor: .center)
         }
+    }
+
+    /// Shifts a label centre vertically so its pill clears the question pin when they overlap.
+    /// Returns `center` unchanged when the pill is already clear (or there is no pin), so
+    /// labels that already sit away from the pin are untouched. `pinClearance` covers the
+    /// marker dot plus a small gap (not the faint pulse ring, which may overlap harmlessly).
+    private static func clearingPin(
+        _ center: CGPoint,
+        half: CGSize,
+        pin: CGPoint?,
+        pinClearance: CGFloat = 11
+    ) -> CGPoint {
+        guard let pin else { return center }
+        // Closest point on the pill rect to the pin centre.
+        let nearestX = min(max(pin.x, center.x - half.width), center.x + half.width)
+        let nearestY = min(max(pin.y, center.y - half.height), center.y + half.height)
+        let dx = pin.x - nearestX
+        let dy = pin.y - nearestY
+        guard dx * dx + dy * dy < pinClearance * pinClearance else { return center }
+        // Overlapping: push the pill fully above or below the pin, whichever it already leans.
+        let newY =
+            center.y >= pin.y
+            ? pin.y + pinClearance + half.height
+            : pin.y - pinClearance - half.height
+        return CGPoint(x: center.x, y: newY)
     }
 
     // MARK: - Gestures

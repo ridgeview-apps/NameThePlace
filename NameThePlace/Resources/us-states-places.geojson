@@ -1461,7 +1461,7 @@
         "kind": "country",
         "centroid": [-80.6471, 33.8578],
         "bbox": [-83.355487, 32.032475, -78.573158, 35.218315],
-        "labelAnchor": [-79.5, 33.5]
+        "labelAnchor": [-80.9, 33.9]
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -1495,7 +1495,7 @@
         "kind": "country",
         "centroid": [-78.866, 35.6152],
         "bbox": [-84.324628, 33.847968, -75.451812, 36.60955],
-        "labelAnchor": [-82.0, 35.5]
+        "labelAnchor": [-79.5, 35.5]
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -2044,7 +2044,7 @@
         "kind": "country",
         "centroid": [-100.255, 44.4711],
         "bbox": [-104.056659, 42.518339, -96.453558, 45.942021],
-        "labelAnchor": [-98.0, 44.8]
+        "labelAnchor": [-100.3, 44.5]
       },
       "geometry": {
         "type": "Polygon",
@@ -2131,7 +2131,7 @@
         "kind": "country",
         "centroid": [-97.1309, 35.452],
         "bbox": [-103.0008, 33.647416, -94.439081, 36.999809],
-        "labelAnchor": [-100.0, 36.0]
+        "labelAnchor": [-97.5, 35.5]
       },
       "geometry": {
         "type": "Polygon",
@@ -2189,7 +2189,7 @@
         "kind": "country",
         "centroid": [-92.446, 38.5487],
         "bbox": [-95.773041, 35.986186, -89.11889, 40.618803],
-        "labelAnchor": [-94.5, 40.0]
+        "labelAnchor": [-92.5, 38.4]
       },
       "geometry": {
         "type": "Polygon",
@@ -2310,7 +2310,7 @@
         "kind": "country",
         "centroid": [-92.1428, 34.7563],
         "bbox": [-94.618329, 33.010942, -89.667304, 36.499833],
-        "labelAnchor": [-91.0, 35.5]
+        "labelAnchor": [-92.4, 34.8]
       },
       "geometry": {
         "type": "Polygon",
