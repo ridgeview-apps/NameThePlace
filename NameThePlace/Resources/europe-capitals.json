@@ -4,6 +4,32 @@
   "region": "europe",
   "placesResource": "europe-places",
   "showContextLabels": true,
+  "startPoints": [
+    {
+      "name": "Iberia & France",
+      "nodeIndex": 3
+    },
+    {
+      "name": "Mediterranean",
+      "nodeIndex": 8
+    },
+    {
+      "name": "Balkans",
+      "nodeIndex": 13
+    },
+    {
+      "name": "Central Europe",
+      "nodeIndex": 21
+    },
+    {
+      "name": "Eastern Europe",
+      "nodeIndex": 29
+    },
+    {
+      "name": "Baltics & Scandinavia",
+      "nodeIndex": 38
+    }
+  ],
   "nodes": [
     {
       "placeId": "ISL-cap",

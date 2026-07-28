@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-Drift guard for the generated data pipeline and Resource JSON formatting.
+Drift guard for the generated data pipeline and Resource course configuration.
 
 Regenerates every committed data file from its generator (against the pinned
 NE_REF Natural Earth release) into a temp file, then byte-compares it to the
 copy on disk. Also verifies that top-level Resources/*.json config files are
-written with the canonical pretty-printed JSON serializer. Exits non-zero if
-any file differs.
+written with the canonical pretty-printed JSON serializer and that paired
+country/state + capital courses stay in matching route order. Exits non-zero
+if any file differs.
 
 The generators are the single source of truth for everything under
 NameThePlace/Resources/ that they produce — those files must never be edited by
@@ -16,7 +17,8 @@ hand. If this check fails, it's one of:
   • NE_REF was bumped                      → regenerate and commit the new data.
 
 Covers: generate-country-places.py (all regions), generate-us-states.py,
-generate-world-land.py, and pretty-printing for top-level Resources/*.json.
+generate-world-land.py, pretty-printing for top-level Resources/*.json, and
+paired course route alignment.
 
 Usage (from project root):
     uv run --project Scripts/python python Scripts/python/verify_data.py
@@ -36,6 +38,15 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = Path(SCRIPT_DIR).parents[1]
 RESOURCES_DIR = PROJECT_ROOT / "NameThePlace" / "Resources"
 sys.path.insert(0, SCRIPT_DIR)  # let generator modules import geojson_format
+
+COURSE_PAIRS = [
+    ("africa-countries", "africa-capitals", "mcqCountryName", "mcqCapitalName", "-cap"),
+    ("asia-countries", "asia-capitals", "mcqCountryName", "mcqCapitalName", "-cap"),
+    ("europe-countries", "europe-capitals", "mcqCountryName", "mcqCapitalName", "-cap"),
+    ("north-america-countries", "north-america-capitals", "mcqCountryName", "mcqCapitalName", "-cap"),
+    ("south-america-countries", "south-america-capitals", "mcqCountryName", "mcqCapitalName", "-cap"),
+    ("us-states", "us-state-capitals", "mcqStateName", "mcqStateCapitalName", "-CAP"),
+]
 
 
 def _load(module_name, filename):
@@ -94,6 +105,10 @@ def _formatted_json(data):
     return json.dumps(data, ensure_ascii=False, indent=2).encode() + b"\n"
 
 
+def _load_resource_json(resource_name):
+    return json.loads((RESOURCES_DIR / f"{resource_name}.json").read_bytes())
+
+
 def _verify_json_format():
     """Return top-level Resource JSON files that are not canonically formatted."""
     failures = []
@@ -130,12 +145,153 @@ def _verify_json_format():
     return failures
 
 
+def _node_place_id(node):
+    return node.get("placeId")
+
+
+def _verify_course_pair(
+    base_resource,
+    capital_resource,
+    base_question_type,
+    capital_question_type,
+    capital_suffix,
+):
+    """Return failures for one country/state course and its matching capital course."""
+    failures = []
+    label = f"{base_resource}.json ↔ {capital_resource}.json"
+    try:
+        base_course = _load_resource_json(base_resource)
+        capital_course = _load_resource_json(capital_resource)
+    except Exception as e:  # noqa: BLE001 — report malformed or missing course files
+        print(f"  ✗ {label} — course load error: {e}")
+        return [label]
+
+    base_nodes = base_course.get("nodes", [])
+    capital_nodes = capital_course.get("nodes", [])
+    failed = False
+    base_start_points = base_course.get("startPoints")
+    capital_start_points = capital_course.get("startPoints")
+
+    base_ids = [_node_place_id(node) for node in base_nodes]
+    capital_base_ids = []
+    mismatches = []
+    for index, base_node in enumerate(base_nodes):
+        if base_node.get("questionType") != base_question_type:
+            mismatches.append(
+                f"base node {index}: {base_node.get('placeId')!r} questionType is "
+                f"{base_node.get('questionType')!r}, expected {base_question_type!r}"
+            )
+
+    for index, capital_node in enumerate(capital_nodes):
+        capital_id = _node_place_id(capital_node)
+        context_ids = capital_node.get("contextPlaceIds")
+        base_id = context_ids[0] if isinstance(context_ids, list) and len(context_ids) == 1 else None
+        capital_base_ids.append(base_id)
+        expected_capital_id = f"{base_id}{capital_suffix}" if base_id is not None else None
+
+        if capital_node.get("questionType") != capital_question_type:
+            mismatches.append(
+                f"capital node {index}: {capital_id} questionType is "
+                f"{capital_node.get('questionType')!r}, "
+                f"expected {capital_question_type!r}"
+            )
+        if capital_id != expected_capital_id:
+            mismatches.append(
+                f"capital node {index}: placeId is {capital_id!r}, expected {expected_capital_id!r}"
+            )
+        if context_ids != [base_id]:
+            mismatches.append(
+                f"capital node {index}: contextPlaceIds is {context_ids!r}, "
+                f"expected [{base_id!r}]"
+            )
+
+    expected_capital_base_ids = [base_id for base_id in base_ids if base_id in set(capital_base_ids)]
+    if capital_base_ids != expected_capital_base_ids:
+        mismatches.append(
+            f"capital route order is {capital_base_ids!r}, expected ordered subset "
+            f"{expected_capital_base_ids!r}"
+        )
+
+    if mismatches:
+        failed = True
+        print(f"  ✗ {label} — route mismatch:")
+        for mismatch in mismatches[:6]:
+            print(f"      {mismatch}")
+        if len(mismatches) > 6:
+            print(f"      … {len(mismatches) - 6} more mismatch(es)")
+
+    if base_start_points is None and capital_start_points is not None:
+        print(f"  ✗ {label} — startPoints exist only in capital course")
+        failed = True
+    elif base_start_points is not None and capital_start_points is None:
+        print(f"  ✗ {label} — startPoints exist only in base course")
+        failed = True
+    elif base_start_points is not None and capital_start_points is not None:
+        start_point_mismatches = []
+        if len(base_start_points) != len(capital_start_points):
+            start_point_mismatches.append(
+                f"count is {len(capital_start_points)}, expected {len(base_start_points)}"
+            )
+
+        for index, (base_start, capital_start) in enumerate(
+            zip(base_start_points, capital_start_points)
+        ):
+            base_index = base_start.get("nodeIndex")
+            capital_index = capital_start.get("nodeIndex")
+            base_start_id = (
+                base_ids[base_index]
+                if isinstance(base_index, int) and 0 <= base_index < len(base_ids)
+                else None
+            )
+            capital_start_base_id = (
+                capital_base_ids[capital_index]
+                if isinstance(capital_index, int) and 0 <= capital_index < len(capital_base_ids)
+                else None
+            )
+
+            if base_start.get("name") != capital_start.get("name"):
+                start_point_mismatches.append(
+                    f"startPoint {index}: name is {capital_start.get('name')!r}, "
+                    f"expected {base_start.get('name')!r}"
+                )
+            if capital_start_base_id != base_start_id:
+                start_point_mismatches.append(
+                    f"startPoint {index} ({base_start.get('name')!r}): resolves to "
+                    f"{capital_start_base_id!r}, expected {base_start_id!r}"
+                )
+
+        if start_point_mismatches:
+            failed = True
+            print(f"  ✗ {label} — startPoints mismatch:")
+            for mismatch in start_point_mismatches[:6]:
+                print(f"      {mismatch}")
+            if len(start_point_mismatches) > 6:
+                print(f"      … {len(start_point_mismatches) - 6} more mismatch(es)")
+
+    if failed:
+        failures.append(label)
+    else:
+        print(f"  ✓ {label}")
+    return failures
+
+
+def _verify_course_pairs():
+    failures = []
+    for pair in COURSE_PAIRS:
+        failures.extend(_verify_course_pair(*pair))
+    return failures
+
+
 def main():
     tmp_dir = tempfile.mkdtemp(prefix="verify_data_")
     failures = []
 
     print("Checking Resource JSON formatting...")
     failures.extend(_verify_json_format())
+    print()
+
+    print("Checking paired course route order...")
+    failures.extend(_verify_course_pairs())
     print()
 
     print("Checking generated data drift...")

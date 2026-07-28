@@ -77,6 +77,8 @@ It regenerates every output to a temp file and byte-compares against the committ
 
 All top-level course/config files in `Resources/*.json` must be written with the canonical pretty-printed JSON formatting enforced by `verify_data.py`. Do not hand-format them differently; if a course config is compact or inconsistently formatted, normalize it through the pipeline formatter/check instead.
 
+Country/state courses and their matching capital courses must keep the same route order; capital courses may omit base nodes only when that course deliberately has no capital question for that place. If either paired course defines `startPoints`, both must define matching start points that resolve to the same route places. `verify_data.py` enforces this for all continent country/capital pairs and for `us-states` / `us-state-capitals`, including matching `contextPlaceIds`, question types, ordered capital subsets, and paired `startPoints`.
+
 When changing a `labelAnchor`, verify the point is **on-land** (point-in-polygon against that feature's own geometry) before committing; prefer a central point, not an off-feature "dodge" position.
 
 ## Tech stack
