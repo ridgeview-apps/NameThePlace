@@ -177,17 +177,12 @@ REGIONS = {
             "HND": "above",  # Tegucigalpa: lift label clear of the Central America crowd
         },
         # Hand-tuned country labelAnchors (see label_anchor_overrides note in main).
-        # Small Caribbean/Central-American states and Canada, where NE's LABEL_X/Y
-        # lands offshore or crowds a neighbour.
+        # Tiny multi-island states whose NE LABEL_X/Y sits in the sea between islands;
+        # values are central on-land points on the main (capital) island.
         "label_anchor_overrides": {
-            "CAN": [-80.0, 57.0],
-            "BLZ": [-88.6, 17.75],
-            "SLV": [-87.9, 13.8],
-            "CRI": [-82.8, 10.0],
-            "ATG": [-61.81, 17.64],
-            "KNA": [-62.58, 17.15],
-            "VCT": [-61.2, 13.26],
-            "TTO": [-61.4, 10.45],
+            "ATG": [-61.7857, 17.084],
+            "VCT": [-61.2011, 13.2486],
+            "TTO": [-61.2525, 10.4343],
         },
         # Shapely clips for countries whose full NE polygon is too complex at 50m.
         # Canada: strips the Arctic Archipelago above 70°N, camera frames to 65°N so
