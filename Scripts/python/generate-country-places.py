@@ -125,9 +125,12 @@ REGIONS = {
         # [minLon, minLat, maxLon, maxLat] of the region to retain.
         "no_clip_ids": {"RUS"},  # bypass centroid filter so all parts reach Shapely
         "clip_geometry": {
-            # European Russia west of the Urals (~65°E). Retains Kaliningrad,
-            # Kola Peninsula, and Novaya Zemlya; removes Siberia and the Far East.
-            "RUS": [19.0, 44.0, 65.0, 77.0],
+            # Russia clipped east to 100°E. The RUS country/capital questions frame
+            # European Russia (lon 20–65°E) via cameraOverride, so the 100°E cut sits
+            # well off-screen to the right — Russia reads as continuing eastward rather
+            # than ending at a straight seam. Retains Kaliningrad, Kola Peninsula, and
+            # Novaya Zemlya; still drops the Far East / antimeridian crossing.
+            "RUS": [19.0, 44.0, 100.0, 77.0],
         },
         "include_capitals": True,
         # Vatican City's capital is itself (Vatican City) — a self-referential question,
