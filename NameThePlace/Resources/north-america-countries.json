@@ -9,10 +9,10 @@
       "questionType": "mcqCountryName",
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 41,
-          "maxLatitude": 65,
-          "minLongitude": -141,
-          "maxLongitude": -52
+          "minLatitude": 42.0,
+          "maxLatitude": 61.0,
+          "minLongitude": -132.0,
+          "maxLongitude": -52.0
         },
         "paddingFraction": 0.02
       }
@@ -22,10 +22,10 @@
       "questionType": "mcqCountryName",
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 24,
-          "maxLatitude": 72,
-          "minLongitude": -168,
-          "maxLongitude": -66
+          "minLatitude": 24.0,
+          "maxLatitude": 50.0,
+          "minLongitude": -125.0,
+          "maxLongitude": -66.0
         },
         "paddingFraction": 0.02
       }
@@ -36,7 +36,16 @@
     },
     {
       "placeId": "BLZ",
-      "questionType": "mcqCountryName"
+      "questionType": "mcqCountryName",
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": 14.5,
+          "maxLatitude": 19.5,
+          "minLongitude": -91.0,
+          "maxLongitude": -86.5
+        },
+        "paddingFraction": 0.08
+      }
     },
     {
       "placeId": "GTM",
