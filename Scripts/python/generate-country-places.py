@@ -150,26 +150,6 @@ REGIONS = {
             "CYP": "Nicosia",           # ensure English name
             "GRC": "Athens",            # ensure English name (not 'Athina')
         },
-        # In capitals mode the country context label is drawn on the country's
-        # labelAnchor; where NE's LABEL_X/Y sits on top of the pulsing capital pin
-        # (small/compact countries), nudge the anchor to a clear on-land spot. This
-        # also shifts the country-mode "visited" pill, which is acceptable.
-        "label_anchor_overrides": {
-            "MCO": [7.4069, 43.86],
-            "SMR": [12.4418, 44.1],
-            "MLT": [14.32, 35.9],
-            "LIE": [9.52, 47.28],
-            "KOS": [20.6, 42.45],
-            "HRV": [15.55, 45.3],
-            "SVN": [15.55, 46.05],
-            "BEL": [5.2, 50.3],
-            "NLD": [6.3, 52.55],
-            "BLR": [29.5, 53.3],
-            "ESP": [-3.9, 39.2],
-            "FRA": [2.2, 46.3],
-            "LUX": [6.05, 49.85],
-            "CHE": [8.3, 46.8],
-        },
         "clip_regions": [
             [-11.0, 34.0, 52.0, 72.0],  # mainland Europe incl. Cyprus & Ukraine
             [-26.0, 62.0, -12.0, 68.0], # Iceland

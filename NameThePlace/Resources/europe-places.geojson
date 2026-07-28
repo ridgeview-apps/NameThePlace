@@ -206,7 +206,7 @@
         "kind": "country",
         "centroid": [-3.6853, 40.402],
         "bbox": [-9.235645, 36.025928, 4.32207, 43.764551],
-        "labelAnchor": [-3.9, 39.2],
+        "labelAnchor": [-3.4647, 40.091],
         "isoAlpha2": "ES"
       },
       "geometry": {
@@ -282,7 +282,7 @@
         "kind": "country",
         "centroid": [2.3314, 48.8686],
         "bbox": [-4.7625, 41.384912, 9.556445, 51.097119],
-        "labelAnchor": [2.2, 46.3],
+        "labelAnchor": [2.5523, 46.6961],
         "isoAlpha2": "FR"
       },
       "geometry": {
@@ -321,7 +321,7 @@
         "kind": "country",
         "centroid": [7.4069, 43.7396],
         "bbox": [7.377734, 43.731738, 7.438672, 43.770898],
-        "labelAnchor": [7.4069, 43.86],
+        "labelAnchor": [7.3983, 43.7397],
         "isoAlpha2": "MC"
       },
       "geometry": {
@@ -352,7 +352,7 @@
         "kind": "country",
         "centroid": [6.13, 49.6117],
         "bbox": [5.725, 49.445459, 6.49375, 50.167187],
-        "labelAnchor": [6.05, 49.85],
+        "labelAnchor": [6.0776, 49.7337],
         "isoAlpha2": "LU"
       },
       "geometry": {
@@ -383,7 +383,7 @@
         "kind": "country",
         "centroid": [4.3314, 50.8353],
         "bbox": [2.524902, 49.510889, 6.364453, 51.491113],
-        "labelAnchor": [5.2, 50.3],
+        "labelAnchor": [4.8004, 50.7854],
         "isoAlpha2": "BE"
       },
       "geometry": {
@@ -414,7 +414,7 @@
         "kind": "country",
         "centroid": [4.9147, 52.3519],
         "bbox": [3.350098, 50.750439, 7.197266, 53.625488],
-        "labelAnchor": [6.3, 52.55],
+        "labelAnchor": [5.6114, 52.4222],
         "isoAlpha2": "NL"
       },
       "geometry": {
@@ -519,7 +519,7 @@
         "kind": "country",
         "centroid": [9.5167, 47.1337],
         "bbox": [9.479492, 47.057373, 9.610547, 47.270752],
-        "labelAnchor": [9.52, 47.28],
+        "labelAnchor": [9.5594, 47.1114],
         "isoAlpha2": "LI"
       },
       "geometry": {
@@ -550,7 +550,7 @@
         "kind": "country",
         "centroid": [7.467, 46.9167],
         "bbox": [5.97002, 45.830029, 10.45459, 47.775635],
-        "labelAnchor": [8.3, 46.8],
+        "labelAnchor": [7.464, 46.7191],
         "isoAlpha2": "CH"
       },
       "geometry": {
@@ -669,7 +669,7 @@
         "kind": "country",
         "centroid": [12.4418, 43.9361],
         "bbox": [12.396875, 43.894092, 12.514648, 43.989746],
-        "labelAnchor": [12.4418, 44.1],
+        "labelAnchor": [12.4412, 43.9339],
         "isoAlpha2": "SM"
       },
       "geometry": {
@@ -718,7 +718,7 @@
         "kind": "country",
         "centroid": [14.5147, 35.8997],
         "bbox": [14.180371, 35.820215, 14.566211, 36.075781],
-        "labelAnchor": [14.32, 35.9],
+        "labelAnchor": [14.433, 35.8929],
         "isoAlpha2": "MT"
       },
       "geometry": {
@@ -997,7 +997,7 @@
         "kind": "country",
         "centroid": [21.166, 42.6667],
         "bbox": [20.029492, 41.853809, 21.75293, 43.261084],
-        "labelAnchor": [20.6, 42.45],
+        "labelAnchor": [20.8607, 42.5936],
         "isoAlpha2": "XK"
       },
       "geometry": {
@@ -1152,7 +1152,7 @@
         "kind": "country",
         "centroid": [16.0, 45.8],
         "bbox": [13.517188, 42.43291, 19.400977, 46.534619],
-        "labelAnchor": [15.55, 45.3],
+        "labelAnchor": [16.3724, 45.8058],
         "isoAlpha2": "HR"
       },
       "geometry": {
@@ -1221,7 +1221,7 @@
         "kind": "country",
         "centroid": [14.515, 46.0553],
         "bbox": [13.378223, 45.428369, 16.516211, 46.863281],
-        "labelAnchor": [15.55, 46.05],
+        "labelAnchor": [14.9153, 46.0608],
         "isoAlpha2": "SI"
       },
       "geometry": {
@@ -1381,7 +1381,7 @@
         "kind": "country",
         "centroid": [27.5647, 53.9019],
         "bbox": [23.175098, 51.265039, 32.710254, 56.145801],
-        "labelAnchor": [29.5, 53.3],
+        "labelAnchor": [28.4177, 53.8219],
         "isoAlpha2": "BY"
       },
       "geometry": {
