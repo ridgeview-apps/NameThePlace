@@ -19,6 +19,8 @@ struct Node: Codable, Sendable {
     let questionType: QuestionType
     /// When set, overrides the automatic bbox framing derived from the place's geometry.
     let cameraOverride: CameraFrame?
+    /// Optional first-node camera animation duration in seconds, used only when a course starts on this node.
+    let startAnimationDuration: Double?
     /// When set, restricts distractor selection to this explicit pool instead of the default nearest-N algorithm.
     let distractorPoolOverride: [String]?
     /// Place IDs to exclude from the distractor pool, applied before the nearest-N algorithm.

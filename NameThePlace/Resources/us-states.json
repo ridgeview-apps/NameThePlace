@@ -6,7 +6,8 @@
   "nodes": [
     {
       "placeId": "HI",
-      "questionType": "mcqStateName"
+      "questionType": "mcqStateName",
+      "startAnimationDuration": 3.0
     },
     {
       "placeId": "AK",

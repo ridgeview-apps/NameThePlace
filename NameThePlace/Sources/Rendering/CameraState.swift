@@ -111,14 +111,20 @@ import Observation
     /// Uses a parabolic arc in log-zoom space for distant hops (ISL→IRL, GBR→PRT, etc.)
     /// and a direct pan/zoom for adjacent ones. The arc threshold is e^0.65 ≈ 1.92×
     /// (union zoom must be at least 1.92× wider than both individual frames).
-    func travelTo(_ arriving: BoundingBox, from departing: BoundingBox? = nil) async {
+    func travelTo(
+        _ arriving: BoundingBox,
+        from departing: BoundingBox? = nil,
+        courseStartDuration: Double? = nil
+    ) async {
         trailRevealProgress = 0.0
 
         let (endCenter, endZoom) = frameParameters(for: arriving)
 
         guard let departing else {
-            // First node — no trail segment to reveal yet; direct animation suffices.
-            await animateTo(arriving, duration: 1.4 * animationScale)
+            // First node — keep the course overview zoom for the early pan, then
+            // ease into the target. This preserves geographic context for starts
+            // far from the overview center, such as Hawaii in the US States course.
+            await animateCourseStart(to: arriving, duration: (courseStartDuration ?? 1.8) * animationScale)
             trailRevealProgress = 1.0
             return
         }
@@ -211,6 +217,41 @@ import Observation
             zoomScale = exp(startLogZoom + (targetLogZoom - startLogZoom) * t)
             try? await Task.sleep(nanoseconds: 16_000_000)  // ~60 fps
         }
+        center = targetCenter
+        zoomScale = targetZoom
+        _frameZoom = targetZoom
+    }
+
+    /// Animates the first course framing from overview to the first node.
+    ///
+    /// Unlike regular node-to-node travel, there is no route segment yet to provide
+    /// context. Pan to the target at overview zoom first, then zoom in once the
+    /// target is already centered so distant starts do not zoom into empty ocean.
+    private func animateCourseStart(to bbox: BoundingBox, duration: Double) async {
+        let (targetCenter, targetZoom) = frameParameters(for: bbox)
+        let startLat = center.latitude
+        let startLon = center.longitude
+        let startLogZoom = log(zoomScale)
+        let targetLogZoom = log(targetZoom)
+        let startDate = Date()
+        let panFraction = 0.55
+
+        while true {
+            let elapsed = Date().timeIntervalSince(startDate)
+            guard elapsed < duration else { break }
+
+            let rawT = elapsed / duration
+            let centerT = easeInOut(min(1, rawT / panFraction))
+            let zoomT = easeInOut(max(0, (rawT - panFraction) / (1 - panFraction)))
+
+            center = Coordinate(
+                latitude: startLat + (targetCenter.latitude - startLat) * centerT,
+                longitude: startLon + (targetCenter.longitude - startLon) * centerT
+            )
+            zoomScale = exp(startLogZoom + (targetLogZoom - startLogZoom) * zoomT)
+            try? await Task.sleep(nanoseconds: 16_000_000)  // ~60 fps
+        }
+
         center = targetCenter
         zoomScale = targetZoom
         _frameZoom = targetZoom

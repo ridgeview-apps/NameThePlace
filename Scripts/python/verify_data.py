@@ -173,6 +173,7 @@ def _verify_course_pair(
     capital_start_points = capital_course.get("startPoints")
 
     base_ids = [_node_place_id(node) for node in base_nodes]
+    base_nodes_by_id = {_node_place_id(node): node for node in base_nodes}
     capital_base_ids = []
     mismatches = []
     for index, base_node in enumerate(base_nodes):
@@ -203,6 +204,17 @@ def _verify_course_pair(
             mismatches.append(
                 f"capital node {index}: contextPlaceIds is {context_ids!r}, "
                 f"expected [{base_id!r}]"
+            )
+        base_node = base_nodes_by_id.get(base_id)
+        if (
+            base_node is not None
+            and capital_node.get("startAnimationDuration")
+            != base_node.get("startAnimationDuration")
+        ):
+            mismatches.append(
+                f"capital node {index}: startAnimationDuration is "
+                f"{capital_node.get('startAnimationDuration')!r}, "
+                f"expected {base_node.get('startAnimationDuration')!r}"
             )
 
     expected_capital_base_ids = [base_id for base_id in base_ids if base_id in set(capital_base_ids)]

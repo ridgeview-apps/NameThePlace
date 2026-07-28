@@ -208,11 +208,16 @@ struct RootView: View {
     private func handleStateChange(_ state: SessionState) {
         switch state {
         case .framingNode:
-            guard let bbox = session?.currentFrameBBox else { return }
-            let previousBBox = session?.previousFrameBBox
+            guard let session, let bbox = session.currentFrameBBox else { return }
+            let previousBBox = session.previousFrameBBox
+            let startDuration = session.currentNode?.startAnimationDuration
             Task {
-                await camera.travelTo(bbox, from: previousBBox)
-                session?.showQuestion()
+                await camera.travelTo(
+                    bbox,
+                    from: previousBBox,
+                    courseStartDuration: startDuration
+                )
+                session.showQuestion()
             }
         case .answered:
             Task {

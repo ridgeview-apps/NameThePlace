@@ -8,6 +8,7 @@
     {
       "placeId": "HI-CAP",
       "questionType": "mcqStateCapitalName",
+      "startAnimationDuration": 3.0,
       "contextPlaceIds": [
         "HI"
       ]
