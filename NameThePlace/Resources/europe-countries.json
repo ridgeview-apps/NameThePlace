@@ -4,23 +4,59 @@
   "region": "europe",
   "placesResource": "europe-places",
   "startPoints": [
-    { "name": "Iberia & France", "nodeIndex": 3 },
-    { "name": "Mediterranean", "nodeIndex": 8 },
-    { "name": "Balkans", "nodeIndex": 14 },
-    { "name": "Central Europe", "nodeIndex": 22 },
-    { "name": "Eastern Europe", "nodeIndex": 30 },
-    { "name": "Baltics & Scandinavia", "nodeIndex": 39 }
+    {
+      "name": "Iberia & France",
+      "nodeIndex": 3
+    },
+    {
+      "name": "Mediterranean",
+      "nodeIndex": 8
+    },
+    {
+      "name": "Balkans",
+      "nodeIndex": 14
+    },
+    {
+      "name": "Central Europe",
+      "nodeIndex": 22
+    },
+    {
+      "name": "Eastern Europe",
+      "nodeIndex": 30
+    },
+    {
+      "name": "Baltics & Scandinavia",
+      "nodeIndex": 39
+    }
   ],
   "nodes": [
-    { "placeId": "ISL", "questionType": "mcqCountryName" },
-    { "placeId": "IRL", "questionType": "mcqCountryName" },
-    { "placeId": "GBR", "questionType": "mcqCountryName" },
-    { "placeId": "PRT", "questionType": "mcqCountryName" },
-    { "placeId": "ESP", "questionType": "mcqCountryName" },
+    {
+      "placeId": "ISL",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "IRL",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "GBR",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "PRT",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "ESP",
+      "questionType": "mcqCountryName"
+    },
     {
       "placeId": "AND",
       "questionType": "mcqCountryName",
-      "distractorExcludeIds": ["FRA", "ESP"],
+      "distractorExcludeIds": [
+        "FRA",
+        "ESP"
+      ],
       "cameraOverride": {
         "bbox": {
           "minLatitude": 42.1,
@@ -31,11 +67,17 @@
         "paddingFraction": 0.1
       }
     },
-    { "placeId": "FRA", "questionType": "mcqCountryName" },
+    {
+      "placeId": "FRA",
+      "questionType": "mcqCountryName"
+    },
     {
       "placeId": "MCO",
       "questionType": "mcqCountryName",
-      "distractorExcludeIds": ["FRA", "ITA"],
+      "distractorExcludeIds": [
+        "FRA",
+        "ITA"
+      ],
       "cameraOverride": {
         "bbox": {
           "minLatitude": 43.4,
@@ -49,12 +91,17 @@
     {
       "placeId": "ITA",
       "questionType": "mcqCountryName",
-      "distractorExcludeIds": ["VAT", "SMR"]
+      "distractorExcludeIds": [
+        "VAT",
+        "SMR"
+      ]
     },
     {
       "placeId": "SMR",
       "questionType": "mcqCountryName",
-      "distractorExcludeIds": ["ITA"],
+      "distractorExcludeIds": [
+        "ITA"
+      ],
       "cameraOverride": {
         "bbox": {
           "minLatitude": 43.5,
@@ -68,12 +115,14 @@
     {
       "placeId": "VAT",
       "questionType": "mcqCountryName",
-      "distractorExcludeIds": ["ITA"],
+      "distractorExcludeIds": [
+        "ITA"
+      ],
       "cameraOverride": {
         "bbox": {
           "minLatitude": 41.82,
           "maxLatitude": 42.02,
-          "minLongitude": 12.30,
+          "minLongitude": 12.3,
           "maxLongitude": 12.62
         },
         "paddingFraction": 0.1
@@ -92,22 +141,61 @@
         "paddingFraction": 0.1
       }
     },
-    { "placeId": "GRC", "questionType": "mcqCountryName" },
-    { "placeId": "CYP", "questionType": "mcqCountryName" },
-    { "placeId": "ALB", "questionType": "mcqCountryName" },
-    { "placeId": "MNE", "questionType": "mcqCountryName" },
-    { "placeId": "KOS", "questionType": "mcqCountryName" },
-    { "placeId": "MKD", "questionType": "mcqCountryName" },
-    { "placeId": "BGR", "questionType": "mcqCountryName" },
-    { "placeId": "SRB", "questionType": "mcqCountryName" },
-    { "placeId": "BIH", "questionType": "mcqCountryName" },
-    { "placeId": "HRV", "questionType": "mcqCountryName" },
-    { "placeId": "SVN", "questionType": "mcqCountryName" },
-    { "placeId": "AUT", "questionType": "mcqCountryName" },
+    {
+      "placeId": "GRC",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "CYP",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "ALB",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "MNE",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "KOS",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "MKD",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "BGR",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "SRB",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "BIH",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "HRV",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "SVN",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "AUT",
+      "questionType": "mcqCountryName"
+    },
     {
       "placeId": "LIE",
       "questionType": "mcqCountryName",
-      "distractorExcludeIds": ["CHE", "AUT"],
+      "distractorExcludeIds": [
+        "CHE",
+        "AUT"
+      ],
       "cameraOverride": {
         "bbox": {
           "minLatitude": 46.8,
@@ -118,7 +206,10 @@
         "paddingFraction": 0.1
       }
     },
-    { "placeId": "CHE", "questionType": "mcqCountryName" },
+    {
+      "placeId": "CHE",
+      "questionType": "mcqCountryName"
+    },
     {
       "placeId": "LUX",
       "questionType": "mcqCountryName",
@@ -132,17 +223,50 @@
         "paddingFraction": 0.1
       }
     },
-    { "placeId": "BEL", "questionType": "mcqCountryName" },
-    { "placeId": "NLD", "questionType": "mcqCountryName" },
-    { "placeId": "DEU", "questionType": "mcqCountryName" },
-    { "placeId": "POL", "questionType": "mcqCountryName" },
-    { "placeId": "CZE", "questionType": "mcqCountryName" },
-    { "placeId": "SVK", "questionType": "mcqCountryName" },
-    { "placeId": "HUN", "questionType": "mcqCountryName" },
-    { "placeId": "ROU", "questionType": "mcqCountryName" },
-    { "placeId": "MDA", "questionType": "mcqCountryName" },
-    { "placeId": "UKR", "questionType": "mcqCountryName" },
-    { "placeId": "BLR", "questionType": "mcqCountryName" },
+    {
+      "placeId": "BEL",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "NLD",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "DEU",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "POL",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "CZE",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "SVK",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "HUN",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "ROU",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "MDA",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "UKR",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "BLR",
+      "questionType": "mcqCountryName"
+    },
     {
       "placeId": "RUS",
       "questionType": "mcqCountryName",
@@ -156,12 +280,33 @@
         "paddingFraction": 0.05
       }
     },
-    { "placeId": "LTU", "questionType": "mcqCountryName" },
-    { "placeId": "LVA", "questionType": "mcqCountryName" },
-    { "placeId": "EST", "questionType": "mcqCountryName" },
-    { "placeId": "FIN", "questionType": "mcqCountryName" },
-    { "placeId": "SWE", "questionType": "mcqCountryName" },
-    { "placeId": "NOR", "questionType": "mcqCountryName" },
-    { "placeId": "DNK", "questionType": "mcqCountryName" }
+    {
+      "placeId": "LTU",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "LVA",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "EST",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "FIN",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "SWE",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "NOR",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "DNK",
+      "questionType": "mcqCountryName"
+    }
   ]
 }

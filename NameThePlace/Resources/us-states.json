@@ -4,65 +4,248 @@
   "region": "usa",
   "placesResource": "us-states-places",
   "startPoints": [
-    { "name": "Northeast", "nodeIndex": 0 },
-    { "name": "Mid-Atlantic & South", "nodeIndex": 10 },
-    { "name": "Midwest", "nodeIndex": 17 },
-    { "name": "Great Plains", "nodeIndex": 25 },
-    { "name": "South", "nodeIndex": 29 },
-    { "name": "Mountain West", "nodeIndex": 37 },
-    { "name": "Pacific Coast", "nodeIndex": 45 },
-    { "name": "Alaska & Hawaii", "nodeIndex": 48 }
+    {
+      "name": "Northeast",
+      "nodeIndex": 0
+    },
+    {
+      "name": "Mid-Atlantic & South",
+      "nodeIndex": 10
+    },
+    {
+      "name": "Midwest",
+      "nodeIndex": 17
+    },
+    {
+      "name": "Great Plains",
+      "nodeIndex": 25
+    },
+    {
+      "name": "South",
+      "nodeIndex": 29
+    },
+    {
+      "name": "Mountain West",
+      "nodeIndex": 37
+    },
+    {
+      "name": "Pacific Coast",
+      "nodeIndex": 45
+    },
+    {
+      "name": "Alaska & Hawaii",
+      "nodeIndex": 48
+    }
   ],
   "nodes": [
-    { "placeId": "ME", "questionType": "mcqStateName" },
-    { "placeId": "NH", "questionType": "mcqStateName" },
-    { "placeId": "VT", "questionType": "mcqStateName" },
-    { "placeId": "MA", "questionType": "mcqStateName" },
-    { "placeId": "RI", "questionType": "mcqStateName" },
-    { "placeId": "CT", "questionType": "mcqStateName" },
-    { "placeId": "NY", "questionType": "mcqStateName" },
-    { "placeId": "NJ", "questionType": "mcqStateName" },
-    { "placeId": "PA", "questionType": "mcqStateName" },
-    { "placeId": "DE", "questionType": "mcqStateName" },
-    { "placeId": "MD", "questionType": "mcqStateName" },
-    { "placeId": "VA", "questionType": "mcqStateName" },
-    { "placeId": "WV", "questionType": "mcqStateName" },
-    { "placeId": "NC", "questionType": "mcqStateName" },
-    { "placeId": "SC", "questionType": "mcqStateName" },
-    { "placeId": "GA", "questionType": "mcqStateName" },
-    { "placeId": "FL", "questionType": "mcqStateName" },
-    { "placeId": "OH", "questionType": "mcqStateName" },
-    { "placeId": "MI", "questionType": "mcqStateName" },
-    { "placeId": "IN", "questionType": "mcqStateName" },
-    { "placeId": "IL", "questionType": "mcqStateName" },
-    { "placeId": "WI", "questionType": "mcqStateName" },
-    { "placeId": "MN", "questionType": "mcqStateName" },
-    { "placeId": "IA", "questionType": "mcqStateName" },
-    { "placeId": "MO", "questionType": "mcqStateName" },
-    { "placeId": "ND", "questionType": "mcqStateName" },
-    { "placeId": "SD", "questionType": "mcqStateName" },
-    { "placeId": "NE", "questionType": "mcqStateName" },
-    { "placeId": "KS", "questionType": "mcqStateName" },
-    { "placeId": "KY", "questionType": "mcqStateName" },
-    { "placeId": "TN", "questionType": "mcqStateName" },
-    { "placeId": "AL", "questionType": "mcqStateName" },
-    { "placeId": "MS", "questionType": "mcqStateName" },
-    { "placeId": "AR", "questionType": "mcqStateName" },
-    { "placeId": "LA", "questionType": "mcqStateName" },
-    { "placeId": "OK", "questionType": "mcqStateName" },
-    { "placeId": "TX", "questionType": "mcqStateName" },
-    { "placeId": "MT", "questionType": "mcqStateName" },
-    { "placeId": "WY", "questionType": "mcqStateName" },
-    { "placeId": "CO", "questionType": "mcqStateName" },
-    { "placeId": "NM", "questionType": "mcqStateName" },
-    { "placeId": "AZ", "questionType": "mcqStateName" },
-    { "placeId": "UT", "questionType": "mcqStateName" },
-    { "placeId": "NV", "questionType": "mcqStateName" },
-    { "placeId": "ID", "questionType": "mcqStateName" },
-    { "placeId": "WA", "questionType": "mcqStateName" },
-    { "placeId": "OR", "questionType": "mcqStateName" },
-    { "placeId": "CA", "questionType": "mcqStateName" },
-    { "placeId": "AK", "questionType": "mcqStateName", "cameraOverride": { "bbox": { "minLatitude": 54.0, "maxLatitude": 72.0, "minLongitude": -168.0, "maxLongitude": -129.0 }, "paddingFraction": 0.05 } },
-    { "placeId": "HI", "questionType": "mcqStateName" }
+    {
+      "placeId": "ME",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "NH",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "VT",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "MA",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "RI",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "CT",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "NY",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "NJ",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "PA",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "DE",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "MD",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "VA",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "WV",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "NC",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "SC",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "GA",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "FL",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "OH",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "MI",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "IN",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "IL",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "WI",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "MN",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "IA",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "MO",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "ND",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "SD",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "NE",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "KS",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "KY",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "TN",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "AL",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "MS",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "AR",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "LA",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "OK",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "TX",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "MT",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "WY",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "CO",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "NM",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "AZ",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "UT",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "NV",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "ID",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "WA",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "OR",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "CA",
+      "questionType": "mcqStateName"
+    },
+    {
+      "placeId": "AK",
+      "questionType": "mcqStateName",
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": 54.0,
+          "maxLatitude": 72.0,
+          "minLongitude": -168.0,
+          "maxLongitude": -129.0
+        },
+        "paddingFraction": 0.05
+      }
+    },
+    {
+      "placeId": "HI",
+      "questionType": "mcqStateName"
+    }
   ]
 }

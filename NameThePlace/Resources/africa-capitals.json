@@ -5,68 +5,416 @@
   "placesResource": "africa-places",
   "showContextLabels": true,
   "startPoints": [
-    { "name": "North Africa",    "nodeIndex": 0 },
-    { "name": "West Africa",     "nodeIndex": 6 },
-    { "name": "Central Africa",  "nodeIndex": 21 },
-    { "name": "East Africa",     "nodeIndex": 30 },
-    { "name": "Southern Africa", "nodeIndex": 41 },
-    { "name": "Islands",         "nodeIndex": 50 }
+    {
+      "name": "North Africa",
+      "nodeIndex": 0
+    },
+    {
+      "name": "West Africa",
+      "nodeIndex": 6
+    },
+    {
+      "name": "Central Africa",
+      "nodeIndex": 21
+    },
+    {
+      "name": "East Africa",
+      "nodeIndex": 30
+    },
+    {
+      "name": "Southern Africa",
+      "nodeIndex": 41
+    },
+    {
+      "name": "Islands",
+      "nodeIndex": 50
+    }
   ],
   "nodes": [
-    { "placeId": "MAR-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["MAR"] },
-    { "placeId": "ESH-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["ESH"] },
-    { "placeId": "DZA-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["DZA"] },
-    { "placeId": "TUN-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["TUN"] },
-    { "placeId": "LBY-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["LBY"] },
-    { "placeId": "EGY-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["EGY"] },
-    { "placeId": "MRT-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["MRT"] },
-    { "placeId": "SEN-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["SEN"] },
-    { "placeId": "GMB-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["GMB"] },
-    { "placeId": "GNB-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["GNB"] },
-    { "placeId": "GIN-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["GIN"] },
-    { "placeId": "SLE-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["SLE"] },
-    { "placeId": "LBR-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["LBR"] },
-    { "placeId": "CIV-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["CIV"] },
-    { "placeId": "GHA-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["GHA"] },
-    { "placeId": "BFA-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["BFA"] },
-    { "placeId": "TGO-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["TGO"] },
-    { "placeId": "BEN-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["BEN"] },
-    { "placeId": "NGA-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["NGA"] },
-    { "placeId": "MLI-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["MLI"] },
-    { "placeId": "NER-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["NER"] },
-    { "placeId": "CMR-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["CMR"] },
-    { "placeId": "TCD-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["TCD"] },
-    { "placeId": "CAF-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["CAF"] },
-    { "placeId": "COD-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["COD"] },
-    { "placeId": "COG-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["COG"] },
-    { "placeId": "GAB-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["GAB"] },
-    { "placeId": "GNQ-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["GNQ"] },
-    { "placeId": "STP-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["STP"] },
-    { "placeId": "AGO-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["AGO"] },
-    { "placeId": "SDN-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["SDN"] },
-    { "placeId": "SSD-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["SSD"] },
-    { "placeId": "ERI-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["ERI"] },
-    { "placeId": "ETH-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["ETH"] },
-    { "placeId": "DJI-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["DJI"] },
-    { "placeId": "SOM-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["SOM"] },
-    { "placeId": "UGA-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["UGA"] },
-    { "placeId": "RWA-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["RWA"] },
-    { "placeId": "BDI-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["BDI"] },
-    { "placeId": "KEN-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["KEN"] },
-    { "placeId": "TZA-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["TZA"] },
-    { "placeId": "MOZ-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["MOZ"] },
-    { "placeId": "MWI-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["MWI"] },
-    { "placeId": "ZMB-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["ZMB"] },
-    { "placeId": "ZWE-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["ZWE"] },
-    { "placeId": "NAM-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["NAM"] },
-    { "placeId": "BWA-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["BWA"] },
-    { "placeId": "ZAF-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["ZAF"] },
-    { "placeId": "LSO-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["LSO"] },
-    { "placeId": "SWZ-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["SWZ"] },
-    { "placeId": "CPV-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["CPV"] },
-    { "placeId": "MDG-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["MDG"] },
-    { "placeId": "COM-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["COM"] },
-    { "placeId": "SYC-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["SYC"] },
-    { "placeId": "MUS-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["MUS"] }
+    {
+      "placeId": "MAR-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "MAR"
+      ]
+    },
+    {
+      "placeId": "ESH-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "ESH"
+      ]
+    },
+    {
+      "placeId": "DZA-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "DZA"
+      ]
+    },
+    {
+      "placeId": "TUN-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "TUN"
+      ]
+    },
+    {
+      "placeId": "LBY-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "LBY"
+      ]
+    },
+    {
+      "placeId": "EGY-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "EGY"
+      ]
+    },
+    {
+      "placeId": "MRT-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "MRT"
+      ]
+    },
+    {
+      "placeId": "SEN-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "SEN"
+      ]
+    },
+    {
+      "placeId": "GMB-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "GMB"
+      ]
+    },
+    {
+      "placeId": "GNB-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "GNB"
+      ]
+    },
+    {
+      "placeId": "GIN-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "GIN"
+      ]
+    },
+    {
+      "placeId": "SLE-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "SLE"
+      ]
+    },
+    {
+      "placeId": "LBR-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "LBR"
+      ]
+    },
+    {
+      "placeId": "CIV-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "CIV"
+      ]
+    },
+    {
+      "placeId": "GHA-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "GHA"
+      ]
+    },
+    {
+      "placeId": "BFA-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "BFA"
+      ]
+    },
+    {
+      "placeId": "TGO-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "TGO"
+      ]
+    },
+    {
+      "placeId": "BEN-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "BEN"
+      ]
+    },
+    {
+      "placeId": "NGA-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "NGA"
+      ]
+    },
+    {
+      "placeId": "MLI-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "MLI"
+      ]
+    },
+    {
+      "placeId": "NER-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "NER"
+      ]
+    },
+    {
+      "placeId": "CMR-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "CMR"
+      ]
+    },
+    {
+      "placeId": "TCD-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "TCD"
+      ]
+    },
+    {
+      "placeId": "CAF-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "CAF"
+      ]
+    },
+    {
+      "placeId": "COD-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "COD"
+      ]
+    },
+    {
+      "placeId": "COG-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "COG"
+      ]
+    },
+    {
+      "placeId": "GAB-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "GAB"
+      ]
+    },
+    {
+      "placeId": "GNQ-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "GNQ"
+      ]
+    },
+    {
+      "placeId": "STP-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "STP"
+      ]
+    },
+    {
+      "placeId": "AGO-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "AGO"
+      ]
+    },
+    {
+      "placeId": "SDN-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "SDN"
+      ]
+    },
+    {
+      "placeId": "SSD-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "SSD"
+      ]
+    },
+    {
+      "placeId": "ERI-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "ERI"
+      ]
+    },
+    {
+      "placeId": "ETH-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "ETH"
+      ]
+    },
+    {
+      "placeId": "DJI-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "DJI"
+      ]
+    },
+    {
+      "placeId": "SOM-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "SOM"
+      ]
+    },
+    {
+      "placeId": "UGA-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "UGA"
+      ]
+    },
+    {
+      "placeId": "RWA-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "RWA"
+      ]
+    },
+    {
+      "placeId": "BDI-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "BDI"
+      ]
+    },
+    {
+      "placeId": "KEN-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "KEN"
+      ]
+    },
+    {
+      "placeId": "TZA-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "TZA"
+      ]
+    },
+    {
+      "placeId": "MOZ-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "MOZ"
+      ]
+    },
+    {
+      "placeId": "MWI-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "MWI"
+      ]
+    },
+    {
+      "placeId": "ZMB-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "ZMB"
+      ]
+    },
+    {
+      "placeId": "ZWE-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "ZWE"
+      ]
+    },
+    {
+      "placeId": "NAM-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "NAM"
+      ]
+    },
+    {
+      "placeId": "BWA-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "BWA"
+      ]
+    },
+    {
+      "placeId": "ZAF-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "ZAF"
+      ]
+    },
+    {
+      "placeId": "LSO-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "LSO"
+      ]
+    },
+    {
+      "placeId": "SWZ-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "SWZ"
+      ]
+    },
+    {
+      "placeId": "CPV-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "CPV"
+      ]
+    },
+    {
+      "placeId": "MDG-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "MDG"
+      ]
+    },
+    {
+      "placeId": "COM-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "COM"
+      ]
+    },
+    {
+      "placeId": "SYC-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "SYC"
+      ]
+    },
+    {
+      "placeId": "MUS-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "MUS"
+      ]
+    }
   ]
 }

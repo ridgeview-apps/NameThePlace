@@ -4,68 +4,251 @@
   "region": "africa",
   "placesResource": "africa-places",
   "startPoints": [
-    { "name": "North Africa",    "nodeIndex": 0 },
-    { "name": "West Africa",     "nodeIndex": 6 },
-    { "name": "Central Africa",  "nodeIndex": 21 },
-    { "name": "East Africa",     "nodeIndex": 30 },
-    { "name": "Southern Africa", "nodeIndex": 41 },
-    { "name": "Islands",         "nodeIndex": 50 }
+    {
+      "name": "North Africa",
+      "nodeIndex": 0
+    },
+    {
+      "name": "West Africa",
+      "nodeIndex": 6
+    },
+    {
+      "name": "Central Africa",
+      "nodeIndex": 21
+    },
+    {
+      "name": "East Africa",
+      "nodeIndex": 30
+    },
+    {
+      "name": "Southern Africa",
+      "nodeIndex": 41
+    },
+    {
+      "name": "Islands",
+      "nodeIndex": 50
+    }
   ],
   "nodes": [
-    { "placeId": "MAR", "questionType": "mcqCountryName" },
-    { "placeId": "ESH", "questionType": "mcqCountryName" },
-    { "placeId": "DZA", "questionType": "mcqCountryName" },
-    { "placeId": "TUN", "questionType": "mcqCountryName" },
-    { "placeId": "LBY", "questionType": "mcqCountryName" },
-    { "placeId": "EGY", "questionType": "mcqCountryName" },
-    { "placeId": "MRT", "questionType": "mcqCountryName" },
-    { "placeId": "SEN", "questionType": "mcqCountryName" },
-    { "placeId": "GMB", "questionType": "mcqCountryName" },
-    { "placeId": "GNB", "questionType": "mcqCountryName" },
-    { "placeId": "GIN", "questionType": "mcqCountryName" },
-    { "placeId": "SLE", "questionType": "mcqCountryName" },
-    { "placeId": "LBR", "questionType": "mcqCountryName" },
-    { "placeId": "CIV", "questionType": "mcqCountryName" },
-    { "placeId": "GHA", "questionType": "mcqCountryName" },
-    { "placeId": "BFA", "questionType": "mcqCountryName" },
-    { "placeId": "TGO", "questionType": "mcqCountryName" },
-    { "placeId": "BEN", "questionType": "mcqCountryName" },
-    { "placeId": "NGA", "questionType": "mcqCountryName" },
-    { "placeId": "MLI", "questionType": "mcqCountryName" },
-    { "placeId": "NER", "questionType": "mcqCountryName" },
-    { "placeId": "CMR", "questionType": "mcqCountryName" },
-    { "placeId": "TCD", "questionType": "mcqCountryName" },
-    { "placeId": "CAF", "questionType": "mcqCountryName" },
-    { "placeId": "COD", "questionType": "mcqCountryName" },
-    { "placeId": "COG", "questionType": "mcqCountryName" },
-    { "placeId": "GAB", "questionType": "mcqCountryName" },
-    { "placeId": "GNQ", "questionType": "mcqCountryName" },
-    { "placeId": "STP", "questionType": "mcqCountryName" },
-    { "placeId": "AGO", "questionType": "mcqCountryName" },
-    { "placeId": "SDN", "questionType": "mcqCountryName" },
-    { "placeId": "SSD", "questionType": "mcqCountryName" },
-    { "placeId": "ERI", "questionType": "mcqCountryName" },
-    { "placeId": "ETH", "questionType": "mcqCountryName" },
-    { "placeId": "DJI", "questionType": "mcqCountryName" },
-    { "placeId": "SOM", "questionType": "mcqCountryName" },
-    { "placeId": "UGA", "questionType": "mcqCountryName" },
-    { "placeId": "RWA", "questionType": "mcqCountryName" },
-    { "placeId": "BDI", "questionType": "mcqCountryName" },
-    { "placeId": "KEN", "questionType": "mcqCountryName" },
-    { "placeId": "TZA", "questionType": "mcqCountryName" },
-    { "placeId": "MOZ", "questionType": "mcqCountryName" },
-    { "placeId": "MWI", "questionType": "mcqCountryName" },
-    { "placeId": "ZMB", "questionType": "mcqCountryName" },
-    { "placeId": "ZWE", "questionType": "mcqCountryName" },
-    { "placeId": "NAM", "questionType": "mcqCountryName" },
-    { "placeId": "BWA", "questionType": "mcqCountryName" },
-    { "placeId": "ZAF", "questionType": "mcqCountryName" },
-    { "placeId": "LSO", "questionType": "mcqCountryName" },
-    { "placeId": "SWZ", "questionType": "mcqCountryName" },
-    { "placeId": "CPV", "questionType": "mcqCountryName" },
-    { "placeId": "MDG", "questionType": "mcqCountryName" },
-    { "placeId": "COM", "questionType": "mcqCountryName" },
-    { "placeId": "SYC", "questionType": "mcqCountryName" },
-    { "placeId": "MUS", "questionType": "mcqCountryName" }
+    {
+      "placeId": "MAR",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "ESH",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "DZA",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "TUN",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "LBY",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "EGY",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "MRT",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "SEN",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "GMB",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "GNB",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "GIN",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "SLE",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "LBR",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "CIV",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "GHA",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "BFA",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "TGO",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "BEN",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "NGA",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "MLI",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "NER",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "CMR",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "TCD",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "CAF",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "COD",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "COG",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "GAB",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "GNQ",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "STP",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "AGO",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "SDN",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "SSD",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "ERI",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "ETH",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "DJI",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "SOM",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "UGA",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "RWA",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "BDI",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "KEN",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "TZA",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "MOZ",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "MWI",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "ZMB",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "ZWE",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "NAM",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "BWA",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "ZAF",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "LSO",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "SWZ",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "CPV",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "MDG",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "COM",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "SYC",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "MUS",
+      "questionType": "mcqCountryName"
+    }
   ]
 }

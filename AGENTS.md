@@ -75,6 +75,8 @@ uv run --project Scripts/python python Scripts/python/verify_data.py
 ```
 It regenerates every output to a temp file and byte-compares against the committed copy, exiting non-zero on any drift. A semantic/parsed-field comparison is NOT sufficient — geometry vertex order, JSON key order, and number formatting (`-61.20` vs `-61.2`) only surface in a byte/text diff, which is what this check does.
 
+All top-level course/config files in `Resources/*.json` must be written with the canonical pretty-printed JSON formatting enforced by `verify_data.py`. Do not hand-format them differently; if a course config is compact or inconsistently formatted, normalize it through the pipeline formatter/check instead.
+
 When changing a `labelAnchor`, verify the point is **on-land** (point-in-polygon against that feature's own geometry) before committing; prefer a central point, not an off-feature "dodge" position.
 
 ## Tech stack

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """
-Drift guard for the generated data pipeline.
+Drift guard for the generated data pipeline and Resource JSON formatting.
 
 Regenerates every committed data file from its generator (against the pinned
 NE_REF Natural Earth release) into a temp file, then byte-compares it to the
-copy on disk. Exits non-zero if any file differs.
+copy on disk. Also verifies that top-level Resources/*.json config files are
+written with the canonical pretty-printed JSON serializer. Exits non-zero if
+any file differs.
 
 The generators are the single source of truth for everything under
 NameThePlace/Resources/ that they produce — those files must never be edited by
@@ -14,7 +16,7 @@ hand. If this check fails, it's one of:
   • NE_REF was bumped                      → regenerate and commit the new data.
 
 Covers: generate-country-places.py (all regions), generate-us-states.py,
-generate-world-land.py.
+generate-world-land.py, and pretty-printing for top-level Resources/*.json.
 
 Usage (from project root):
     uv run --project Scripts/python python Scripts/python/verify_data.py
@@ -24,11 +26,15 @@ import contextlib
 import difflib
 import importlib.util
 import io
+import json
 import os
 import sys
 import tempfile
+from pathlib import Path
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = Path(SCRIPT_DIR).parents[1]
+RESOURCES_DIR = PROJECT_ROOT / "NameThePlace" / "Resources"
 sys.path.insert(0, SCRIPT_DIR)  # let generator modules import geojson_format
 
 
@@ -84,10 +90,55 @@ def _targets():
     yield (os.path.basename(world.OUTPUT), world.OUTPUT, regen_world)
 
 
+def _formatted_json(data):
+    return json.dumps(data, ensure_ascii=False, indent=2).encode() + b"\n"
+
+
+def _verify_json_format():
+    """Return top-level Resource JSON files that are not canonically formatted."""
+    failures = []
+    for path in sorted(RESOURCES_DIR.glob("*.json")):
+        label = path.name
+        try:
+            committed = path.read_bytes()
+            data = json.loads(committed)
+        except Exception as e:  # noqa: BLE001 — report malformed config files
+            print(f"  ✗ {label} — JSON parse error: {e}")
+            failures.append(label)
+            continue
+
+        formatted = _formatted_json(data)
+        if committed == formatted:
+            print(f"  ✓ {label}")
+            continue
+
+        failures.append(label)
+        diff = list(
+            difflib.unified_diff(
+                committed.decode().splitlines(),
+                formatted.decode().splitlines(),
+                fromfile=f"committed/{label}",
+                tofile=f"formatted/{label}",
+                lineterm="",
+            )
+        )
+        changed = sum(1 for l in diff if l[:1] in "+-" and l[:2] not in ("+++", "---"))
+        print(f"  ✗ {label} — NOT PRETTY-PRINTED ({changed} changed line(s)); first hunk:")
+        for line in diff[:12]:
+            print(f"      {line}")
+
+    return failures
+
+
 def main():
     tmp_dir = tempfile.mkdtemp(prefix="verify_data_")
     failures = []
 
+    print("Checking Resource JSON formatting...")
+    failures.extend(_verify_json_format())
+    print()
+
+    print("Checking generated data drift...")
     for label, committed, regen in _targets():
         tmp = os.path.join(tmp_dir, label)
         try:
@@ -124,9 +175,12 @@ def main():
     print()
     if failures:
         print(f"DRIFT DETECTED in {len(failures)} file(s): {', '.join(failures)}")
-        print("Generated data is out of sync with its generator — see module docstring.")
+        print(
+            "Generated data or JSON formatting is out of sync with the canonical "
+            "pipeline — see module docstring."
+        )
         return 1
-    print("All generated data files match their generators. ✓")
+    print("All generated data files match their generators and JSON config files are formatted. ✓")
     return 0
 
 

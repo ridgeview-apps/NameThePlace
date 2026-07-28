@@ -5,65 +5,398 @@
   "placesResource": "us-states-places",
   "showContextLabels": true,
   "startPoints": [
-    { "name": "Northeast", "nodeIndex": 0 },
-    { "name": "Mid-Atlantic & South", "nodeIndex": 10 },
-    { "name": "Midwest", "nodeIndex": 17 },
-    { "name": "Great Plains", "nodeIndex": 25 },
-    { "name": "South", "nodeIndex": 29 },
-    { "name": "Mountain West", "nodeIndex": 37 },
-    { "name": "Pacific Coast", "nodeIndex": 45 },
-    { "name": "Alaska & Hawaii", "nodeIndex": 48 }
+    {
+      "name": "Northeast",
+      "nodeIndex": 0
+    },
+    {
+      "name": "Mid-Atlantic & South",
+      "nodeIndex": 10
+    },
+    {
+      "name": "Midwest",
+      "nodeIndex": 17
+    },
+    {
+      "name": "Great Plains",
+      "nodeIndex": 25
+    },
+    {
+      "name": "South",
+      "nodeIndex": 29
+    },
+    {
+      "name": "Mountain West",
+      "nodeIndex": 37
+    },
+    {
+      "name": "Pacific Coast",
+      "nodeIndex": 45
+    },
+    {
+      "name": "Alaska & Hawaii",
+      "nodeIndex": 48
+    }
   ],
   "nodes": [
-    { "placeId": "ME-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["ME"] },
-    { "placeId": "NH-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["NH"] },
-    { "placeId": "VT-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["VT"] },
-    { "placeId": "MA-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["MA"] },
-    { "placeId": "RI-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["RI"] },
-    { "placeId": "CT-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["CT"] },
-    { "placeId": "NY-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["NY"] },
-    { "placeId": "NJ-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["NJ"] },
-    { "placeId": "PA-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["PA"] },
-    { "placeId": "DE-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["DE"] },
-    { "placeId": "MD-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["MD"] },
-    { "placeId": "VA-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["VA"] },
-    { "placeId": "WV-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["WV"] },
-    { "placeId": "NC-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["NC"] },
-    { "placeId": "SC-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["SC"] },
-    { "placeId": "GA-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["GA"] },
-    { "placeId": "FL-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["FL"] },
-    { "placeId": "OH-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["OH"] },
-    { "placeId": "MI-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["MI"] },
-    { "placeId": "IN-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["IN"] },
-    { "placeId": "IL-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["IL"] },
-    { "placeId": "WI-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["WI"] },
-    { "placeId": "MN-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["MN"] },
-    { "placeId": "IA-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["IA"] },
-    { "placeId": "MO-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["MO"] },
-    { "placeId": "ND-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["ND"] },
-    { "placeId": "SD-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["SD"] },
-    { "placeId": "NE-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["NE"] },
-    { "placeId": "KS-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["KS"] },
-    { "placeId": "KY-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["KY"] },
-    { "placeId": "TN-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["TN"] },
-    { "placeId": "AL-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["AL"] },
-    { "placeId": "MS-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["MS"] },
-    { "placeId": "AR-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["AR"] },
-    { "placeId": "LA-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["LA"] },
-    { "placeId": "OK-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["OK"] },
-    { "placeId": "TX-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["TX"] },
-    { "placeId": "MT-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["MT"] },
-    { "placeId": "WY-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["WY"] },
-    { "placeId": "CO-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["CO"] },
-    { "placeId": "NM-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["NM"] },
-    { "placeId": "AZ-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["AZ"] },
-    { "placeId": "UT-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["UT"] },
-    { "placeId": "NV-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["NV"] },
-    { "placeId": "ID-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["ID"] },
-    { "placeId": "WA-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["WA"] },
-    { "placeId": "OR-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["OR"] },
-    { "placeId": "CA-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["CA"] },
-    { "placeId": "AK-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["AK"], "cameraOverride": { "bbox": { "minLatitude": 54.0, "maxLatitude": 72.0, "minLongitude": -168.0, "maxLongitude": -129.0 }, "paddingFraction": 0.05 } },
-    { "placeId": "HI-CAP", "questionType": "mcqStateCapitalName", "contextPlaceIds": ["HI"] }
+    {
+      "placeId": "ME-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "ME"
+      ]
+    },
+    {
+      "placeId": "NH-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "NH"
+      ]
+    },
+    {
+      "placeId": "VT-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "VT"
+      ]
+    },
+    {
+      "placeId": "MA-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "MA"
+      ]
+    },
+    {
+      "placeId": "RI-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "RI"
+      ]
+    },
+    {
+      "placeId": "CT-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "CT"
+      ]
+    },
+    {
+      "placeId": "NY-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "NY"
+      ]
+    },
+    {
+      "placeId": "NJ-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "NJ"
+      ]
+    },
+    {
+      "placeId": "PA-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "PA"
+      ]
+    },
+    {
+      "placeId": "DE-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "DE"
+      ]
+    },
+    {
+      "placeId": "MD-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "MD"
+      ]
+    },
+    {
+      "placeId": "VA-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "VA"
+      ]
+    },
+    {
+      "placeId": "WV-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "WV"
+      ]
+    },
+    {
+      "placeId": "NC-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "NC"
+      ]
+    },
+    {
+      "placeId": "SC-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "SC"
+      ]
+    },
+    {
+      "placeId": "GA-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "GA"
+      ]
+    },
+    {
+      "placeId": "FL-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "FL"
+      ]
+    },
+    {
+      "placeId": "OH-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "OH"
+      ]
+    },
+    {
+      "placeId": "MI-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "MI"
+      ]
+    },
+    {
+      "placeId": "IN-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "IN"
+      ]
+    },
+    {
+      "placeId": "IL-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "IL"
+      ]
+    },
+    {
+      "placeId": "WI-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "WI"
+      ]
+    },
+    {
+      "placeId": "MN-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "MN"
+      ]
+    },
+    {
+      "placeId": "IA-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "IA"
+      ]
+    },
+    {
+      "placeId": "MO-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "MO"
+      ]
+    },
+    {
+      "placeId": "ND-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "ND"
+      ]
+    },
+    {
+      "placeId": "SD-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "SD"
+      ]
+    },
+    {
+      "placeId": "NE-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "NE"
+      ]
+    },
+    {
+      "placeId": "KS-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "KS"
+      ]
+    },
+    {
+      "placeId": "KY-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "KY"
+      ]
+    },
+    {
+      "placeId": "TN-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "TN"
+      ]
+    },
+    {
+      "placeId": "AL-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "AL"
+      ]
+    },
+    {
+      "placeId": "MS-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "MS"
+      ]
+    },
+    {
+      "placeId": "AR-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "AR"
+      ]
+    },
+    {
+      "placeId": "LA-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "LA"
+      ]
+    },
+    {
+      "placeId": "OK-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "OK"
+      ]
+    },
+    {
+      "placeId": "TX-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "TX"
+      ]
+    },
+    {
+      "placeId": "MT-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "MT"
+      ]
+    },
+    {
+      "placeId": "WY-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "WY"
+      ]
+    },
+    {
+      "placeId": "CO-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "CO"
+      ]
+    },
+    {
+      "placeId": "NM-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "NM"
+      ]
+    },
+    {
+      "placeId": "AZ-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "AZ"
+      ]
+    },
+    {
+      "placeId": "UT-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "UT"
+      ]
+    },
+    {
+      "placeId": "NV-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "NV"
+      ]
+    },
+    {
+      "placeId": "ID-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "ID"
+      ]
+    },
+    {
+      "placeId": "WA-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "WA"
+      ]
+    },
+    {
+      "placeId": "OR-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "OR"
+      ]
+    },
+    {
+      "placeId": "CA-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "CA"
+      ]
+    },
+    {
+      "placeId": "AK-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "AK"
+      ],
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": 54.0,
+          "maxLatitude": 72.0,
+          "minLongitude": -168.0,
+          "maxLongitude": -129.0
+        },
+        "paddingFraction": 0.05
+      }
+    },
+    {
+      "placeId": "HI-CAP",
+      "questionType": "mcqStateCapitalName",
+      "contextPlaceIds": [
+        "HI"
+      ]
+    }
   ]
 }

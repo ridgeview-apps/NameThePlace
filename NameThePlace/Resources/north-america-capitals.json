@@ -5,127 +5,286 @@
   "placesResource": "north-america-places",
   "showContextLabels": true,
   "startPoints": [
-    { "name": "Mainland",        "nodeIndex": 0 },
-    { "name": "Central America", "nodeIndex": 3 },
-    { "name": "Caribbean",       "nodeIndex": 10 }
+    {
+      "name": "Mainland",
+      "nodeIndex": 0
+    },
+    {
+      "name": "Central America",
+      "nodeIndex": 3
+    },
+    {
+      "name": "Caribbean",
+      "nodeIndex": 10
+    }
   ],
   "nodes": [
     {
       "placeId": "CAN-cap",
       "questionType": "mcqCapitalName",
-      "contextPlaceIds": ["CAN"],
+      "contextPlaceIds": [
+        "CAN"
+      ],
       "cameraOverride": {
-        "bbox": { "minLatitude": 41, "maxLatitude": 62, "minLongitude": -95, "maxLongitude": -52 },
+        "bbox": {
+          "minLatitude": 41,
+          "maxLatitude": 62,
+          "minLongitude": -95,
+          "maxLongitude": -52
+        },
         "paddingFraction": 0.05
       }
     },
     {
       "placeId": "USA-cap",
       "questionType": "mcqCapitalName",
-      "contextPlaceIds": ["USA"],
+      "contextPlaceIds": [
+        "USA"
+      ],
       "cameraOverride": {
-        "bbox": { "minLatitude": 25, "maxLatitude": 47, "minLongitude": -100, "maxLongitude": -65 },
+        "bbox": {
+          "minLatitude": 25,
+          "maxLatitude": 47,
+          "minLongitude": -100,
+          "maxLongitude": -65
+        },
         "paddingFraction": 0.05
       }
     },
-    { "placeId": "MEX-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["MEX"] },
-    { "placeId": "GTM-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["GTM"] },
+    {
+      "placeId": "MEX-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "MEX"
+      ]
+    },
+    {
+      "placeId": "GTM-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "GTM"
+      ]
+    },
     {
       "placeId": "BLZ-cap",
       "questionType": "mcqCapitalName",
-      "contextPlaceIds": ["BLZ"],
+      "contextPlaceIds": [
+        "BLZ"
+      ],
       "cameraOverride": {
-        "bbox": { "minLatitude": 14.5, "maxLatitude": 19.5, "minLongitude": -91, "maxLongitude": -86.5 },
+        "bbox": {
+          "minLatitude": 14.5,
+          "maxLatitude": 19.5,
+          "minLongitude": -91,
+          "maxLongitude": -86.5
+        },
         "paddingFraction": 0.05
       }
     },
-    { "placeId": "HND-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["HND"] },
-    { "placeId": "SLV-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["SLV"] },
-    { "placeId": "NIC-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["NIC"] },
-    { "placeId": "CRI-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["CRI"] },
-    { "placeId": "PAN-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["PAN"] },
-    { "placeId": "CUB-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["CUB"] },
+    {
+      "placeId": "HND-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "HND"
+      ]
+    },
+    {
+      "placeId": "SLV-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "SLV"
+      ]
+    },
+    {
+      "placeId": "NIC-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "NIC"
+      ]
+    },
+    {
+      "placeId": "CRI-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "CRI"
+      ]
+    },
+    {
+      "placeId": "PAN-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "PAN"
+      ]
+    },
+    {
+      "placeId": "CUB-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "CUB"
+      ]
+    },
     {
       "placeId": "JAM-cap",
       "questionType": "mcqCapitalName",
-      "contextPlaceIds": ["JAM"],
+      "contextPlaceIds": [
+        "JAM"
+      ],
       "cameraOverride": {
-        "bbox": { "minLatitude": 17.2, "maxLatitude": 19.0, "minLongitude": -78.8, "maxLongitude": -75.7 },
+        "bbox": {
+          "minLatitude": 17.2,
+          "maxLatitude": 19.0,
+          "minLongitude": -78.8,
+          "maxLongitude": -75.7
+        },
         "paddingFraction": 0.05
       }
     },
-    { "placeId": "HTI-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["HTI"] },
-    { "placeId": "DOM-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["DOM"] },
-    { "placeId": "BHS-cap", "questionType": "mcqCapitalName", "contextPlaceIds": ["BHS"] },
+    {
+      "placeId": "HTI-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "HTI"
+      ]
+    },
+    {
+      "placeId": "DOM-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "DOM"
+      ]
+    },
+    {
+      "placeId": "BHS-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "BHS"
+      ]
+    },
     {
       "placeId": "ATG-cap",
       "questionType": "mcqCapitalName",
-      "contextPlaceIds": ["ATG"],
+      "contextPlaceIds": [
+        "ATG"
+      ],
       "cameraOverride": {
-        "bbox": { "minLatitude": 16.4, "maxLatitude": 18.3, "minLongitude": -62.5, "maxLongitude": -61.1 },
+        "bbox": {
+          "minLatitude": 16.4,
+          "maxLatitude": 18.3,
+          "minLongitude": -62.5,
+          "maxLongitude": -61.1
+        },
         "paddingFraction": 0.05
       }
     },
     {
       "placeId": "KNA-cap",
       "questionType": "mcqCapitalName",
-      "contextPlaceIds": ["KNA"],
+      "contextPlaceIds": [
+        "KNA"
+      ],
       "cameraOverride": {
-        "bbox": { "minLatitude": 16.7, "maxLatitude": 17.9, "minLongitude": -63.3, "maxLongitude": -62.1 },
+        "bbox": {
+          "minLatitude": 16.7,
+          "maxLatitude": 17.9,
+          "minLongitude": -63.3,
+          "maxLongitude": -62.1
+        },
         "paddingFraction": 0.05
       }
     },
     {
       "placeId": "DMA-cap",
       "questionType": "mcqCapitalName",
-      "contextPlaceIds": ["DMA"],
+      "contextPlaceIds": [
+        "DMA"
+      ],
       "cameraOverride": {
-        "bbox": { "minLatitude": 14.8, "maxLatitude": 16.0, "minLongitude": -61.9, "maxLongitude": -60.8 },
+        "bbox": {
+          "minLatitude": 14.8,
+          "maxLatitude": 16.0,
+          "minLongitude": -61.9,
+          "maxLongitude": -60.8
+        },
         "paddingFraction": 0.05
       }
     },
     {
       "placeId": "LCA-cap",
       "questionType": "mcqCapitalName",
-      "contextPlaceIds": ["LCA"],
+      "contextPlaceIds": [
+        "LCA"
+      ],
       "cameraOverride": {
-        "bbox": { "minLatitude": 13.4, "maxLatitude": 14.5, "minLongitude": -61.5, "maxLongitude": -60.5 },
+        "bbox": {
+          "minLatitude": 13.4,
+          "maxLatitude": 14.5,
+          "minLongitude": -61.5,
+          "maxLongitude": -60.5
+        },
         "paddingFraction": 0.05
       }
     },
     {
       "placeId": "BRB-cap",
       "questionType": "mcqCapitalName",
-      "contextPlaceIds": ["BRB"],
+      "contextPlaceIds": [
+        "BRB"
+      ],
       "cameraOverride": {
-        "bbox": { "minLatitude": 12.7, "maxLatitude": 13.7, "minLongitude": -60.0, "maxLongitude": -59.1 },
+        "bbox": {
+          "minLatitude": 12.7,
+          "maxLatitude": 13.7,
+          "minLongitude": -60.0,
+          "maxLongitude": -59.1
+        },
         "paddingFraction": 0.05
       }
     },
     {
       "placeId": "VCT-cap",
       "questionType": "mcqCapitalName",
-      "contextPlaceIds": ["VCT"],
+      "contextPlaceIds": [
+        "VCT"
+      ],
       "cameraOverride": {
-        "bbox": { "minLatitude": 12.2, "maxLatitude": 13.8, "minLongitude": -61.7, "maxLongitude": -60.7 },
+        "bbox": {
+          "minLatitude": 12.2,
+          "maxLatitude": 13.8,
+          "minLongitude": -61.7,
+          "maxLongitude": -60.7
+        },
         "paddingFraction": 0.05
       }
     },
     {
       "placeId": "GRD-cap",
       "questionType": "mcqCapitalName",
-      "contextPlaceIds": ["GRD"],
+      "contextPlaceIds": [
+        "GRD"
+      ],
       "cameraOverride": {
-        "bbox": { "minLatitude": 11.5, "maxLatitude": 12.7, "minLongitude": -62.2, "maxLongitude": -61.1 },
+        "bbox": {
+          "minLatitude": 11.5,
+          "maxLatitude": 12.7,
+          "minLongitude": -62.2,
+          "maxLongitude": -61.1
+        },
         "paddingFraction": 0.05
       }
     },
     {
       "placeId": "TTO-cap",
       "questionType": "mcqCapitalName",
-      "contextPlaceIds": ["TTO"],
+      "contextPlaceIds": [
+        "TTO"
+      ],
       "cameraOverride": {
-        "bbox": { "minLatitude": 9.5, "maxLatitude": 11.8, "minLongitude": -62.4, "maxLongitude": -60.0 },
+        "bbox": {
+          "minLatitude": 9.5,
+          "maxLatitude": 11.8,
+          "minLongitude": -62.4,
+          "maxLongitude": -60.0
+        },
         "paddingFraction": 0.05
       }
     }
