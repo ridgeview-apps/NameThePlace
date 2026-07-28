@@ -71,10 +71,10 @@
       "questionType": "mcqCountryName",
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 17.2,
-          "maxLatitude": 19.0,
-          "minLongitude": -78.8,
-          "maxLongitude": -75.7
+          "minLatitude": 17.6,
+          "maxLatitude": 18.7,
+          "minLongitude": -78.45,
+          "maxLongitude": -76.1
         },
         "paddingFraction": 0.08
       }
@@ -84,10 +84,10 @@
       "questionType": "mcqCountryName",
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 17.0,
-          "maxLatitude": 20.6,
-          "minLongitude": -75.0,
-          "maxLongitude": -71.1
+          "minLatitude": 17.8,
+          "maxLatitude": 20.3,
+          "minLongitude": -74.7,
+          "maxLongitude": -71.4
         },
         "paddingFraction": 0.08
       }
@@ -97,10 +97,10 @@
       "questionType": "mcqCountryName",
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 17.1,
-          "maxLatitude": 20.4,
-          "minLongitude": -72.5,
-          "maxLongitude": -67.8
+          "minLatitude": 17.45,
+          "maxLatitude": 20.05,
+          "minLongitude": -72.2,
+          "maxLongitude": -68.15
         },
         "paddingFraction": 0.08
       }
@@ -114,10 +114,10 @@
       "questionType": "mcqCountryName",
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 16.0,
-          "maxLatitude": 18.7,
-          "minLongitude": -62.9,
-          "maxLongitude": -60.7
+          "minLatitude": 16.6,
+          "maxLatitude": 18.1,
+          "minLongitude": -62.2,
+          "maxLongitude": -61.4
         },
         "paddingFraction": 0.08
       }
@@ -127,10 +127,10 @@
       "questionType": "mcqCountryName",
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 16.1,
-          "maxLatitude": 18.4,
-          "minLongitude": -63.8,
-          "maxLongitude": -61.5
+          "minLatitude": 16.9,
+          "maxLatitude": 17.7,
+          "minLongitude": -63.1,
+          "maxLongitude": -62.4
         },
         "paddingFraction": 0.08
       }
@@ -140,10 +140,10 @@
       "questionType": "mcqCountryName",
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 14.2,
-          "maxLatitude": 16.6,
-          "minLongitude": -62.5,
-          "maxLongitude": -60.3
+          "minLatitude": 15.0,
+          "maxLatitude": 15.8,
+          "minLongitude": -61.7,
+          "maxLongitude": -61.1
         },
         "paddingFraction": 0.08
       }
@@ -153,10 +153,10 @@
       "questionType": "mcqCountryName",
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 12.7,
-          "maxLatitude": 15.1,
-          "minLongitude": -62.1,
-          "maxLongitude": -59.9
+          "minLatitude": 13.5,
+          "maxLatitude": 14.3,
+          "minLongitude": -61.3,
+          "maxLongitude": -60.7
         },
         "paddingFraction": 0.08
       }
@@ -166,10 +166,10 @@
       "questionType": "mcqCountryName",
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 12.1,
-          "maxLatitude": 14.3,
-          "minLongitude": -60.7,
-          "maxLongitude": -58.5
+          "minLatitude": 12.85,
+          "maxLatitude": 13.45,
+          "minLongitude": -59.85,
+          "maxLongitude": -59.25
         },
         "paddingFraction": 0.08
       }
@@ -179,10 +179,10 @@
       "questionType": "mcqCountryName",
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 11.7,
-          "maxLatitude": 14.4,
-          "minLongitude": -62.4,
-          "maxLongitude": -60.1
+          "minLatitude": 12.45,
+          "maxLatitude": 13.6,
+          "minLongitude": -61.55,
+          "maxLongitude": -60.95
         },
         "paddingFraction": 0.08
       }
@@ -192,10 +192,10 @@
       "questionType": "mcqCountryName",
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 11.0,
-          "maxLatitude": 13.2,
-          "minLongitude": -62.8,
-          "maxLongitude": -60.6
+          "minLatitude": 11.7,
+          "maxLatitude": 12.45,
+          "minLongitude": -62.0,
+          "maxLongitude": -61.45
         },
         "paddingFraction": 0.08
       }
@@ -205,10 +205,10 @@
       "questionType": "mcqCountryName",
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 9.1,
-          "maxLatitude": 12.3,
-          "minLongitude": -62.9,
-          "maxLongitude": -59.5
+          "minLatitude": 9.7,
+          "maxLatitude": 11.5,
+          "minLongitude": -62.2,
+          "maxLongitude": -60.25
         },
         "paddingFraction": 0.08
       }

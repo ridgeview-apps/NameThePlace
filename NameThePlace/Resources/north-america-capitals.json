@@ -117,10 +117,10 @@
       ],
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 17.2,
-          "maxLatitude": 19.0,
-          "minLongitude": -78.8,
-          "maxLongitude": -75.7
+          "minLatitude": 17.6,
+          "maxLatitude": 18.7,
+          "minLongitude": -78.45,
+          "maxLongitude": -76.1
         },
         "paddingFraction": 0.05
       }
@@ -154,10 +154,10 @@
       ],
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 16.4,
-          "maxLatitude": 18.3,
-          "minLongitude": -62.5,
-          "maxLongitude": -61.1
+          "minLatitude": 16.6,
+          "maxLatitude": 18.1,
+          "minLongitude": -62.2,
+          "maxLongitude": -61.4
         },
         "paddingFraction": 0.05
       }
@@ -170,10 +170,10 @@
       ],
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 16.7,
-          "maxLatitude": 17.9,
-          "minLongitude": -63.3,
-          "maxLongitude": -62.1
+          "minLatitude": 16.9,
+          "maxLatitude": 17.7,
+          "minLongitude": -63.1,
+          "maxLongitude": -62.4
         },
         "paddingFraction": 0.05
       }
@@ -186,10 +186,10 @@
       ],
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 14.8,
-          "maxLatitude": 16.0,
-          "minLongitude": -61.9,
-          "maxLongitude": -60.8
+          "minLatitude": 15.0,
+          "maxLatitude": 15.8,
+          "minLongitude": -61.7,
+          "maxLongitude": -61.1
         },
         "paddingFraction": 0.05
       }
@@ -202,10 +202,10 @@
       ],
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 13.4,
-          "maxLatitude": 14.5,
-          "minLongitude": -61.5,
-          "maxLongitude": -60.5
+          "minLatitude": 13.5,
+          "maxLatitude": 14.3,
+          "minLongitude": -61.3,
+          "maxLongitude": -60.7
         },
         "paddingFraction": 0.05
       }
@@ -218,10 +218,10 @@
       ],
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 12.7,
-          "maxLatitude": 13.7,
-          "minLongitude": -60.0,
-          "maxLongitude": -59.1
+          "minLatitude": 12.85,
+          "maxLatitude": 13.45,
+          "minLongitude": -59.85,
+          "maxLongitude": -59.25
         },
         "paddingFraction": 0.05
       }
@@ -234,10 +234,10 @@
       ],
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 12.2,
-          "maxLatitude": 13.8,
-          "minLongitude": -61.7,
-          "maxLongitude": -60.7
+          "minLatitude": 12.45,
+          "maxLatitude": 13.6,
+          "minLongitude": -61.55,
+          "maxLongitude": -60.95
         },
         "paddingFraction": 0.05
       }
@@ -250,10 +250,10 @@
       ],
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 11.5,
-          "maxLatitude": 12.7,
-          "minLongitude": -62.2,
-          "maxLongitude": -61.1
+          "minLatitude": 11.7,
+          "maxLatitude": 12.45,
+          "minLongitude": -62.0,
+          "maxLongitude": -61.45
         },
         "paddingFraction": 0.05
       }
@@ -266,10 +266,10 @@
       ],
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 9.5,
-          "maxLatitude": 11.8,
-          "minLongitude": -62.4,
-          "maxLongitude": -60.0
+          "minLatitude": 9.7,
+          "maxLatitude": 11.5,
+          "minLongitude": -62.2,
+          "maxLongitude": -60.25
         },
         "paddingFraction": 0.05
       }
