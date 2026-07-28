@@ -5,6 +5,14 @@
   "placesResource": "south-america-places",
   "nodes": [
     {
+      "placeId": "PER",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "ECU",
+      "questionType": "mcqCountryName"
+    },
+    {
       "placeId": "COL",
       "questionType": "mcqCountryName"
     },
@@ -26,14 +34,6 @@
     },
     {
       "placeId": "BRA",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "ECU",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "PER",
       "questionType": "mcqCountryName"
     },
     {

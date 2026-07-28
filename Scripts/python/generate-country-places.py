@@ -301,9 +301,9 @@ REGIONS = {
         # Natural Earth maps the FRA feature's capital to Paris (outside the SA clip),
         # so set French Guiana's capital (Cayenne) explicitly. Keyed by ADM0_A3.
         "cap_overrides": {"FRA": {"name": "Cayenne", "lon": -52.3333, "lat": 4.9333}},
-        # Brazil's label pulled north-west (central Amazonas) so the French Guiana →
-        # Brazil → Ecuador flight path is shorter than routing via the Brasília area.
-        "label_anchor_overrides": {"BRA": [-60.0, -6.0]},
+        # Natural Earth's Paraguay LABEL_X/Y sits high in the Chaco; use the
+        # clipped polygon centroid so the country label/pin reads visually centered.
+        "label_anchor_overrides": {"PRY": [-58.4001, -23.2282]},
         "clip_regions": [
             [-82.0, -56.0, -34.0, 13.0],  # South American mainland
         ],
@@ -742,7 +742,7 @@ def main():
     out = os.path.abspath(os.path.join(SCRIPT_DIR, region["output"]))
     write_geojson({"type": "FeatureCollection", "features": features}, out)
     print(f"\nWrote {len(features)} features → {out}")
-    print("Review labelAnchor values and adjust manually in the GeoJSON if any look off.")
+    print("Review labelAnchor values and adjust label_anchor_overrides if any look off.")
     print("Rebuild in Xcode to pick up updated geometry.")
 
 
