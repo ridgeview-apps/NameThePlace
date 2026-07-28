@@ -224,7 +224,7 @@ REGIONS = {
         },
         # Hand-tuned country labelAnchor (see label_anchor_overrides note in main).
         "label_anchor_overrides": {
-            "PSE": [35.2478, 31.948],  # West Bank; NE label sits over Gaza
+            "PSE": [35.2478, 31.948],  # centre on Ramallah; NE label sits further N in the West Bank
         },
         "clip_regions": [
             [24.0, -12.0, 148.0, 56.0],
