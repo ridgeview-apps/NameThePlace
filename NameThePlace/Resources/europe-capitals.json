@@ -119,10 +119,10 @@
       }
     },
     {
-      "placeId": "CHE-cap",
+      "placeId": "AUT-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
-        "CHE"
+        "AUT"
       ]
     },
     {
@@ -142,31 +142,10 @@
       }
     },
     {
-      "placeId": "AUT-cap",
+      "placeId": "CHE-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
-        "AUT"
-      ]
-    },
-    {
-      "placeId": "CZE-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "CZE"
-      ]
-    },
-    {
-      "placeId": "SVK-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "SVK"
-      ]
-    },
-    {
-      "placeId": "POL-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "POL"
+        "CHE"
       ]
     },
     {
@@ -267,6 +246,27 @@
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "BLR"
+      ]
+    },
+    {
+      "placeId": "POL-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "POL"
+      ]
+    },
+    {
+      "placeId": "CZE-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "CZE"
+      ]
+    },
+    {
+      "placeId": "SVK-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "SVK"
       ]
     },
     {
