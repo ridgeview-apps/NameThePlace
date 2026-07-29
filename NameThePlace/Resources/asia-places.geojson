@@ -273,7 +273,8 @@
         "centroid": [35.2004, 31.9044],
         "bbox": [32.2004, 28.9044, 38.2004, 34.9044],
         "subtitle": "Palestine",
-        "isoAlpha2": "PS"
+        "isoAlpha2": "PS",
+        "labelDirection": "above"
       },
       "geometry": null
     },

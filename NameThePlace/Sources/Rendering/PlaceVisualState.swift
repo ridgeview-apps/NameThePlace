@@ -14,7 +14,7 @@ enum PlaceVisualState {
     var fillColor: Color {
         switch self {
         case .current: .orange.opacity(0.7)
-        case .context: .orange.opacity(0.30)
+        case .context: .orange.opacity(0.48)
         case .visitedCorrect, .contextVisitedCorrect:
             Color.correctGreen.opacity(0.65)
         case .visitedMissed, .contextVisitedMissed:
@@ -26,7 +26,7 @@ enum PlaceVisualState {
     var strokeColor: Color {
         switch self {
         case .current: .orange
-        case .context: .orange.opacity(0.55)
+        case .context: .orange.opacity(0.95)
         case .visitedCorrect, .contextVisitedCorrect:
             Color(red: 0.35, green: 0.65, blue: 0.40, opacity: 0.80)
         case .visitedMissed, .contextVisitedMissed:
@@ -38,7 +38,7 @@ enum PlaceVisualState {
     var strokeWidth: CGFloat {
         switch self {
         case .current: 2.0
-        case .context: 1.5
+        case .context: 2.4
         case .visitedCorrect, .visitedMissed, .contextVisitedCorrect, .contextVisitedMissed: 1.2
         case .neutral: 0.5
         }

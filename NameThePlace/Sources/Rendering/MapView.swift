@@ -272,7 +272,7 @@ struct MapView: View {
             let resolved = context.resolve(
                 Text(place.name)
                     .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(Color.white.opacity(0.85))
+                    .foregroundStyle(Color.white.opacity(0.98))
             )
             let textSize = resolved.measure(in: CGSize(width: 200, height: 40))
             let hPad: CGFloat = 5
@@ -295,7 +295,7 @@ struct MapView: View {
             )
             context.fill(
                 Path(roundedRect: pillRect, cornerRadius: 4),
-                with: .color(.black.opacity(0.30))
+                with: .color(.black.opacity(0.45))
             )
             context.draw(resolved, at: pt, anchor: .center)
         }
