@@ -363,17 +363,17 @@
       ]
     },
     {
-      "placeId": "COM-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "COM"
-      ]
-    },
-    {
       "placeId": "MDG-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "MDG"
+      ]
+    },
+    {
+      "placeId": "COM-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "COM"
       ]
     },
     {
