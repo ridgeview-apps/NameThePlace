@@ -222,9 +222,12 @@ struct RootView: View {
         case .answered:
             Task {
                 try? await Task.sleep(for: feedbackPauseDuration)
-                // Zero the trail reveal before advancing the node index so the new
-                // segment doesn't flash fully-drawn for one frame before travelTo resets it.
-                camera.trailRevealProgress = 0.0
+                // Zero the trail reveal only when another node is about to be added.
+                // On the final answer there is no follow-up travelTo call to restore
+                // progress to 1, so resetting here would hide the last completed segment.
+                if let session, session.sessionQuestionNumber < session.totalNodeCount {
+                    camera.trailRevealProgress = 0.0
+                }
                 session?.continueToNext()
             }
         case .finished:
