@@ -13,13 +13,6 @@
       ]
     },
     {
-      "placeId": "ESH-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "ESH"
-      ]
-    },
-    {
       "placeId": "DZA-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
@@ -48,10 +41,94 @@
       ]
     },
     {
+      "placeId": "SDN-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "SDN"
+      ]
+    },
+    {
+      "placeId": "ERI-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "ERI"
+      ]
+    },
+    {
+      "placeId": "DJI-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "DJI"
+      ]
+    },
+    {
+      "placeId": "SOM-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "SOM"
+      ]
+    },
+    {
+      "placeId": "ETH-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "ETH"
+      ]
+    },
+    {
+      "placeId": "SSD-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "SSD"
+      ]
+    },
+    {
+      "placeId": "CAF-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "CAF"
+      ]
+    },
+    {
+      "placeId": "TCD-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "TCD"
+      ]
+    },
+    {
+      "placeId": "NER-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "NER"
+      ]
+    },
+    {
+      "placeId": "MLI-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "MLI"
+      ]
+    },
+    {
       "placeId": "MRT-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "MRT"
+      ]
+    },
+    {
+      "placeId": "ESH-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "ESH"
+      ]
+    },
+    {
+      "placeId": "CPV-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "CPV"
       ]
     },
     {
@@ -104,17 +181,17 @@
       ]
     },
     {
-      "placeId": "GHA-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "GHA"
-      ]
-    },
-    {
       "placeId": "BFA-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "BFA"
+      ]
+    },
+    {
+      "placeId": "GHA-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "GHA"
       ]
     },
     {
@@ -139,59 +216,10 @@
       ]
     },
     {
-      "placeId": "MLI-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "MLI"
-      ]
-    },
-    {
-      "placeId": "NER-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "NER"
-      ]
-    },
-    {
       "placeId": "CMR-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "CMR"
-      ]
-    },
-    {
-      "placeId": "TCD-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "TCD"
-      ]
-    },
-    {
-      "placeId": "CAF-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "CAF"
-      ]
-    },
-    {
-      "placeId": "COD-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "COD"
-      ]
-    },
-    {
-      "placeId": "COG-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "COG"
-      ]
-    },
-    {
-      "placeId": "GAB-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "GAB"
       ]
     },
     {
@@ -209,59 +237,31 @@
       ]
     },
     {
-      "placeId": "AGO-cap",
+      "placeId": "GAB-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
-        "AGO"
+        "GAB"
       ]
     },
     {
-      "placeId": "SDN-cap",
+      "placeId": "COG-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
-        "SDN"
+        "COG"
       ]
     },
     {
-      "placeId": "SSD-cap",
+      "placeId": "COD-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
-        "SSD"
+        "COD"
       ]
     },
     {
-      "placeId": "ERI-cap",
+      "placeId": "BDI-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
-        "ERI"
-      ]
-    },
-    {
-      "placeId": "ETH-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "ETH"
-      ]
-    },
-    {
-      "placeId": "DJI-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "DJI"
-      ]
-    },
-    {
-      "placeId": "SOM-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "SOM"
-      ]
-    },
-    {
-      "placeId": "UGA-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "UGA"
+        "BDI"
       ]
     },
     {
@@ -272,10 +272,10 @@
       ]
     },
     {
-      "placeId": "BDI-cap",
+      "placeId": "UGA-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
-        "BDI"
+        "UGA"
       ]
     },
     {
@@ -307,6 +307,13 @@
       ]
     },
     {
+      "placeId": "ZWE-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "ZWE"
+      ]
+    },
+    {
       "placeId": "ZMB-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
@@ -314,10 +321,10 @@
       ]
     },
     {
-      "placeId": "ZWE-cap",
+      "placeId": "AGO-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
-        "ZWE"
+        "AGO"
       ]
     },
     {
@@ -356,10 +363,10 @@
       ]
     },
     {
-      "placeId": "CPV-cap",
+      "placeId": "COM-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
-        "CPV"
+        "COM"
       ]
     },
     {
@@ -367,13 +374,6 @@
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "MDG"
-      ]
-    },
-    {
-      "placeId": "COM-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "COM"
       ]
     },
     {

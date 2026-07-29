@@ -9,10 +9,6 @@
       "questionType": "mcqCountryName"
     },
     {
-      "placeId": "ESH",
-      "questionType": "mcqCountryName"
-    },
-    {
       "placeId": "DZA",
       "questionType": "mcqCountryName"
     },
@@ -29,7 +25,55 @@
       "questionType": "mcqCountryName"
     },
     {
+      "placeId": "SDN",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "ERI",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "DJI",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "SOM",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "ETH",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "SSD",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "CAF",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "TCD",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "NER",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "MLI",
+      "questionType": "mcqCountryName"
+    },
+    {
       "placeId": "MRT",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "ESH",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "CPV",
       "questionType": "mcqCountryName"
     },
     {
@@ -61,11 +105,11 @@
       "questionType": "mcqCountryName"
     },
     {
-      "placeId": "GHA",
+      "placeId": "BFA",
       "questionType": "mcqCountryName"
     },
     {
-      "placeId": "BFA",
+      "placeId": "GHA",
       "questionType": "mcqCountryName"
     },
     {
@@ -81,35 +125,7 @@
       "questionType": "mcqCountryName"
     },
     {
-      "placeId": "MLI",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "NER",
-      "questionType": "mcqCountryName"
-    },
-    {
       "placeId": "CMR",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "TCD",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "CAF",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "COD",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "COG",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "GAB",
       "questionType": "mcqCountryName"
     },
     {
@@ -121,35 +137,19 @@
       "questionType": "mcqCountryName"
     },
     {
-      "placeId": "AGO",
+      "placeId": "GAB",
       "questionType": "mcqCountryName"
     },
     {
-      "placeId": "SDN",
+      "placeId": "COG",
       "questionType": "mcqCountryName"
     },
     {
-      "placeId": "SSD",
+      "placeId": "COD",
       "questionType": "mcqCountryName"
     },
     {
-      "placeId": "ERI",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "ETH",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "DJI",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "SOM",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "UGA",
+      "placeId": "BDI",
       "questionType": "mcqCountryName"
     },
     {
@@ -157,7 +157,7 @@
       "questionType": "mcqCountryName"
     },
     {
-      "placeId": "BDI",
+      "placeId": "UGA",
       "questionType": "mcqCountryName"
     },
     {
@@ -177,11 +177,15 @@
       "questionType": "mcqCountryName"
     },
     {
+      "placeId": "ZWE",
+      "questionType": "mcqCountryName"
+    },
+    {
       "placeId": "ZMB",
       "questionType": "mcqCountryName"
     },
     {
-      "placeId": "ZWE",
+      "placeId": "AGO",
       "questionType": "mcqCountryName"
     },
     {
@@ -205,15 +209,11 @@
       "questionType": "mcqCountryName"
     },
     {
-      "placeId": "CPV",
+      "placeId": "COM",
       "questionType": "mcqCountryName"
     },
     {
       "placeId": "MDG",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "COM",
       "questionType": "mcqCountryName"
     },
     {
