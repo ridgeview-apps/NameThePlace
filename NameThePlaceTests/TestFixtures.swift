@@ -39,6 +39,7 @@ func makeNode(
         placeId: placeId,
         questionType: questionType,
         cameraOverride: nil,
+        startAnimationDuration: nil,
         distractorPoolOverride: distractorPoolOverride,
         distractorExcludeIds: distractorExcludeIds,
         contextPlaceIds: contextPlaceIds

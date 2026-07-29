@@ -22,10 +22,10 @@ struct DistractorTests {
     }
 
     @Test func distractorPoolOverrideIsUsed() throws {
-        let node = makeNode(placeId: "A", distractorPoolOverride: ["B", "C", "D"])
+        let node = makeNode(placeId: "A", distractorPoolOverride: ["C", "D", "E"])
         let q = try question(node: node)
         let distractorIds = Set(q.options.map(\.id)).subtracting(["A"])
-        #expect(distractorIds == ["B", "C", "D"])
+        #expect(distractorIds == ["C", "D", "E"])
     }
 
     @Test func excludedPlacesAreAbsentFromDistractors() throws {
@@ -34,5 +34,18 @@ struct DistractorTests {
         let distractorIds = q.options.map(\.id).filter { $0 != "A" }
         #expect(!distractorIds.contains("B"))
         #expect(!distractorIds.contains("C"))
+    }
+
+    @Test func nextNodeIsAbsentFromDistractors() throws {
+        let q = try question(node: makeNode(placeId: "A"))
+        let distractorIds = q.options.map(\.id).filter { $0 != "A" }
+        #expect(!distractorIds.contains("B"))
+    }
+
+    @Test func nextNodeOverrideDistractorIsBackfilled() throws {
+        let node = makeNode(placeId: "A", distractorPoolOverride: ["B", "C", "D"])
+        let q = try question(node: node)
+        let distractorIds = Set(q.options.map(\.id)).subtracting(["A"])
+        #expect(distractorIds == ["C", "D", "E"])
     }
 }

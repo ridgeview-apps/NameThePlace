@@ -224,19 +224,56 @@ enum SessionState: Equatable {
     }
 
     private func selectDistractors(for place: Place, node: Node) -> [Place] {
-        // Explicit override list takes priority over the distance algorithm.
+        let excluded = distractorExclusions(for: place, node: node)
+
+        // Explicit override list takes priority, but still respects session-level exclusions.
         if let overrideIds = node.distractorPoolOverride {
-            return overrideIds.compactMap { places[$0] }
+            var selectedIds: Set<String> = []
+            var selected = overrideIds.compactMap { id -> Place? in
+                guard
+                    !excluded.contains(id),
+                    let candidate = places[id],
+                    candidate.kind == place.kind,
+                    selectedIds.insert(id).inserted
+                else { return nil }
+                return candidate
+            }
+            if selected.count < 3 {
+                selected.append(
+                    contentsOf: nearestDistractorCandidates(
+                        for: place,
+                        excluding: excluded.union(selectedIds)
+                    ).prefix(3 - selected.count)
+                )
+            }
+            return Array(selected.prefix(3))
         }
+
+        return Array(nearestDistractorCandidates(for: place, excluding: excluded).prefix(3))
+    }
+
+    private func distractorExclusions(for place: Place, node: Node) -> Set<String> {
         // Exclude the correct place, the immediately-previous node's place (recency window = 1),
-        // and any explicitly blacklisted place IDs for this node.
+        // the next node's place, and any explicitly blacklisted place IDs for this node.
         var excluded: Set<String> = [place.id]
         if let recent = recentlyAnsweredPlaceId { excluded.insert(recent) }
+        if let next = nextSessionNodePlaceId { excluded.insert(next) }
         node.distractorExcludeIds?.forEach { excluded.insert($0) }
-        return places.values.filter { $0.kind == place.kind && !excluded.contains($0.id) }.sorted {
+        return excluded
+    }
+
+    private var nextSessionNodePlaceId: String? {
+        let nextSessionIndex = sessionNodeIndex + 1
+        guard nextSessionIndex < course.nodes.count else { return nil }
+        let nextAbsoluteIndex = (startIndex + nextSessionIndex) % course.nodes.count
+        return course.nodes[nextAbsoluteIndex].placeId
+    }
+
+    private func nearestDistractorCandidates(for place: Place, excluding excluded: Set<String>) -> [Place] {
+        places.values.filter { $0.kind == place.kind && !excluded.contains($0.id) }.sorted {
             euclideanDistance(from: place.centroid, to: $0.centroid)
                 < euclideanDistance(from: place.centroid, to: $1.centroid)
-        }.prefix(3).map { $0 }
+        }
     }
 
     /// Euclidean distance in lat/lon degrees — sufficient for sorting nearby places as distractors.
