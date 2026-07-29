@@ -75,6 +75,16 @@ uv run --project Scripts/python python Scripts/python/verify_data.py
 ```
 It regenerates every output to a temp file and byte-compares against the committed copy, exiting non-zero on any drift. A semantic/parsed-field comparison is NOT sufficient — geometry vertex order, JSON key order, and number formatting (`-61.20` vs `-61.2`) only surface in a byte/text diff, which is what this check does.
 
+During route/config iteration, use the fast checks:
+```
+uv run --project Scripts/python python Scripts/python/verify_data.py --quick
+```
+After changing one generated resource, target just that output while iterating:
+```
+uv run --project Scripts/python python Scripts/python/verify_data.py --target asia-places.geojson
+```
+Before committing generated-data changes, run the full default `verify_data.py`.
+
 All top-level course/config files in `Resources/*.json` must be written with the canonical pretty-printed JSON formatting enforced by `verify_data.py`. Do not hand-format them differently; if a course config is compact or inconsistently formatted, normalize it through the pipeline formatter/check instead.
 
 Country/state courses and their matching capital courses must keep the same route order; capital courses may omit base nodes only when that course deliberately has no capital question for that place. If either paired course defines `startPoints`, both must define matching start points that resolve to the same route places. `verify_data.py` enforces this for all continent country/capital pairs and for `us-states` / `us-state-capitals`, including matching `contextPlaceIds`, question types, ordered capital subsets, and paired `startPoints`.

@@ -22,8 +22,11 @@ paired course route alignment.
 
 Usage (from project root):
     uv run --project Scripts/python python Scripts/python/verify_data.py
+    uv run --project Scripts/python python Scripts/python/verify_data.py --quick
+    uv run --project Scripts/python python Scripts/python/verify_data.py --target asia-places.geojson
 """
 
+import argparse
 import contextlib
 import difflib
 import importlib.util
@@ -297,20 +300,46 @@ def _verify_course_pairs():
     return failures
 
 
-def main():
+def _parse_args():
+    parser = argparse.ArgumentParser(
+        description="Verify Resource JSON formatting, paired course routes, and generated data drift."
+    )
+    parser.add_argument(
+        "--quick",
+        action="store_true",
+        help="Run only Resource JSON formatting and paired route checks.",
+    )
+    parser.add_argument(
+        "--skip-generated",
+        action="store_true",
+        help="Alias for --quick; skip generated GeoJSON drift checks.",
+    )
+    parser.add_argument(
+        "--target",
+        action="append",
+        default=[],
+        metavar="FILENAME",
+        help=(
+            "Only run generated drift checks for this output filename, e.g. "
+            "asia-places.geojson. May be repeated."
+        ),
+    )
+    args = parser.parse_args()
+    if (args.quick or args.skip_generated) and args.target:
+        parser.error("--target cannot be combined with --quick/--skip-generated")
+    return args
+
+
+def _verify_generated_data(targets):
     tmp_dir = tempfile.mkdtemp(prefix="verify_data_")
     failures = []
 
-    print("Checking Resource JSON formatting...")
-    failures.extend(_verify_json_format())
-    print()
-
-    print("Checking paired course route order...")
-    failures.extend(_verify_course_pairs())
-    print()
-
-    print("Checking generated data drift...")
+    target_labels = set(targets)
+    found_labels = set()
     for label, committed, regen in _targets():
+        if target_labels and label not in target_labels:
+            continue
+        found_labels.add(label)
         tmp = os.path.join(tmp_dir, label)
         try:
             regen(tmp)
@@ -343,6 +372,36 @@ def main():
         for line in diff[:12]:
             print(f"      {line}")
 
+    unknown_labels = sorted(target_labels - found_labels)
+    if unknown_labels:
+        print(f"  ✗ unknown generated target(s): {', '.join(unknown_labels)}")
+        failures.extend(unknown_labels)
+
+    return failures
+
+
+def main():
+    args = _parse_args()
+    failures = []
+
+    print("Checking Resource JSON formatting...")
+    failures.extend(_verify_json_format())
+    print()
+
+    print("Checking paired course route order...")
+    failures.extend(_verify_course_pairs())
+    print()
+
+    skip_generated = args.quick or args.skip_generated
+    if skip_generated:
+        print("Skipping generated data drift checks (--quick).")
+    elif args.target:
+        print(f"Checking generated data drift ({', '.join(args.target)})...")
+        failures.extend(_verify_generated_data(args.target))
+    else:
+        print("Checking generated data drift...")
+        failures.extend(_verify_generated_data(args.target))
+
     print()
     if failures:
         print(f"DRIFT DETECTED in {len(failures)} file(s): {', '.join(failures)}")
@@ -351,7 +410,12 @@ def main():
             "pipeline — see module docstring."
         )
         return 1
-    print("All generated data files match their generators and JSON config files are formatted. ✓")
+    if skip_generated:
+        print("JSON config files are formatted and paired course routes match. ✓")
+    elif args.target:
+        print("Selected generated data files match their generators. ✓")
+    else:
+        print("All generated data files match their generators and JSON config files are formatted. ✓")
     return 0
 
 
