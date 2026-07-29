@@ -91,6 +91,10 @@ NE_PLACES_URL = f"{_NE_BASE}/ne_10m_populated_places.geojson"
 #                   centroid falls in ANY of these is always dropped, even if
 #                   it passed clip_regions. Use for remote territories that
 #                   slip through the clip (e.g. Jan Mayen for Norway).
+# merge_map_units:  dict of country ADM0_A3 -> list of Natural Earth map-unit
+#                   ADM0_A3 IDs to union into that country before writing. Use
+#                   for disputed/de facto units that should render as part of
+#                   the quiz country rather than appear as missing land.
 
 REGIONS = {
     "europe": {
@@ -258,6 +262,13 @@ REGIONS = {
         "label_anchor_overrides": {
             "GNQ": [10.4705, 1.5652],  # mainland Río Muni; NE label sits offshore near Bioko
             "STP": [6.6066, 0.2381],   # São Tomé island; NE label sits in the sea
+        },
+        # Natural Earth's countries layer omits Somaliland from Somalia in this
+        # POV, leaving a missing land patch between Djibouti/Ethiopia and Somalia.
+        # The course treats Somaliland as part of the Somalia quiz answer, so merge
+        # the SOL map unit into SOM visually.
+        "merge_map_units": {
+            "SOM": ["SOL"],
         },
         # Carve Western Sahara out of Morocco. Natural Earth's default POV splits
         # the territory along the Moroccan Wall (berm): the MAR feature already
@@ -512,6 +523,7 @@ def main():
     cap_label_dir = region.get("cap_label_dir", {})
     cap_name_overrides = region.get("cap_name_overrides", {})
     label_anchor_overrides = region.get("label_anchor_overrides", {})
+    merge_map_units = region.get("merge_map_units", {})
     resolution = region.get("resolution", "50m")
 
     # Territory splits: carve a child territory out of a parent along a latitude
@@ -540,6 +552,28 @@ def main():
         if aid in fetch_ids:
             country_lookup[aid] = (feat, p)
 
+    # ── Download map units for geometry merges ────────────────────────────────
+    map_unit_lookup = {}
+    merge_map_unit_ids = {mid for mids in merge_map_units.values() for mid in mids}
+    if merge_map_unit_ids:
+        url = NE_MAP_UNITS_URLS[resolution]
+        size = "~5 MB" if resolution == "50m" else "~19 MB"
+        print(f"Downloading Natural Earth {resolution} admin-0 map units ({size})…")
+        try:
+            with urlopen(url, timeout=60) as resp:
+                map_units_raw = json.load(resp)
+        except Exception as e:
+            sys.exit(f"Download failed: {e}")
+
+        for feat in map_units_raw["features"]:
+            p = feat.get("properties", {})
+            aid = _get(p, "ADM0_A3", "adm0_a3")
+            if aid in merge_map_unit_ids:
+                map_unit_lookup[aid] = (feat, p)
+
+        missing_map_units = sorted(merge_map_unit_ids - set(map_unit_lookup))
+        if missing_map_units:
+            sys.exit(f"Missing Natural Earth map unit(s): {', '.join(missing_map_units)}")
 
     # ── Download capitals (populated places) ─────────────────────────────────
     caps_lookup = dict(MANUAL_CAPITALS)
@@ -589,6 +623,21 @@ def main():
                 cg = shapely_clip(cg, clip_geometry[aid])
             except RuntimeError as e:
                 sys.exit(f"  ✗ {aid} — clip_geometry failed: {e}")
+
+        merge_ids = merge_map_units.get(aid, [])
+        if merge_ids:
+            if not HAS_SHAPELY:
+                sys.exit(f"  ✗ {aid} — merge_map_units requires Shapely")
+            merge_geoms = [cg]
+            for mid in merge_ids:
+                mfeat = map_unit_lookup.get(mid)
+                if not mfeat or not mfeat[0].get("geometry"):
+                    sys.exit(f"  ✗ {aid} — merge map unit {mid} missing from Natural Earth data")
+                merge_geoms.append(clean_geom(mfeat[0]["geometry"], effective_clip, exclude_regions))
+            try:
+                cg = _normalize_shape(unary_union([shape(g) for g in merge_geoms]))
+            except RuntimeError as e:
+                sys.exit(f"  ✗ {aid} — merge_map_units failed: {e}")
 
         # Territory split: union the parent with any merge_ids, cut at split_lat,
         # keep the configured side for the parent and stash the other for the

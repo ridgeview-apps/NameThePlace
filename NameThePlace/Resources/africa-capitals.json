@@ -62,6 +62,13 @@
       ]
     },
     {
+      "placeId": "ETH-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "ETH"
+      ]
+    },
+    {
       "placeId": "SOM-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
@@ -69,10 +76,17 @@
       ]
     },
     {
-      "placeId": "ETH-cap",
+      "placeId": "KEN-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
-        "ETH"
+        "KEN"
+      ]
+    },
+    {
+      "placeId": "UGA-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "UGA"
       ]
     },
     {
@@ -258,13 +272,6 @@
       ]
     },
     {
-      "placeId": "BDI-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "BDI"
-      ]
-    },
-    {
       "placeId": "RWA-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
@@ -272,17 +279,10 @@
       ]
     },
     {
-      "placeId": "UGA-cap",
+      "placeId": "BDI-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
-        "UGA"
-      ]
-    },
-    {
-      "placeId": "KEN-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "KEN"
+        "BDI"
       ]
     },
     {

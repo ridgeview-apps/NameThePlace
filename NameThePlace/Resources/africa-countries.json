@@ -37,11 +37,19 @@
       "questionType": "mcqCountryName"
     },
     {
+      "placeId": "ETH",
+      "questionType": "mcqCountryName"
+    },
+    {
       "placeId": "SOM",
       "questionType": "mcqCountryName"
     },
     {
-      "placeId": "ETH",
+      "placeId": "KEN",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "UGA",
       "questionType": "mcqCountryName"
     },
     {
@@ -149,19 +157,11 @@
       "questionType": "mcqCountryName"
     },
     {
-      "placeId": "BDI",
-      "questionType": "mcqCountryName"
-    },
-    {
       "placeId": "RWA",
       "questionType": "mcqCountryName"
     },
     {
-      "placeId": "UGA",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "KEN",
+      "placeId": "BDI",
       "questionType": "mcqCountryName"
     },
     {
