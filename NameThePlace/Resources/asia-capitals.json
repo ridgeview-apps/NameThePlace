@@ -48,13 +48,6 @@
       ]
     },
     {
-      "placeId": "ISR-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "ISR"
-      ]
-    },
-    {
       "placeId": "PSE-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
@@ -71,24 +64,17 @@
       }
     },
     {
+      "placeId": "ISR-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "ISR"
+      ]
+    },
+    {
       "placeId": "JOR-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "JOR"
-      ]
-    },
-    {
-      "placeId": "IRQ-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "IRQ"
-      ]
-    },
-    {
-      "placeId": "IRN-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "IRN"
       ]
     },
     {
@@ -141,45 +127,17 @@
       ]
     },
     {
-      "placeId": "KAZ-cap",
+      "placeId": "IRQ-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
-        "KAZ"
+        "IRQ"
       ]
     },
     {
-      "placeId": "UZB-cap",
+      "placeId": "IRN-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
-        "UZB"
-      ]
-    },
-    {
-      "placeId": "TKM-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "TKM"
-      ]
-    },
-    {
-      "placeId": "KGZ-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "KGZ"
-      ]
-    },
-    {
-      "placeId": "TJK-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "TJK"
-      ]
-    },
-    {
-      "placeId": "AFG-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "AFG"
+        "IRN"
       ]
     },
     {
@@ -190,10 +148,59 @@
       ]
     },
     {
-      "placeId": "IND-cap",
+      "placeId": "AFG-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
-        "IND"
+        "AFG"
+      ]
+    },
+    {
+      "placeId": "TKM-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "TKM"
+      ]
+    },
+    {
+      "placeId": "UZB-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "UZB"
+      ]
+    },
+    {
+      "placeId": "TJK-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "TJK"
+      ]
+    },
+    {
+      "placeId": "KGZ-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "KGZ"
+      ]
+    },
+    {
+      "placeId": "KAZ-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "KAZ"
+      ]
+    },
+    {
+      "placeId": "MNG-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "MNG"
+      ]
+    },
+    {
+      "placeId": "CHN-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "CHN"
       ]
     },
     {
@@ -201,6 +208,13 @@
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "NPL"
+      ]
+    },
+    {
+      "placeId": "IND-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "IND"
       ]
     },
     {
@@ -218,13 +232,6 @@
       ]
     },
     {
-      "placeId": "LKA-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "LKA"
-      ]
-    },
-    {
       "placeId": "MDV-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
@@ -232,45 +239,10 @@
       ]
     },
     {
-      "placeId": "CHN-cap",
+      "placeId": "LKA-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
-        "CHN"
-      ]
-    },
-    {
-      "placeId": "MNG-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "MNG"
-      ]
-    },
-    {
-      "placeId": "PRK-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "PRK"
-      ]
-    },
-    {
-      "placeId": "KOR-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "KOR"
-      ]
-    },
-    {
-      "placeId": "JPN-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "JPN"
-      ]
-    },
-    {
-      "placeId": "TWN-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "TWN"
+        "LKA"
       ]
     },
     {
@@ -278,13 +250,6 @@
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "MMR"
-      ]
-    },
-    {
-      "placeId": "THA-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "THA"
       ]
     },
     {
@@ -309,10 +274,40 @@
       ]
     },
     {
+      "placeId": "THA-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "THA"
+      ]
+    },
+    {
       "placeId": "MYS-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "MYS"
+      ]
+    },
+    {
+      "placeId": "IDN-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "IDN"
+      ],
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": -9.5,
+          "maxLatitude": 6.5,
+          "minLongitude": 94.5,
+          "maxLongitude": 116.5
+        },
+        "paddingFraction": 0.1
+      }
+    },
+    {
+      "placeId": "TLS-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "TLS"
       ]
     },
     {
@@ -330,13 +325,6 @@
       ]
     },
     {
-      "placeId": "IDN-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "IDN"
-      ]
-    },
-    {
       "placeId": "PHL-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
@@ -344,10 +332,31 @@
       ]
     },
     {
-      "placeId": "TLS-cap",
+      "placeId": "TWN-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
-        "TLS"
+        "TWN"
+      ]
+    },
+    {
+      "placeId": "PRK-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "PRK"
+      ]
+    },
+    {
+      "placeId": "KOR-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "KOR"
+      ]
+    },
+    {
+      "placeId": "JPN-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "JPN"
       ]
     }
   ]

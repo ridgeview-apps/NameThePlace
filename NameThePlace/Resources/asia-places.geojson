@@ -1807,7 +1807,7 @@
         "kind": "country",
         "centroid": [101.698, 3.1686],
         "bbox": [99.646289, 0.861963, 119.266309, 7.35166],
-        "labelAnchor": [113.8371, 2.5287],
+        "labelAnchor": [101.6869, 3.139],
         "isoAlpha2": "MY"
       },
       "geometry": {
@@ -1931,7 +1931,7 @@
         "kind": "country",
         "centroid": [106.8275, -6.1725],
         "bbox": [95.206641, -10.909668, 140.976172, 5.907031],
-        "labelAnchor": [101.8929, -0.9544],
+        "labelAnchor": [106.8275, -6.1725],
         "isoAlpha2": "ID"
       },
       "geometry": {
