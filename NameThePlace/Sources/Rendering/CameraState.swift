@@ -109,8 +109,8 @@ import Observation
     /// new trail segment in sync by driving `trailRevealProgress` from 0 → 1.
     ///
     /// Uses a parabolic arc in log-zoom space for distant hops (ISL→IRL, GBR→PRT, etc.)
-    /// and a direct pan/zoom for adjacent ones. The arc threshold is e^0.65 ≈ 1.92×
-    /// (union zoom must be at least 1.92× wider than both individual frames).
+    /// and a direct pan/zoom for adjacent ones. The arc threshold is e^0.85 ≈ 2.34×
+    /// (union zoom must be at least 2.34× wider than both individual frames).
     func travelTo(
         _ arriving: BoundingBox,
         from departing: BoundingBox? = nil,
@@ -143,7 +143,7 @@ import Observation
         let logEnd = log(endZoom)
         let logUnion = log(unionZoom)
 
-        if min(logStart, logEnd) - logUnion <= 0.65 {
+        if min(logStart, logEnd) - logUnion <= 0.85 {
             // Adjacent hop — pan/zoom directly, revealing the trail segment in sync.
             let duration = 1.4 * animationScale
             let startDate = Date()
