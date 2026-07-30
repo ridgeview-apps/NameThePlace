@@ -325,12 +325,18 @@ struct RootView: View {
 
     private func computedOverviewBBox(for places: [String: Place]) -> BoundingBox {
         let bboxes = places.values.map(\.bbox)
+        guard let first = bboxes.first else {
+            return BoundingBox(minLatitude: 0, maxLatitude: 0, minLongitude: 0, maxLongitude: 0)
+        }
+        let bbox = bboxes.dropFirst().reduce(first) { partialResult, bbox in
+            partialResult.union(bbox)
+        }
         let pad = 4.0
         return BoundingBox(
-            minLatitude: (bboxes.map(\.minLatitude).min() ?? 0) - pad,
-            maxLatitude: (bboxes.map(\.maxLatitude).max() ?? 0) + pad,
-            minLongitude: (bboxes.map(\.minLongitude).min() ?? 0) - pad,
-            maxLongitude: (bboxes.map(\.maxLongitude).max() ?? 0) + pad
+            minLatitude: bbox.minLatitude - pad,
+            maxLatitude: bbox.maxLatitude + pad,
+            minLongitude: bbox.minLongitude - pad,
+            maxLongitude: bbox.maxLongitude + pad
         )
     }
 

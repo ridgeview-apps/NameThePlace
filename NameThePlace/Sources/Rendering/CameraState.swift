@@ -69,6 +69,18 @@ import Observation
         )
     }
 
+    /// Projects a coordinate whose longitude may intentionally sit outside [-180, 180].
+    /// Used when a route has already chosen one continuous world copy for all overlays.
+    func projectUnwrapped(_ coordinate: Coordinate) -> CGPoint {
+        let x = (coordinate.longitude + 180.0) / 360.0
+        let worldY = MapProjection.worldPoint(for: coordinate).y
+        let centerWorld = MapProjection.worldPoint(for: center)
+        return CGPoint(
+            x: viewportSize.width / 2.0 + (x - centerWorld.x) * zoomScale,
+            y: viewportSize.height / 2.0 + (worldY - centerWorld.y) * zoomScale
+        )
+    }
+
     /// Converts a viewport-space screen point back to a geographic coordinate.
     func unproject(_ screenPoint: CGPoint) -> Coordinate {
         let centerWorld = MapProjection.worldPoint(for: center)

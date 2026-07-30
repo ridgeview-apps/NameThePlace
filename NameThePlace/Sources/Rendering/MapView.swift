@@ -30,16 +30,19 @@ struct MapView: View {
         let _ = camera.center
         let _ = camera.zoomScale
         let _ = camera.trailRevealProgress
+        let routeProjection = makeRouteProjectionContext()
 
         GeometryReader { geo in
             Canvas { context, size in
                 drawOcean(context: context, size: size)
                 drawBackground(context: context)
-                drawPlaces(context: context)
-                drawTrail(context: context)
-                drawVisitedIcons(context: context)
-                drawVisitedLabels(context: context)
-                if showContextLabels { drawContextLabels(context: context) }
+                drawPlaces(context: context, routeProjection: routeProjection)
+                drawTrail(context: context, routeProjection: routeProjection)
+                drawVisitedIcons(context: context, routeProjection: routeProjection)
+                drawVisitedLabels(context: context, routeProjection: routeProjection)
+                if showContextLabels {
+                    drawContextLabels(context: context, routeProjection: routeProjection)
+                }
             }.gesture(dragGesture).simultaneousGesture(magnifyGesture).onAppear {
                 camera.viewportSize = geo.size
             }
@@ -48,7 +51,12 @@ struct MapView: View {
                 if let place = currentPlace, pulseStyle == .country {
                     TimelineView(.animation) { timeline in
                         Canvas { context, _ in
-                            drawCountryPulse(context: context, place: place, date: timeline.date)
+                            drawCountryPulse(
+                                context: context,
+                                place: place,
+                                date: timeline.date,
+                                routeProjection: routeProjection
+                            )
                         }
                     }
                     .allowsHitTesting(false)
@@ -57,7 +65,8 @@ struct MapView: View {
                 TravelPlane(
                     camera: camera,
                     trailCentroids: trailCentroids,
-                    progress: camera.trailRevealProgress
+                    progress: camera.trailRevealProgress,
+                    routeProjection: routeProjection
                 )
                 .allowsHitTesting(false)
             }.overlay {
@@ -65,7 +74,8 @@ struct MapView: View {
                     CurrentPlaceMarker(
                         camera: camera,
                         centroid: centroid,
-                        ringPulses: pulseStyle == .capital
+                        ringPulses: pulseStyle == .capital,
+                        routeProjection: routeProjection
                     ).id(
                         "\(centroid.latitude),\(centroid.longitude)"
                     )
@@ -100,12 +110,16 @@ struct MapView: View {
         }
     }
 
-    private func drawPlaces(context: GraphicsContext) {
+    private func drawPlaces(context: GraphicsContext, routeProjection: RouteProjectionContext?) {
         for place in places {
             let state = visualStates[place.id] ?? .neutral
             let polygons = place.geometry.polygons(forZoomScale: camera.zoomScale)
             for polygon in polygons {
-                let path = makePath(for: polygon, useNearestCopy: true)
+                let path = makePath(
+                    for: polygon,
+                    useNearestCopy: true,
+                    routeProjection: routeProjection
+                )
                 context.fill(path, with: .color(state.fillColor), style: FillStyle(eoFill: true))
                 context.stroke(
                     path,
@@ -116,35 +130,109 @@ struct MapView: View {
         }
     }
 
-    private func makePath(for polygon: Polygon, useNearestCopy: Bool = false) -> Path {
+    private func makePath(
+        for polygon: Polygon,
+        useNearestCopy: Bool = false,
+        routeProjection: RouteProjectionContext? = nil
+    ) -> Path {
         var path = Path()
-        addRing(polygon.exterior, to: &path, useNearestCopy: useNearestCopy)
-        for hole in polygon.holes { addRing(hole, to: &path, useNearestCopy: useNearestCopy) }
+        addRing(
+            polygon.exterior,
+            to: &path,
+            useNearestCopy: useNearestCopy,
+            routeProjection: routeProjection
+        )
+        for hole in polygon.holes {
+            addRing(
+                hole,
+                to: &path,
+                useNearestCopy: useNearestCopy,
+                routeProjection: routeProjection
+            )
+        }
         return path
     }
 
-    private func addRing(_ ring: Ring, to path: inout Path, useNearestCopy: Bool) {
+    private func addRing(
+        _ ring: Ring,
+        to path: inout Path,
+        useNearestCopy: Bool,
+        routeProjection: RouteProjectionContext?
+    ) {
         guard let first = ring.first else { return }
-        path.move(to: project(first, useNearestCopy: useNearestCopy))
+        path.move(to: project(first, useNearestCopy: useNearestCopy, routeProjection: routeProjection))
         var prev = first
         for coord in ring.dropFirst() {
             // A longitude jump > 180° means this edge crosses the antimeridian.
             // Move rather than draw to avoid a diagonal line across the entire projection.
-            if abs(coord.longitude - prev.longitude) > 180 {
-                path.move(to: project(coord, useNearestCopy: useNearestCopy))
+            if !useNearestCopy && abs(coord.longitude - prev.longitude) > 180 {
+                path.move(
+                    to: project(coord, useNearestCopy: useNearestCopy, routeProjection: routeProjection)
+                )
             } else {
-                path.addLine(to: project(coord, useNearestCopy: useNearestCopy))
+                path.addLine(
+                    to: project(coord, useNearestCopy: useNearestCopy, routeProjection: routeProjection)
+                )
             }
             prev = coord
         }
         path.closeSubpath()
     }
 
-    private func project(_ coordinate: Coordinate, useNearestCopy: Bool) -> CGPoint {
-        useNearestCopy ? camera.projectNearestCopy(coordinate) : camera.project(coordinate)
+    private func project(
+        _ coordinate: Coordinate,
+        useNearestCopy: Bool,
+        routeProjection: RouteProjectionContext?
+    ) -> CGPoint {
+        useNearestCopy ? projectRouteCopy(coordinate, routeProjection: routeProjection) : camera.project(coordinate)
     }
 
-    private func drawTrail(context: GraphicsContext) {
+    private func projectRouteCopy(
+        _ coordinate: Coordinate,
+        routeProjection: RouteProjectionContext?
+    ) -> CGPoint {
+        guard let routeProjection else {
+            return camera.projectNearestCopy(coordinate)
+        }
+        var longitude = coordinate.longitude
+        while longitude - routeProjection.reference > 180 {
+            longitude -= 360
+        }
+        while routeProjection.reference - longitude > 180 {
+            longitude += 360
+        }
+        longitude += routeProjection.shift
+        return camera.projectUnwrapped(Coordinate(latitude: coordinate.latitude, longitude: longitude))
+    }
+
+    private func makeRouteProjectionContext() -> RouteProjectionContext? {
+        let longitudes = unwrappedRouteLongitudes()
+        guard let minLongitude = longitudes.min(), let maxLongitude = longitudes.max() else {
+            return nil
+        }
+        let reference = (minLongitude + maxLongitude) / 2.0
+        let shift = round((camera.center.longitude - reference) / 360.0) * 360.0
+        return RouteProjectionContext(reference: reference, shift: shift)
+    }
+
+    private func unwrappedRouteLongitudes() -> [Double] {
+        guard let first = trailCentroids.first else { return [] }
+        var longitudes = [first.longitude]
+        for coordinate in trailCentroids.dropFirst() {
+            var longitude = coordinate.longitude
+            let previous = longitudes[longitudes.count - 1]
+            while longitude - previous > 180 {
+                longitude -= 360
+            }
+            while previous - longitude > 180 {
+                longitude += 360
+            }
+            longitudes.append(longitude)
+        }
+        return longitudes
+    }
+
+    private func drawTrail(context: GraphicsContext, routeProjection: RouteProjectionContext?) {
         guard trailCentroids.count >= 2 else { return }
         var path = Path()
         let steps = 20
@@ -164,7 +252,7 @@ struct MapView: View {
                     progress: progress
                 )
             )
-            if i == 0 { path.move(to: camera.projectNearestCopy(from)) }
+            if i == 0 { path.move(to: projectRouteCopy(from, routeProjection: routeProjection)) }
             for step in 1...steps {
                 let t = Double(step) / Double(steps)
                 let coord = Coordinate(
@@ -175,7 +263,7 @@ struct MapView: View {
                         progress: t
                     )
                 )
-                path.addLine(to: camera.projectNearestCopy(coord))
+                path.addLine(to: projectRouteCopy(coord, routeProjection: routeProjection))
             }
         }
         context.stroke(
@@ -187,22 +275,31 @@ struct MapView: View {
 
     private var currentPlace: Place? { places.first { visualStates[$0.id] == .current } }
 
-    private func drawCountryPulse(context: GraphicsContext, place: Place, date: Date) {
+    private func drawCountryPulse(
+        context: GraphicsContext,
+        place: Place,
+        date: Date,
+        routeProjection: RouteProjectionContext?
+    ) {
         let period = 2.0
         let t = date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: period) / period
         // Sine wave starting at 0, peaking at 0.5s, returning to 0 at 1s, then repeating.
         let alpha = (sin(t * .pi * 2 - .pi / 2) * 0.5 + 0.5) * 0.28
         for polygon in place.geometry.polygons(forZoomScale: camera.zoomScale) {
-            let path = makePath(for: polygon, useNearestCopy: true)
+            let path = makePath(
+                for: polygon,
+                useNearestCopy: true,
+                routeProjection: routeProjection
+            )
             context.fill(path, with: .color(.white.opacity(alpha)), style: FillStyle(eoFill: true))
         }
     }
 
-    private func drawVisitedIcons(context: GraphicsContext) {
+    private func drawVisitedIcons(context: GraphicsContext, routeProjection: RouteProjectionContext?) {
         for place in places {
             let state = visualStates[place.id] ?? .neutral
             guard let (symbolName, badgeColor) = state.visitedIcon else { continue }
-            let point = camera.projectNearestCopy(place.pinCoordinate)
+            let point = projectRouteCopy(place.pinCoordinate, routeProjection: routeProjection)
             let r: CGFloat = 9
             context.fill(
                 Path(
@@ -219,12 +316,12 @@ struct MapView: View {
         }
     }
 
-    private func drawVisitedLabels(context: GraphicsContext) {
+    private func drawVisitedLabels(context: GraphicsContext, routeProjection: RouteProjectionContext?) {
         for place in places {
             let state = visualStates[place.id] ?? .neutral
             guard state == .visitedCorrect || state == .visitedMissed else { continue }
 
-            let pinPt = camera.projectNearestCopy(place.pinCoordinate)
+            let pinPt = projectRouteCopy(place.pinCoordinate, routeProjection: routeProjection)
 
             let label =
                 place.flagEmoji.map { "\($0) \(place.visitedLabel)" } ?? place.visitedLabel
@@ -276,9 +373,11 @@ struct MapView: View {
         }
     }
 
-    private func drawContextLabels(context: GraphicsContext) {
+    private func drawContextLabels(context: GraphicsContext, routeProjection: RouteProjectionContext?) {
         // The active question pin (capital marker) that context labels must not sit under.
-        let pinPt = currentPlace.map { camera.projectNearestCopy($0.pinCoordinate) }
+        let pinPt = currentPlace.map {
+            projectRouteCopy($0.pinCoordinate, routeProjection: routeProjection)
+        }
         for place in places {
             guard visualStates[place.id] == .context else { continue }
             let resolved = context.resolve(
@@ -295,7 +394,7 @@ struct MapView: View {
             // centre), nudge it vertically clear — so labelAnchor can stay the true centre
             // for every course rather than being hand-offset per place to dodge the pin.
             let pt = Self.clearingPin(
-                camera.projectNearestCopy(place.pinCoordinate),
+                projectRouteCopy(place.pinCoordinate, routeProjection: routeProjection),
                 half: half,
                 pin: pinPt
             )
@@ -367,6 +466,7 @@ private struct TravelPlane: View {
     let camera: CameraState
     let trailCentroids: [Coordinate]
     let progress: Double
+    let routeProjection: RouteProjectionContext?
 
     var body: some View {
         if trailCentroids.count >= 2, progress > 0, progress < 1.0 {
@@ -380,9 +480,9 @@ private struct TravelPlane: View {
                     progress: progress
                 )
             )
-            let planePoint = camera.projectNearestCopy(planeCoord)
-            let fromPt = camera.projectNearestCopy(from)
-            let toPt = camera.projectNearestCopy(to)
+            let planePoint = projectRouteCopy(planeCoord)
+            let fromPt = projectRouteCopy(from)
+            let toPt = projectRouteCopy(to)
             let angle = Angle(radians: atan2(toPt.y - fromPt.y, toPt.x - fromPt.x))
             let opacity = min(1.0, min(progress / 0.12, (1.0 - progress) / 0.03))
             Image(systemName: "airplane")
@@ -394,6 +494,21 @@ private struct TravelPlane: View {
                 .position(planePoint)
         }
     }
+
+    private func projectRouteCopy(_ coordinate: Coordinate) -> CGPoint {
+        guard let routeProjection else {
+            return camera.projectNearestCopy(coordinate)
+        }
+        var longitude = coordinate.longitude
+        while longitude - routeProjection.reference > 180 {
+            longitude -= 360
+        }
+        while routeProjection.reference - longitude > 180 {
+            longitude += 360
+        }
+        longitude += routeProjection.shift
+        return camera.projectUnwrapped(Coordinate(latitude: coordinate.latitude, longitude: longitude))
+    }
 }
 
 /// Animated marker for the current-question place: a static white/orange dot with a
@@ -402,10 +517,11 @@ private struct CurrentPlaceMarker: View {
     let camera: CameraState
     let centroid: Coordinate
     let ringPulses: Bool
+    let routeProjection: RouteProjectionContext?
     @State private var isPulsing = false
 
     var body: some View {
-        let point = camera.projectNearestCopy(centroid)
+        let point = projectRouteCopy(centroid)
         ZStack {
             if ringPulses {
                 Circle().stroke(Color.white.opacity(0.8), lineWidth: 2).frame(width: 16, height: 16)
@@ -427,4 +543,24 @@ private struct CurrentPlaceMarker: View {
             }
         }
     }
+
+    private func projectRouteCopy(_ coordinate: Coordinate) -> CGPoint {
+        guard let routeProjection else {
+            return camera.projectNearestCopy(coordinate)
+        }
+        var longitude = coordinate.longitude
+        while longitude - routeProjection.reference > 180 {
+            longitude -= 360
+        }
+        while routeProjection.reference - longitude > 180 {
+            longitude += 360
+        }
+        longitude += routeProjection.shift
+        return camera.projectUnwrapped(Coordinate(latitude: coordinate.latitude, longitude: longitude))
+    }
+}
+
+private struct RouteProjectionContext {
+    let reference: Double
+    let shift: Double
 }
