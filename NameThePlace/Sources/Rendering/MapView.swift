@@ -6,6 +6,14 @@ import SwiftUI
 /// - `none`: no pulse (during travel or when no question is active).
 enum MapPulseStyle { case country, capital, none }
 
+/// A committed answer surfaced to the map for the duration of the feedback window,
+/// used to drive the animated tick badge at the answered place.
+struct AnswerFeedback: Equatable {
+    let placeId: String
+    let coordinate: Coordinate
+    let isCorrect: Bool
+}
+
 struct MapView: View {
     let places: [Place]
     let visualStates: [String: PlaceVisualState]
@@ -16,6 +24,9 @@ struct MapView: View {
     var camera: CameraState
     var pulseStyle: MapPulseStyle
     var showContextLabels: Bool
+    /// The just-committed answer, present only during the `.answered` feedback window.
+    /// Drives the animated tick badge and suppresses the static current-place marker.
+    var answerFeedback: AnswerFeedback?
 
     @State private var lastDragTranslation: CGSize = .zero
     @State private var lastMagnification: CGFloat = 1.0
@@ -71,7 +82,8 @@ struct MapView: View {
                 )
                 .allowsHitTesting(false)
             }.overlay {
-                if let centroid = trailCentroids.last {
+                // Hidden while an answer is being shown so the animated tick badge owns the spot.
+                if let centroid = trailCentroids.last, answerFeedback == nil {
                     CurrentPlaceMarker(
                         camera: camera,
                         centroid: centroid,
@@ -80,6 +92,16 @@ struct MapView: View {
                     ).id(
                         "\(centroid.latitude),\(centroid.longitude)"
                     )
+                    .allowsHitTesting(false)
+                }
+            }.overlay {
+                if let feedback = answerFeedback {
+                    AnswerFeedbackMarker(
+                        camera: camera,
+                        feedback: feedback,
+                        routeProjection: routeProjection
+                    )
+                    .id(feedback.placeId)
                     .allowsHitTesting(false)
                 }
             }
@@ -298,6 +320,8 @@ struct MapView: View {
 
     private func drawVisitedIcons(context: GraphicsContext, routeProjection: RouteProjectionContext?) {
         for place in places {
+            // The just-answered badge is drawn by the animated overlay instead.
+            if place.id == answerFeedback?.placeId { continue }
             let state = visualStates[place.id] ?? .neutral
             guard let (symbolName, badgeColor) = state.visitedIcon else { continue }
             let point = projectRouteCopy(place.pinCoordinate, routeProjection: routeProjection)
@@ -567,6 +591,83 @@ private struct CurrentPlaceMarker: View {
             withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) {
                 isPulsing = true
             }
+        }
+    }
+
+    private func projectRouteCopy(_ coordinate: Coordinate) -> CGPoint {
+        guard let routeProjection else {
+            return camera.projectNearestCopy(coordinate)
+        }
+        var longitude = coordinate.longitude
+        while longitude - routeProjection.reference > 180 {
+            longitude -= 360
+        }
+        while routeProjection.reference - longitude > 180 {
+            longitude += 360
+        }
+        longitude += routeProjection.shift
+        return camera.projectUnwrapped(Coordinate(latitude: coordinate.latitude, longitude: longitude))
+    }
+}
+
+/// The animated badge stamped onto the map at the moment an answer is committed.
+/// Correct answers spring in with an overshoot and emit one expanding ring; wrong
+/// answers settle more firmly and give a short horizontal shake. Its resting size and
+/// glyph match the static Canvas badge (`drawVisitedIcons`) so the hand-off is seamless
+/// once the feedback window ends and the overlay is removed.
+private struct AnswerFeedbackMarker: View {
+    let camera: CameraState
+    let feedback: AnswerFeedback
+    let routeProjection: RouteProjectionContext?
+
+    @State private var appeared = false
+    @State private var ringExpanded = false
+    @State private var shake = false
+
+    var body: some View {
+        let point = projectRouteCopy(feedback.coordinate)
+        let icon = resolvedIcon
+        ZStack {
+            if feedback.isCorrect {
+                Circle()
+                    .stroke(icon.color.opacity(0.7), lineWidth: 2.5)
+                    .frame(width: 18, height: 18)
+                    .scaleEffect(ringExpanded ? 3.0 : 0.7)
+                    .opacity(ringExpanded ? 0 : 0.9)
+            }
+            Circle().fill(icon.color).frame(width: 18, height: 18)
+            Image(systemName: icon.systemName)
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(Color.white)
+        }
+        .scaleEffect(appeared ? 1.0 : 0.2)
+        .position(point)
+        .keyframeAnimator(initialValue: CGFloat(0), trigger: shake) { view, x in
+            view.offset(x: x)
+        } keyframes: { _ in
+            LinearKeyframe(5, duration: 0.06)
+            LinearKeyframe(-5, duration: 0.06)
+            LinearKeyframe(4, duration: 0.06)
+            LinearKeyframe(-4, duration: 0.06)
+            LinearKeyframe(0, duration: 0.06)
+        }
+        .onAppear { animateIn() }
+    }
+
+    /// Matches the static Canvas badge exactly by reusing the visited visual state's icon.
+    private var resolvedIcon: (systemName: String, color: Color) {
+        let state: PlaceVisualState = feedback.isCorrect ? .visitedCorrect : .visitedMissed
+        return state.visitedIcon ?? ("checkmark", Color.correctGreen)
+    }
+
+    private func animateIn() {
+        withAnimation(.spring(response: 0.34, dampingFraction: feedback.isCorrect ? 0.48 : 0.62)) {
+            appeared = true
+        }
+        if feedback.isCorrect {
+            withAnimation(.easeOut(duration: 0.65)) { ringExpanded = true }
+        } else {
+            shake.toggle()
         }
     }
 

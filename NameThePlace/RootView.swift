@@ -36,7 +36,8 @@ struct RootView: View {
                 backgroundPlaces: filteredBackgroundPlaces,
                 camera: camera,
                 pulseStyle: mapPulseStyle,
-                showContextLabels: session?.showContextLabels ?? false
+                showContextLabels: session?.showContextLabels ?? false,
+                answerFeedback: answerFeedback
             )
 
             if let data = completionData, !showCompletionSheet {
@@ -156,6 +157,19 @@ struct RootView: View {
         for id in session.correctPlaceIds { states[id] = .visitedCorrect }
         for id in session.missedPlaceIds { states[id] = .visitedMissed }
         return states
+    }
+
+    /// The just-answered place, surfaced to the map only during the `.answered` feedback window
+    /// so it can stamp an animated tick badge at that location.
+    private var answerFeedback: AnswerFeedback? {
+        guard let session, case .answered(let isCorrect) = session.state,
+            let place = session.currentPlace
+        else { return nil }
+        return AnswerFeedback(
+            placeId: place.id,
+            coordinate: place.pinCoordinate,
+            isCorrect: isCorrect
+        )
     }
 
     private func isPanelVisible(_ state: SessionState) -> Bool {
