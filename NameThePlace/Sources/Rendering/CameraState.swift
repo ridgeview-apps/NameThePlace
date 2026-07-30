@@ -171,7 +171,7 @@ import Observation
         }
 
         let union = departing.union(arriving)
-        let (unionCenter, unionZoom) = frameParameters(for: union, paddingFraction: 0.2)
+        let (_, unionZoom) = frameParameters(for: union, paddingFraction: 0.2)
 
         let startLat = center.latitude
         let startLon = center.longitude
@@ -199,7 +199,6 @@ import Observation
         } else {
             await animateDistantHop(
                 startCenter: Coordinate(latitude: startLat, longitude: startLon),
-                unionCenter: unionCenter,
                 endCenter: endCenter,
                 logStart: logStart,
                 logUnion: logUnion,
@@ -252,69 +251,42 @@ import Observation
         _frameZoom = targetZoom
     }
 
-    /// Animates distant node-to-node travel in three readable phases:
-    /// pull back to show context, pan across while wide, then zoom into arrival.
+    /// Animates distant node-to-node travel as one continuous motion.
+    ///
+    /// A single eased progress `p` drives the whole hop, so it accelerates once on
+    /// departure and decelerates once on arrival — never stopping in between. The camera
+    /// pans continuously from start to end the entire time, while its zoom follows one
+    /// parabolic arc: pulling back to the union framing at the midpoint (when both places
+    /// are on screen and the pan is fastest), then zooming into the arrival. This replaces
+    /// the earlier pull-back / pan / zoom-in phases, whose per-phase easing made the camera
+    /// visibly halt at each boundary.
     private func animateDistantHop(
         startCenter: Coordinate,
-        unionCenter: Coordinate,
         endCenter: Coordinate,
         logStart: Double,
         logUnion: Double,
         logEnd: Double
     ) async {
         let duration = 2.8 * animationScale
-        let pullBackEnd = 0.42
-        let widePanEnd = 0.74
+        // Depth of the zoom-out arc in log space: how far below the straight-line zoom path
+        // the camera dips at the midpoint so the union of both places is framed mid-flight.
+        let arcDip = (logStart + logEnd) / 2.0 - logUnion
         let startDate = Date()
 
         while true {
             let elapsed = Date().timeIntervalSince(startDate)
             guard elapsed < duration else { break }
 
-            let t = elapsed / duration
-            let cameraCenter: Coordinate
-            let logZoom: Double
-
-            if t < pullBackEnd {
-                let phaseT = Self.easeInOut(t / pullBackEnd)
-                cameraCenter = startCenter
-                logZoom = logStart + (logUnion - logStart) * phaseT
-            } else if t < widePanEnd {
-                let phaseT = Self.easeInOut((t - pullBackEnd) / (widePanEnd - pullBackEnd))
-                cameraCenter = interpolate(from: startCenter, to: endCenter, progress: phaseT)
-                logZoom = logUnion
-            } else {
-                let phaseT = Self.easeInOut((t - widePanEnd) / (1 - widePanEnd))
-                cameraCenter = endCenter
-                logZoom = logUnion + (logEnd - logUnion) * phaseT
-            }
-
-            center = cameraCenter
-            zoomScale = exp(logZoom)
-            trailRevealProgress = Self.distantHopTrailProgress(
-                elapsedFraction: t,
-                pullBackEnd: pullBackEnd,
-                widePanEnd: widePanEnd
-            )
-            travelPlaneProgress = trailRevealProgress > 0 ? trailRevealProgress : nil
+            let p = Self.easeInOut(elapsed / duration)
+            center = interpolate(from: startCenter, to: endCenter, progress: p)
+            // 4·p·(1−p) peaks at 1 when p = 0.5, so the zoom reaches logUnion at the
+            // midpoint and returns to logStart / logEnd at the ends.
+            zoomScale = exp(logStart + (logEnd - logStart) * p - arcDip * 4.0 * p * (1.0 - p))
+            // Trail and plane track the pan directly, so the plane flies in step with the camera.
+            trailRevealProgress = p
+            travelPlaneProgress = p
             try? await Task.sleep(nanoseconds: 16_000_000)
         }
-    }
-
-    static func distantHopTrailProgress(
-        elapsedFraction t: Double,
-        pullBackEnd: Double,
-        widePanEnd: Double
-    ) -> Double {
-        if t < pullBackEnd {
-            return 0.08 * Self.easeInOut(t / pullBackEnd)
-        }
-        if t < widePanEnd {
-            let phaseT = Self.easeInOut((t - pullBackEnd) / (widePanEnd - pullBackEnd))
-            return 0.08 + 0.84 * phaseT
-        }
-        let phaseT = Self.easeInOut((t - widePanEnd) / (1 - widePanEnd))
-        return 0.92 + 0.08 * phaseT
     }
 
     /// Animates the first course framing from overview to the first node.
