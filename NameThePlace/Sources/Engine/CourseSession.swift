@@ -135,6 +135,10 @@ enum CourseDirection: Sendable {
         return bbox
     }
 
+    var currentFramePaddingFraction: Double {
+        currentNode?.cameraOverride?.paddingFraction ?? 0.15
+    }
+
     /// The framing bbox of the node immediately before the current one in session order,
     /// used by the renderer to compute the intermediate pull-back frame during a node-to-node transition.
     var previousFrameBBox: BoundingBox? {
@@ -155,12 +159,13 @@ enum CourseDirection: Sendable {
     private func bboxIncludingCentroid(of place: Place) -> BoundingBox {
         let b = place.bbox
         let c = place.centroid
-        return BoundingBox(
-            minLatitude: min(b.minLatitude, c.latitude),
-            maxLatitude: max(b.maxLatitude, c.latitude),
-            minLongitude: min(b.minLongitude, c.longitude),
-            maxLongitude: max(b.maxLongitude, c.longitude)
+        let centroidBox = BoundingBox(
+            minLatitude: c.latitude,
+            maxLatitude: c.latitude,
+            minLongitude: c.longitude,
+            maxLongitude: c.longitude
         )
+        return b.union(centroidBox)
     }
 
     /// Ordered centroids in session order from the first node through the current one,

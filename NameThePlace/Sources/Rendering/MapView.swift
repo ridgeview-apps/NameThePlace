@@ -85,7 +85,7 @@ struct MapView: View {
         for place in backgroundPlaces {
             let polygons = place.geometry.polygons(forZoomScale: camera.zoomScale)
             for polygon in polygons {
-                let path = makePath(for: polygon)
+                let path = makePath(for: polygon, useNearestCopy: false)
                 context.fill(
                     path,
                     with: .color(Self.backgroundFill),
@@ -105,7 +105,7 @@ struct MapView: View {
             let state = visualStates[place.id] ?? .neutral
             let polygons = place.geometry.polygons(forZoomScale: camera.zoomScale)
             for polygon in polygons {
-                let path = makePath(for: polygon)
+                let path = makePath(for: polygon, useNearestCopy: true)
                 context.fill(path, with: .color(state.fillColor), style: FillStyle(eoFill: true))
                 context.stroke(
                     path,
@@ -116,28 +116,32 @@ struct MapView: View {
         }
     }
 
-    private func makePath(for polygon: Polygon) -> Path {
+    private func makePath(for polygon: Polygon, useNearestCopy: Bool = false) -> Path {
         var path = Path()
-        addRing(polygon.exterior, to: &path)
-        for hole in polygon.holes { addRing(hole, to: &path) }
+        addRing(polygon.exterior, to: &path, useNearestCopy: useNearestCopy)
+        for hole in polygon.holes { addRing(hole, to: &path, useNearestCopy: useNearestCopy) }
         return path
     }
 
-    private func addRing(_ ring: Ring, to path: inout Path) {
+    private func addRing(_ ring: Ring, to path: inout Path, useNearestCopy: Bool) {
         guard let first = ring.first else { return }
-        path.move(to: camera.project(first))
+        path.move(to: project(first, useNearestCopy: useNearestCopy))
         var prev = first
         for coord in ring.dropFirst() {
             // A longitude jump > 180° means this edge crosses the antimeridian.
             // Move rather than draw to avoid a diagonal line across the entire projection.
             if abs(coord.longitude - prev.longitude) > 180 {
-                path.move(to: camera.project(coord))
+                path.move(to: project(coord, useNearestCopy: useNearestCopy))
             } else {
-                path.addLine(to: camera.project(coord))
+                path.addLine(to: project(coord, useNearestCopy: useNearestCopy))
             }
             prev = coord
         }
         path.closeSubpath()
+    }
+
+    private func project(_ coordinate: Coordinate, useNearestCopy: Bool) -> CGPoint {
+        useNearestCopy ? camera.projectNearestCopy(coordinate) : camera.project(coordinate)
     }
 
     private func drawTrail(context: GraphicsContext) {
@@ -154,16 +158,24 @@ struct MapView: View {
             guard progress > 0 else { continue }
             let to = Coordinate(
                 latitude: from.latitude + (rawTo.latitude - from.latitude) * progress,
-                longitude: from.longitude + (rawTo.longitude - from.longitude) * progress
+                longitude: camera.interpolateLongitude(
+                    from: from.longitude,
+                    to: rawTo.longitude,
+                    progress: progress
+                )
             )
-            if i == 0 { path.move(to: camera.project(from)) }
+            if i == 0 { path.move(to: camera.projectNearestCopy(from)) }
             for step in 1...steps {
                 let t = Double(step) / Double(steps)
                 let coord = Coordinate(
                     latitude: from.latitude + (to.latitude - from.latitude) * t,
-                    longitude: from.longitude + (to.longitude - from.longitude) * t
+                    longitude: camera.interpolateLongitude(
+                        from: from.longitude,
+                        to: to.longitude,
+                        progress: t
+                    )
                 )
-                path.addLine(to: camera.project(coord))
+                path.addLine(to: camera.projectNearestCopy(coord))
             }
         }
         context.stroke(
@@ -181,7 +193,7 @@ struct MapView: View {
         // Sine wave starting at 0, peaking at 0.5s, returning to 0 at 1s, then repeating.
         let alpha = (sin(t * .pi * 2 - .pi / 2) * 0.5 + 0.5) * 0.28
         for polygon in place.geometry.polygons(forZoomScale: camera.zoomScale) {
-            let path = makePath(for: polygon)
+            let path = makePath(for: polygon, useNearestCopy: true)
             context.fill(path, with: .color(.white.opacity(alpha)), style: FillStyle(eoFill: true))
         }
     }
@@ -190,7 +202,7 @@ struct MapView: View {
         for place in places {
             let state = visualStates[place.id] ?? .neutral
             guard let (symbolName, badgeColor) = state.visitedIcon else { continue }
-            let point = camera.project(place.pinCoordinate)
+            let point = camera.projectNearestCopy(place.pinCoordinate)
             let r: CGFloat = 9
             context.fill(
                 Path(
@@ -212,7 +224,7 @@ struct MapView: View {
             let state = visualStates[place.id] ?? .neutral
             guard state == .visitedCorrect || state == .visitedMissed else { continue }
 
-            let pinPt = camera.project(place.pinCoordinate)
+            let pinPt = camera.projectNearestCopy(place.pinCoordinate)
 
             let label =
                 place.flagEmoji.map { "\($0) \(place.visitedLabel)" } ?? place.visitedLabel
@@ -266,7 +278,7 @@ struct MapView: View {
 
     private func drawContextLabels(context: GraphicsContext) {
         // The active question pin (capital marker) that context labels must not sit under.
-        let pinPt = currentPlace.map { camera.project($0.pinCoordinate) }
+        let pinPt = currentPlace.map { camera.projectNearestCopy($0.pinCoordinate) }
         for place in places {
             guard visualStates[place.id] == .context else { continue }
             let resolved = context.resolve(
@@ -283,7 +295,7 @@ struct MapView: View {
             // centre), nudge it vertically clear — so labelAnchor can stay the true centre
             // for every course rather than being hand-offset per place to dodge the pin.
             let pt = Self.clearingPin(
-                camera.project(place.pinCoordinate),
+                camera.projectNearestCopy(place.pinCoordinate),
                 half: half,
                 pin: pinPt
             )
@@ -362,13 +374,17 @@ private struct TravelPlane: View {
             let to = trailCentroids[trailCentroids.count - 1]
             let planeCoord = Coordinate(
                 latitude: from.latitude + (to.latitude - from.latitude) * progress,
-                longitude: from.longitude + (to.longitude - from.longitude) * progress
+                longitude: camera.interpolateLongitude(
+                    from: from.longitude,
+                    to: to.longitude,
+                    progress: progress
+                )
             )
-            let planePoint = camera.project(planeCoord)
-            let fromPt = camera.project(from)
-            let toPt = camera.project(to)
+            let planePoint = camera.projectNearestCopy(planeCoord)
+            let fromPt = camera.projectNearestCopy(from)
+            let toPt = camera.projectNearestCopy(to)
             let angle = Angle(radians: atan2(toPt.y - fromPt.y, toPt.x - fromPt.x))
-            let opacity = min(1.0, min(progress / 0.12, (1.0 - progress) / 0.08))
+            let opacity = min(1.0, min(progress / 0.12, (1.0 - progress) / 0.03))
             Image(systemName: "airplane")
                 .font(.system(size: 20, weight: .medium))
                 .foregroundStyle(.white)
@@ -389,7 +405,7 @@ private struct CurrentPlaceMarker: View {
     @State private var isPulsing = false
 
     var body: some View {
-        let point = camera.project(centroid)
+        let point = camera.projectNearestCopy(centroid)
         ZStack {
             if ringPulses {
                 Circle().stroke(Color.white.opacity(0.8), lineWidth: 2).frame(width: 16, height: 16)

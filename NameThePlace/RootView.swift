@@ -189,7 +189,13 @@ struct RootView: View {
             let bbox = session.currentFrameBBox
         {
             Button {
-                Task { await camera.animateTo(bbox, duration: 0.7) }
+                Task {
+                    await camera.animateTo(
+                        bbox,
+                        paddingFraction: session.currentFramePaddingFraction,
+                        duration: 0.7
+                    )
+                }
             } label: {
                 Image(systemName: "location.circle.fill").font(.system(size: 26))
                     .symbolRenderingMode(.palette)
@@ -210,11 +216,13 @@ struct RootView: View {
         case .framingNode:
             guard let session, let bbox = session.currentFrameBBox else { return }
             let previousBBox = session.previousFrameBBox
+            let paddingFraction = session.currentFramePaddingFraction
             let startDuration = session.currentNode?.startAnimationDuration
             Task {
                 await camera.travelTo(
                     bbox,
                     from: previousBBox,
+                    arrivingPaddingFraction: paddingFraction,
                     courseStartDuration: startDuration
                 )
                 session.showQuestion()

@@ -556,7 +556,45 @@ def bbox_of(geom):
                 coords.extend(r)
     lons = [c[0] for c in coords]
     lats = [c[1] for c in coords]
-    return [min(lons), min(lats), max(lons), max(lats)]
+    min_lon, max_lon = minimal_longitude_interval(lons)
+    return [min_lon, min(lats), max_lon, max(lats)]
+
+
+def minimal_longitude_interval(lons):
+    """Return the shortest longitude interval, using min > max when it wraps."""
+    if not lons:
+        return [0.0, 0.0]
+    normalized = sorted({_normalize_longitude_360(lon) for lon in lons})
+    if len(normalized) == 1:
+        lon = _normalize_longitude(normalized[0])
+        return [lon, lon]
+
+    gaps = []
+    for index, lon in enumerate(normalized):
+        next_lon = normalized[(index + 1) % len(normalized)]
+        if index == len(normalized) - 1:
+            next_lon += 360.0
+        gaps.append((next_lon - lon, index))
+
+    largest_gap, gap_index = max(gaps)
+    if largest_gap <= 0:
+        return [-180.0, 180.0]
+
+    start = normalized[(gap_index + 1) % len(normalized)]
+    end = normalized[gap_index]
+    if start <= end:
+        return [round(_normalize_longitude(start), 6), round(_normalize_longitude(end), 6)]
+    return [round(_normalize_longitude(start), 6), round(_normalize_longitude(end), 6)]
+
+
+def _normalize_longitude_360(lon):
+    wrapped = lon % 360.0
+    return wrapped if wrapped >= 0 else wrapped + 360.0
+
+
+def _normalize_longitude(lon):
+    normalized = ((lon + 180.0) % 360.0) - 180.0
+    return 180.0 if normalized == -180.0 and lon > 0 else normalized
 
 
 def _get(props, *keys, default=None):

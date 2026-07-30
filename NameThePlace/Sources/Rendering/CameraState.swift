@@ -52,6 +52,23 @@ import Observation
         )
     }
 
+    /// Projects a point using the nearest wrapped longitude copy to the current camera center.
+    /// Use this for point/route overlays that should cross the antimeridian continuously.
+    func projectNearestCopy(_ coordinate: Coordinate) -> CGPoint {
+        let world = MapProjection.worldPoint(for: coordinate)
+        let centerWorld = MapProjection.worldPoint(for: center)
+        var dx = world.x - centerWorld.x
+        if dx > 0.5 {
+            dx -= 1.0
+        } else if dx < -0.5 {
+            dx += 1.0
+        }
+        return CGPoint(
+            x: viewportSize.width / 2.0 + dx * zoomScale,
+            y: viewportSize.height / 2.0 + (world.y - centerWorld.y) * zoomScale
+        )
+    }
+
     /// Converts a viewport-space screen point back to a geographic coordinate.
     func unproject(_ screenPoint: CGPoint) -> Coordinate {
         let centerWorld = MapProjection.worldPoint(for: center)
@@ -114,27 +131,30 @@ import Observation
     func travelTo(
         _ arriving: BoundingBox,
         from departing: BoundingBox? = nil,
+        arrivingPaddingFraction: Double = 0.15,
         courseStartDuration: Double? = nil
     ) async {
         trailRevealProgress = 0.0
 
-        let (endCenter, endZoom) = frameParameters(for: arriving)
+        let (endCenter, endZoom) = frameParameters(
+            for: arriving,
+            paddingFraction: arrivingPaddingFraction
+        )
 
         guard let departing else {
             // First node — keep the course overview zoom for the early pan, then
             // ease into the target. This preserves geographic context for starts
             // far from the overview center, such as Hawaii in the US States course.
-            await animateCourseStart(to: arriving, duration: (courseStartDuration ?? 1.8) * animationScale)
+            await animateCourseStart(
+                to: arriving,
+                paddingFraction: arrivingPaddingFraction,
+                duration: (courseStartDuration ?? 1.8) * animationScale
+            )
             trailRevealProgress = 1.0
             return
         }
 
-        let union = BoundingBox(
-            minLatitude: min(departing.minLatitude, arriving.minLatitude),
-            maxLatitude: max(departing.maxLatitude, arriving.maxLatitude),
-            minLongitude: min(departing.minLongitude, arriving.minLongitude),
-            maxLongitude: max(departing.maxLongitude, arriving.maxLongitude)
-        )
+        let union = departing.union(arriving)
         let (unionCenter, unionZoom) = frameParameters(for: union, paddingFraction: 0.2)
 
         let startLat = center.latitude
@@ -150,10 +170,10 @@ import Observation
             while true {
                 let elapsed = Date().timeIntervalSince(startDate)
                 guard elapsed < duration else { break }
-                let t = easeInOut(elapsed / duration)
+                let t = Self.easeInOut(elapsed / duration)
                 center = Coordinate(
                     latitude: startLat + (endCenter.latitude - startLat) * t,
-                    longitude: startLon + (endCenter.longitude - startLon) * t
+                    longitude: interpolateLongitude(from: startLon, to: endCenter.longitude, progress: t)
                 )
                 zoomScale = exp(logStart + (logEnd - logStart) * t)
                 trailRevealProgress = t
@@ -199,10 +219,10 @@ import Observation
         while true {
             let elapsed = Date().timeIntervalSince(startDate)
             guard elapsed < scaledDuration else { break }
-            let t = easeInOut(elapsed / scaledDuration)
+            let t = Self.easeInOut(elapsed / scaledDuration)
             center = Coordinate(
                 latitude: startLat + (targetCenter.latitude - startLat) * t,
-                longitude: startLon + (targetCenter.longitude - startLon) * t
+                longitude: interpolateLongitude(from: startLon, to: targetCenter.longitude, progress: t)
             )
             zoomScale = exp(startLogZoom + (targetLogZoom - startLogZoom) * t)
             try? await Task.sleep(nanoseconds: 16_000_000)  // ~60 fps
@@ -222,9 +242,9 @@ import Observation
         logUnion: Double,
         logEnd: Double
     ) async {
-        let duration = 2.2 * animationScale
-        let pullBackEnd = 0.3
-        let widePanEnd = 0.7
+        let duration = 2.8 * animationScale
+        let pullBackEnd = 0.42
+        let widePanEnd = 0.74
         let startDate = Date()
 
         while true {
@@ -236,24 +256,44 @@ import Observation
             let logZoom: Double
 
             if t < pullBackEnd {
-                let phaseT = easeInOut(t / pullBackEnd)
-                cameraCenter = interpolate(from: startCenter, to: unionCenter, progress: phaseT)
+                let phaseT = Self.easeInOut(t / pullBackEnd)
+                cameraCenter = startCenter
                 logZoom = logStart + (logUnion - logStart) * phaseT
             } else if t < widePanEnd {
-                let phaseT = easeInOut((t - pullBackEnd) / (widePanEnd - pullBackEnd))
-                cameraCenter = interpolate(from: unionCenter, to: endCenter, progress: phaseT)
+                let phaseT = Self.easeInOut((t - pullBackEnd) / (widePanEnd - pullBackEnd))
+                cameraCenter = interpolate(from: startCenter, to: endCenter, progress: phaseT)
                 logZoom = logUnion
             } else {
-                let phaseT = easeInOut((t - widePanEnd) / (1 - widePanEnd))
+                let phaseT = Self.easeInOut((t - widePanEnd) / (1 - widePanEnd))
                 cameraCenter = endCenter
                 logZoom = logUnion + (logEnd - logUnion) * phaseT
             }
 
             center = cameraCenter
             zoomScale = exp(logZoom)
-            trailRevealProgress = easeInOut(t)
+            trailRevealProgress = Self.distantHopTrailProgress(
+                elapsedFraction: t,
+                pullBackEnd: pullBackEnd,
+                widePanEnd: widePanEnd
+            )
             try? await Task.sleep(nanoseconds: 16_000_000)
         }
+    }
+
+    static func distantHopTrailProgress(
+        elapsedFraction t: Double,
+        pullBackEnd: Double,
+        widePanEnd: Double
+    ) -> Double {
+        if t < pullBackEnd {
+            return 0.12 * Self.easeInOut(t / pullBackEnd)
+        }
+        if t < widePanEnd {
+            let phaseT = Self.easeInOut((t - pullBackEnd) / (widePanEnd - pullBackEnd))
+            return 0.12 + 0.83 * phaseT
+        }
+        let phaseT = Self.easeInOut((t - widePanEnd) / (1 - widePanEnd))
+        return 0.95 + 0.05 * phaseT
     }
 
     /// Animates the first course framing from overview to the first node.
@@ -261,8 +301,12 @@ import Observation
     /// Unlike regular node-to-node travel, there is no route segment yet to provide
     /// context. Pan to the target at overview zoom first, then zoom in once the
     /// target is already centered so distant starts do not zoom into empty ocean.
-    private func animateCourseStart(to bbox: BoundingBox, duration: Double) async {
-        let (targetCenter, targetZoom) = frameParameters(for: bbox)
+    private func animateCourseStart(
+        to bbox: BoundingBox,
+        paddingFraction: Double,
+        duration: Double
+    ) async {
+        let (targetCenter, targetZoom) = frameParameters(for: bbox, paddingFraction: paddingFraction)
         let startLat = center.latitude
         let startLon = center.longitude
         let startLogZoom = log(zoomScale)
@@ -275,12 +319,16 @@ import Observation
             guard elapsed < duration else { break }
 
             let rawT = elapsed / duration
-            let centerT = easeInOut(min(1, rawT / panFraction))
-            let zoomT = easeInOut(max(0, (rawT - panFraction) / (1 - panFraction)))
+            let centerT = Self.easeInOut(min(1, rawT / panFraction))
+            let zoomT = Self.easeInOut(max(0, (rawT - panFraction) / (1 - panFraction)))
 
             center = Coordinate(
                 latitude: startLat + (targetCenter.latitude - startLat) * centerT,
-                longitude: startLon + (targetCenter.longitude - startLon) * centerT
+                longitude: interpolateLongitude(
+                    from: startLon,
+                    to: targetCenter.longitude,
+                    progress: centerT
+                )
             )
             zoomScale = exp(startLogZoom + (targetLogZoom - startLogZoom) * zoomT)
             try? await Task.sleep(nanoseconds: 16_000_000)  // ~60 fps
@@ -291,15 +339,32 @@ import Observation
         _frameZoom = targetZoom
     }
 
-    private func easeInOut(_ t: Double) -> Double {
+    private static func easeInOut(_ t: Double) -> Double {
         t < 0.5 ? 2 * t * t : 1 - pow(-2 * t + 2, 2) / 2
     }
 
     private func interpolate(from start: Coordinate, to end: Coordinate, progress: Double) -> Coordinate {
         Coordinate(
             latitude: start.latitude + (end.latitude - start.latitude) * progress,
-            longitude: start.longitude + (end.longitude - start.longitude) * progress
+            longitude: interpolateLongitude(from: start.longitude, to: end.longitude, progress: progress)
         )
+    }
+
+    func interpolateLongitude(from start: Double, to end: Double, progress: Double) -> Double {
+        var delta = end - start
+        if delta > 180.0 {
+            delta -= 360.0
+        } else if delta < -180.0 {
+            delta += 360.0
+        }
+        return normalizeLongitude(start + delta * progress)
+    }
+
+    private func normalizeLongitude(_ longitude: Double) -> Double {
+        let shifted = (longitude + 180.0).truncatingRemainder(dividingBy: 360.0)
+        let positive = shifted >= 0 ? shifted : shifted + 360.0
+        let normalized = positive - 180.0
+        return normalized == -180.0 && longitude > 0 ? 180.0 : normalized
     }
 
     // MARK: - Gesture support

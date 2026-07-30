@@ -2,25 +2,25 @@
   "id": "oceania-capitals-v1",
   "title": "Oceania Capitals",
   "directionLabels": {
-    "forward": "West → East",
-    "backward": "East → West"
+    "forward": "South → North",
+    "backward": "North → South"
   },
   "region": "oceania",
   "placesResource": "oceania-places",
   "showContextLabels": true,
   "nodes": [
     {
-      "placeId": "AUS-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "AUS"
-      ]
-    },
-    {
       "placeId": "NZL-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "NZL"
+      ]
+    },
+    {
+      "placeId": "AUS-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "AUS"
       ]
     },
     {
@@ -70,14 +70,32 @@
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "TUV"
-      ]
+      ],
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": -8.58,
+          "maxLatitude": -8.42,
+          "minLongitude": 179.16,
+          "maxLongitude": 179.25
+        },
+        "paddingFraction": 0.08
+      }
     },
     {
       "placeId": "KIR-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "KIR"
-      ]
+      ],
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": 1.2,
+          "maxLatitude": 1.55,
+          "minLongitude": 172.95,
+          "maxLongitude": 173.25
+        },
+        "paddingFraction": 0.08
+      }
     },
     {
       "placeId": "NRU-cap",
@@ -91,21 +109,48 @@
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "MHL"
-      ]
+      ],
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": 6.9,
+          "maxLatitude": 7.25,
+          "minLongitude": 170.95,
+          "maxLongitude": 171.85
+        },
+        "paddingFraction": 0.08
+      }
     },
     {
       "placeId": "FSM-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "FSM"
-      ]
+      ],
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": 6.65,
+          "maxLatitude": 7.1,
+          "minLongitude": 157.9,
+          "maxLongitude": 158.5
+        },
+        "paddingFraction": 0.08
+      }
     },
     {
       "placeId": "PLW-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "PLW"
-      ]
+      ],
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": 7.25,
+          "maxLatitude": 7.85,
+          "minLongitude": 134.35,
+          "maxLongitude": 134.75
+        },
+        "paddingFraction": 0.08
+      }
     }
   ]
 }

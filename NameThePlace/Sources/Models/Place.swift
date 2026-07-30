@@ -21,13 +21,64 @@ struct BoundingBox: Hashable, Codable, Sendable {
     let minLongitude: Double
     let maxLongitude: Double
 
+    var crossesAntimeridian: Bool { maxLongitude < minLongitude }
+
+    var longitudeSpan: Double {
+        if crossesAntimeridian {
+            maxLongitude + 360.0 - minLongitude
+        } else {
+            maxLongitude - minLongitude
+        }
+    }
+
     func union(_ other: BoundingBox) -> BoundingBox {
-        BoundingBox(
+        let lhs = unwrappedLongitudeInterval
+        let rhs = other.unwrappedLongitudeInterval
+        let rhsCandidates = [-360.0, 0.0, 360.0].map { shift in
+            (start: rhs.start + shift, end: rhs.end + shift)
+        }
+        let best =
+            rhsCandidates.min { a, b in
+                let aSpan = max(lhs.end, a.end) - min(lhs.start, a.start)
+                let bSpan = max(lhs.end, b.end) - min(lhs.start, b.start)
+                return aSpan < bSpan
+            } ?? rhs
+
+        let minLon = min(lhs.start, best.start)
+        let maxLon = max(lhs.end, best.end)
+        let span = maxLon - minLon
+
+        if span >= 360.0 {
+            return BoundingBox(
+                minLatitude: min(minLatitude, other.minLatitude),
+                maxLatitude: max(maxLatitude, other.maxLatitude),
+                minLongitude: -180.0,
+                maxLongitude: 180.0
+            )
+        }
+
+        return BoundingBox(
             minLatitude: min(minLatitude, other.minLatitude),
             maxLatitude: max(maxLatitude, other.maxLatitude),
-            minLongitude: min(minLongitude, other.minLongitude),
-            maxLongitude: max(maxLongitude, other.maxLongitude)
+            minLongitude: Self.normalizeLongitude(minLon),
+            maxLongitude: Self.normalizeLongitude(maxLon)
         )
+    }
+
+    private var unwrappedLongitudeInterval: (start: Double, end: Double) {
+        let start = Self.normalizeLongitude360(minLongitude)
+        let end = Self.normalizeLongitude360(maxLongitude)
+        return (start, end < start ? end + 360.0 : end)
+    }
+
+    private static func normalizeLongitude360(_ longitude: Double) -> Double {
+        let wrapped = longitude.truncatingRemainder(dividingBy: 360.0)
+        return wrapped >= 0 ? wrapped : wrapped + 360.0
+    }
+
+    private static func normalizeLongitude(_ longitude: Double) -> Double {
+        let normalized = normalizeLongitude360(longitude + 180.0) - 180.0
+        return normalized == -180.0 && longitude > 0 ? 180.0 : normalized
     }
 }
 

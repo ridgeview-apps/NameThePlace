@@ -12,7 +12,7 @@ enum MapProjection {
     /// Latitude is clamped to ±85.0511° — the standard Web Mercator limit — so the formula
     /// never receives ±90°, which would produce ±infinity and corrupt path rendering.
     static func worldPoint(for coordinate: Coordinate) -> CGPoint {
-        let x = (coordinate.longitude + 180.0) / 360.0
+        let x = (normalizeLongitude(coordinate.longitude) + 180.0) / 360.0
         let clampedLat = max(-85.05112877980659, min(85.05112877980659, coordinate.latitude))
         let latRad = clampedLat * .pi / 180.0
         let y = (1.0 - log(tan(.pi / 4.0 + latRad / 2.0)) / .pi) / 2.0
@@ -21,7 +21,7 @@ enum MapProjection {
 
     /// Converts a Web Mercator world point in [0, 1] × [0, 1] back to a geographic coordinate.
     static func coordinate(for worldPoint: CGPoint) -> Coordinate {
-        let longitude = worldPoint.x * 360.0 - 180.0
+        let longitude = normalizeLongitude(worldPoint.x * 360.0 - 180.0)
         let latitude = (atan(exp((1.0 - 2.0 * worldPoint.y) * .pi)) * 2.0 - .pi / 2.0) * 180.0 / .pi
         return Coordinate(latitude: latitude, longitude: longitude)
     }
@@ -35,6 +35,14 @@ enum MapProjection {
         let se = worldPoint(
             for: Coordinate(latitude: bbox.minLatitude, longitude: bbox.maxLongitude)
         )
-        return CGRect(x: nw.x, y: nw.y, width: se.x - nw.x, height: se.y - nw.y)
+        let eastX = bbox.crossesAntimeridian ? se.x + 1.0 : se.x
+        return CGRect(x: nw.x, y: nw.y, width: eastX - nw.x, height: se.y - nw.y)
+    }
+
+    private static func normalizeLongitude(_ longitude: Double) -> Double {
+        let shifted = (longitude + 180.0).truncatingRemainder(dividingBy: 360.0)
+        let positive = shifted >= 0 ? shifted : shifted + 360.0
+        let normalized = positive - 180.0
+        return normalized == -180.0 && longitude > 0 ? 180.0 : normalized
     }
 }
