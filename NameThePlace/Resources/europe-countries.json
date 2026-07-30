@@ -1,6 +1,10 @@
 {
   "id": "europe-countries-v1",
   "title": "Countries of Europe",
+  "directionLabels": {
+    "forward": "North → South",
+    "backward": "South → North"
+  },
   "region": "europe",
   "placesResource": "europe-places",
   "nodes": [

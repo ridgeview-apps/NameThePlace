@@ -172,8 +172,12 @@ def _verify_course_pair(
     base_nodes = base_course.get("nodes", [])
     capital_nodes = capital_course.get("nodes", [])
     failed = False
-    base_start_points = base_course.get("startPoints")
-    capital_start_points = capital_course.get("startPoints")
+    if base_course.get("directionLabels") != capital_course.get("directionLabels"):
+        print(
+            f"  ✗ {label} — directionLabels differ: base "
+            f"{base_course.get('directionLabels')!r}, capital {capital_course.get('directionLabels')!r}"
+        )
+        failed = True
     if base_course.get("backgroundExcludeIds", []) != capital_course.get("backgroundExcludeIds", []):
         print(f"  ✗ {label} — backgroundExcludeIds differ")
         failed = True
@@ -237,54 +241,6 @@ def _verify_course_pair(
             print(f"      {mismatch}")
         if len(mismatches) > 6:
             print(f"      … {len(mismatches) - 6} more mismatch(es)")
-
-    if base_start_points is None and capital_start_points is not None:
-        print(f"  ✗ {label} — startPoints exist only in capital course")
-        failed = True
-    elif base_start_points is not None and capital_start_points is None:
-        print(f"  ✗ {label} — startPoints exist only in base course")
-        failed = True
-    elif base_start_points is not None and capital_start_points is not None:
-        start_point_mismatches = []
-        if len(base_start_points) != len(capital_start_points):
-            start_point_mismatches.append(
-                f"count is {len(capital_start_points)}, expected {len(base_start_points)}"
-            )
-
-        for index, (base_start, capital_start) in enumerate(
-            zip(base_start_points, capital_start_points)
-        ):
-            base_index = base_start.get("nodeIndex")
-            capital_index = capital_start.get("nodeIndex")
-            base_start_id = (
-                base_ids[base_index]
-                if isinstance(base_index, int) and 0 <= base_index < len(base_ids)
-                else None
-            )
-            capital_start_base_id = (
-                capital_base_ids[capital_index]
-                if isinstance(capital_index, int) and 0 <= capital_index < len(capital_base_ids)
-                else None
-            )
-
-            if base_start.get("name") != capital_start.get("name"):
-                start_point_mismatches.append(
-                    f"startPoint {index}: name is {capital_start.get('name')!r}, "
-                    f"expected {base_start.get('name')!r}"
-                )
-            if capital_start_base_id != base_start_id:
-                start_point_mismatches.append(
-                    f"startPoint {index} ({base_start.get('name')!r}): resolves to "
-                    f"{capital_start_base_id!r}, expected {base_start_id!r}"
-                )
-
-        if start_point_mismatches:
-            failed = True
-            print(f"  ✗ {label} — startPoints mismatch:")
-            for mismatch in start_point_mismatches[:6]:
-                print(f"      {mismatch}")
-            if len(start_point_mismatches) > 6:
-                print(f"      … {len(start_point_mismatches) - 6} more mismatch(es)")
 
     if failed:
         failures.append(label)

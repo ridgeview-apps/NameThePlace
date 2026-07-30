@@ -1,9 +1,10 @@
 import Foundation
 
-/// A named entry point into a course route, letting players begin from a geographic sub-region.
-struct StartPoint: Codable, Sendable {
-    let name: String
-    let nodeIndex: Int
+/// Custom, per-course labels for the two directions a route can be played in.
+/// `forward` follows the authored node order; `backward` reverses it.
+struct DirectionLabels: Codable, Sendable, Equatable {
+    let forward: String
+    let backward: String
 }
 
 struct Course: Identifiable, Codable, Sendable {
@@ -15,8 +16,9 @@ struct Course: Identifiable, Codable, Sendable {
     let nodes: [Node]
     /// When true, context place name labels are shown on-map during questions (e.g. country name during a capital question).
     let showContextLabels: Bool
-    /// Named geographic entry points into the route. When present, exposes a start-point menu on the course row.
-    let startPoints: [StartPoint]?
+    /// Custom labels for the forward/backward runs. When present, exposes a "Travel direction"
+    /// picker on the course row; absent means the course is forward-only.
+    let directionLabels: DirectionLabels?
     /// Extra world-land feature IDs to remove from the background when this course is active.
     let backgroundExcludeIds: [String]
 
@@ -28,7 +30,7 @@ struct Course: Identifiable, Codable, Sendable {
         placesResource = try c.decode(String.self, forKey: .placesResource)
         nodes = try c.decode([Node].self, forKey: .nodes)
         showContextLabels = try c.decodeIfPresent(Bool.self, forKey: .showContextLabels) ?? false
-        startPoints = try c.decodeIfPresent([StartPoint].self, forKey: .startPoints)
+        directionLabels = try c.decodeIfPresent(DirectionLabels.self, forKey: .directionLabels)
         backgroundExcludeIds =
             try c.decodeIfPresent([String].self, forKey: .backgroundExcludeIds) ?? []
     }

@@ -4,9 +4,13 @@ import Testing
 @MainActor
 struct CourseSessionTests {
 
-    private func session(nodeCount: Int = 5) throws -> CourseSession {
+    private func session(nodeCount: Int = 5, direction: CourseDirection = .forward) throws -> CourseSession {
         let nodes = ["A", "B", "C", "D", "E"].prefix(nodeCount).map { makeNode(placeId: $0) }
-        return CourseSession(course: try makeCourse(nodes: Array(nodes)), places: fivePlaces)
+        return CourseSession(
+            course: try makeCourse(nodes: Array(nodes)),
+            places: fivePlaces,
+            direction: direction
+        )
     }
 
     @Test func startTransitionsToFramingNode() throws {
@@ -49,6 +53,26 @@ struct CourseSessionTests {
         s.start()
         s.showQuestion(); s.submitAnswer("A"); s.continueToNext()
         s.showQuestion(); s.submitAnswer("B"); s.continueToNext()
+        #expect(s.state == .finished)
+    }
+
+    @Test func backwardStartsAtLastNode() throws {
+        let s = try session(direction: .backward)
+        s.start()
+        #expect(s.currentPlace?.id == "E")
+    }
+
+    @Test func backwardWalksNodesInReverse() throws {
+        let s = try session(direction: .backward)
+        s.start()
+        var visited: [String] = []
+        for _ in 0..<5 {
+            visited.append(s.currentPlace?.id ?? "?")
+            s.showQuestion()
+            s.submitAnswer(s.currentPlace?.id ?? "")
+            s.continueToNext()
+        }
+        #expect(visited == ["E", "D", "C", "B", "A"])
         #expect(s.state == .finished)
     }
 

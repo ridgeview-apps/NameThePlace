@@ -23,7 +23,7 @@ Core gameplay loop is complete and validated. Courses shipped (see `CourseCollec
 - **Asia**: Countries + Capitals
 - **Africa**: Countries + Capitals
 - **South America**: Countries (13, incl. French Guiana) + Capitals
-- **North America**: Countries (23 sovereign states: mainland, Central America, Caribbean) + Capitals, plus US States + US State Capitals (premium; 8 regional `startPoints`)
+- **North America**: Countries (23 sovereign states: mainland, Central America, Caribbean) + Capitals, plus US States + US State Capitals (premium)
 
 The rendering stack, camera transitions, trail reveal, pulse/glow animations, and MCQ panel are all working. SwiftData persistence is in place — best score per course is stored in `CourseRecord` and displayed in `CourseSelectView`.
 
@@ -87,7 +87,7 @@ Before committing generated-data changes, run the full default `verify_data.py`.
 
 All top-level course/config files in `Resources/*.json` must be written with the canonical pretty-printed JSON formatting enforced by `verify_data.py`. Do not hand-format them differently; if a course config is compact or inconsistently formatted, normalize it through the pipeline formatter/check instead.
 
-Country/state courses and their matching capital courses must keep the same route order; capital courses may omit base nodes only when that course deliberately has no capital question for that place. If either paired course defines `startPoints`, both must define matching start points that resolve to the same route places. `verify_data.py` enforces this for all continent country/capital pairs and for `us-states` / `us-state-capitals`, including matching `contextPlaceIds`, question types, ordered capital subsets, and paired `startPoints`.
+Country/state courses and their matching capital courses must keep the same route order; capital courses may omit base nodes only when that course deliberately has no capital question for that place. A course may set an optional top-level `directionLabels` object with `forward` and `backward` labels (e.g. "West → East" / "East → West"); when present it exposes a "Travel direction" picker that can play the route forward or reversed. Paired base/capital courses must both define the same `directionLabels`, or both omit it. `verify_data.py` enforces this for all continent country/capital pairs and for `us-states` / `us-state-capitals`, including matching `contextPlaceIds`, question types, ordered capital subsets, and matching `directionLabels`.
 
 Use course-level `backgroundExcludeIds` when a course's detailed places do not share IDs with a coarse `world-land` feature that would otherwise bleed through underneath them. Keep paired country/state and capital courses in sync; `verify_data.py` enforces matching exclusions.
 

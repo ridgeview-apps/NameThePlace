@@ -1,6 +1,10 @@
 {
   "id": "asia-capitals-v1",
   "title": "Asia Capitals",
+  "directionLabels": {
+    "forward": "West → East",
+    "backward": "East → West"
+  },
   "region": "asia",
   "placesResource": "asia-places",
   "showContextLabels": true,

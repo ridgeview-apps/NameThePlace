@@ -88,10 +88,10 @@ struct RootView: View {
                 camera.animationScale = new ? 0.15 : 1.0
             }
             .sheet(isPresented: $showCourseSelect) {
-                CourseSelectView(allCourses: allCourses) { resource, startIndex in
+                CourseSelectView(allCourses: allCourses) { resource, direction in
                     showCourseSelect = false
                     selectedCourseResource = resource
-                    Task { await loadAndStart(courseResource: resource, startIndex: startIndex) }
+                    Task { await loadAndStart(courseResource: resource, direction: direction) }
                 }
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
@@ -277,14 +277,14 @@ struct RootView: View {
 
     // MARK: - Data loading
 
-    private func loadAndStart(courseResource: String, startIndex: Int = 0) async {
+    private func loadAndStart(courseResource: String, direction: CourseDirection = .forward) async {
         do {
             let course = try PlaceLoader.course(fromResource: courseResource)
             let placesById = try PlaceLoader.places(fromResource: course.placesResource)
             overviewBBox = computedOverviewBBox(for: placesById)
             mapPlaces = Array(placesById.values)
             camera.frame(overviewBBox, paddingFraction: 0.05)
-            let newSession = CourseSession(course: course, places: placesById, startIndex: startIndex)
+            let newSession = CourseSession(course: course, places: placesById, direction: direction)
             session = newSession
             newSession.start()
         } catch {

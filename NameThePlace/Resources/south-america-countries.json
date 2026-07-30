@@ -1,6 +1,10 @@
 {
   "id": "south-america-countries-v1",
   "title": "Countries of South America",
+  "directionLabels": {
+    "forward": "North → South",
+    "backward": "South → North"
+  },
   "region": "south-america",
   "placesResource": "south-america-places",
   "nodes": [

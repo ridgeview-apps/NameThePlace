@@ -1,6 +1,10 @@
 {
   "id": "north-america-capitals-v1",
   "title": "North America Capitals",
+  "directionLabels": {
+    "forward": "North → South",
+    "backward": "South → North"
+  },
   "region": "north-america",
   "placesResource": "north-america-places",
   "showContextLabels": true,

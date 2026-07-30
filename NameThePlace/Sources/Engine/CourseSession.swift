@@ -20,6 +20,13 @@ enum SessionState: Equatable {
     case finished
 }
 
+/// The order in which a course's nodes are played.
+/// `forward` follows the authored node order; `backward` reverses it.
+enum CourseDirection: Sendable {
+    case forward
+    case backward
+}
+
 // MARK: - Engine
 
 /// The domain-agnostic game engine: drives course/node progression, generates questions,
@@ -33,9 +40,7 @@ enum SessionState: Equatable {
 
     private(set) var state: SessionState = .idle
     private(set) var currentNode: Node?
-    /// Absolute index into `course.nodes` for the current node.
-    private(set) var currentNodeIndex: Int = 0
-    /// 0-based position within this play session (wraps around the course).
+    /// 0-based position within this play session (indexes into `playOrder`).
     private(set) var sessionNodeIndex: Int = 0
     private(set) var currentQuestion: Question?
     private(set) var correctPlaceIds: Set<String> = []
@@ -48,24 +53,26 @@ enum SessionState: Equatable {
 
     private let course: Course
     private let places: [String: Place]
-    private let startIndex: Int
+    /// The course's nodes in the order they'll be played — authored order for `.forward`,
+    /// reversed for `.backward`. All progression indexes into this array.
+    private let playOrder: [Node]
 
     @ObservationIgnored private var recentlyAnsweredPlaceId: String?
 
     // MARK: Init
 
-    init(course: Course, places: [String: Place], startIndex: Int = 0) {
+    init(course: Course, places: [String: Place], direction: CourseDirection = .forward) {
         self.course = course
         self.places = places
-        self.startIndex = course.nodes.isEmpty ? 0 : max(0, min(startIndex, course.nodes.count - 1))
+        self.playOrder = direction == .forward ? course.nodes : course.nodes.reversed()
     }
 
     // MARK: - Public API
 
     func start() {
-        guard !course.nodes.isEmpty else { return }
+        guard !playOrder.isEmpty else { return }
         sessionNodeIndex = 0
-        setCurrentNode(at: startIndex)
+        setCurrentNode(at: 0)
         state = .framingNode
     }
 
@@ -91,15 +98,14 @@ enum SessionState: Equatable {
         state = .answered(isCorrect: isCorrect)
     }
 
-    /// Call after the answer-feedback animation ends to advance to the next node.
-    /// Advances in session order, wrapping around to the beginning of the course if needed.
+    /// Call after the answer-feedback animation ends to advance to the next node in play order,
+    /// or finish the course after the last one.
     func continueToNext() {
         guard case .answered = state else { return }
         let nextSessionIndex = sessionNodeIndex + 1
-        if nextSessionIndex < course.nodes.count {
+        if nextSessionIndex < playOrder.count {
             sessionNodeIndex = nextSessionIndex
-            let nextAbsoluteIndex = (startIndex + nextSessionIndex) % course.nodes.count
-            setCurrentNode(at: nextAbsoluteIndex)
+            setCurrentNode(at: nextSessionIndex)
             state = .framingNode
         } else {
             state = .finished
@@ -133,8 +139,7 @@ enum SessionState: Equatable {
     /// used by the renderer to compute the intermediate pull-back frame during a node-to-node transition.
     var previousFrameBBox: BoundingBox? {
         guard sessionNodeIndex > 0 else { return nil }
-        let prevAbsoluteIndex = (startIndex + sessionNodeIndex - 1 + course.nodes.count) % course.nodes.count
-        let prevNode = course.nodes[prevAbsoluteIndex]
+        let prevNode = playOrder[sessionNodeIndex - 1]
         if let override = prevNode.cameraOverride { return override.bbox }
         guard var bbox = places[prevNode.placeId].map({ bboxIncludingCentroid(of: $0) }) else {
             return nil
@@ -163,13 +168,12 @@ enum SessionState: Equatable {
     var trailCentroids: [Coordinate] {
         guard state != .idle else { return [] }
         return (0...sessionNodeIndex).compactMap { i in
-            let absoluteIndex = (startIndex + i) % course.nodes.count
-            return places[course.nodes[absoluteIndex].placeId]?.pinCoordinate
+            places[playOrder[i].placeId]?.pinCoordinate
         }
     }
 
     var courseTitle: String { course.title }
-    var totalNodeCount: Int { course.nodes.count }
+    var totalNodeCount: Int { playOrder.count }
     /// 1-based question number within this play session.
     var sessionQuestionNumber: Int { sessionNodeIndex + 1 }
     var showContextLabels: Bool { course.showContextLabels }
@@ -178,9 +182,7 @@ enum SessionState: Equatable {
 
     /// Name and optional flag emoji for nodes answered incorrectly, in session order.
     var missedPlaceEntries: [(name: String, flagEmoji: String?)] {
-        (0..<course.nodes.count).compactMap { i in
-            let absoluteIndex = (startIndex + i) % course.nodes.count
-            let node = course.nodes[absoluteIndex]
+        playOrder.compactMap { node in
             guard missedPlaceIds.contains(node.placeId), let place = places[node.placeId] else {
                 return nil
             }
@@ -194,7 +196,7 @@ enum SessionState: Equatable {
         return Double(sessionNodeIndex) / Double(totalNodeCount)
     }
 
-    /// Resets all progress and restarts the course from the chosen start node.
+    /// Resets all progress and restarts the course from the first node in play order.
     func restart() {
         correctPlaceIds = []
         missedPlaceIds = []
@@ -203,15 +205,14 @@ enum SessionState: Equatable {
         recentlyAnsweredPlaceId = nil
         currentQuestion = nil
         sessionNodeIndex = 0
-        setCurrentNode(at: startIndex)
+        setCurrentNode(at: 0)
         state = .framingNode
     }
 
     // MARK: - Private helpers
 
-    private func setCurrentNode(at index: Int) {
-        currentNodeIndex = index
-        currentNode = course.nodes[index]
+    private func setCurrentNode(at sessionIndex: Int) {
+        currentNode = playOrder[sessionIndex]
     }
 
     // MARK: - Question generation
@@ -264,9 +265,8 @@ enum SessionState: Equatable {
 
     private var nextSessionNodePlaceId: String? {
         let nextSessionIndex = sessionNodeIndex + 1
-        guard nextSessionIndex < course.nodes.count else { return nil }
-        let nextAbsoluteIndex = (startIndex + nextSessionIndex) % course.nodes.count
-        return course.nodes[nextAbsoluteIndex].placeId
+        guard nextSessionIndex < playOrder.count else { return nil }
+        return playOrder[nextSessionIndex].placeId
     }
 
     private func nearestDistractorCandidates(for place: Place, excluding excluded: Set<String>) -> [Place] {

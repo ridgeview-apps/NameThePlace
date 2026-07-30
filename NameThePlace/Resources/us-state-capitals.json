@@ -1,6 +1,10 @@
 {
   "id": "us-state-capitals-v1",
   "title": "US State Capitals",
+  "directionLabels": {
+    "forward": "West → East",
+    "backward": "East → West"
+  },
   "region": "usa",
   "placesResource": "us-states-places",
   "showContextLabels": true,

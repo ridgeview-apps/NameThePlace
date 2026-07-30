@@ -1,6 +1,10 @@
 {
   "id": "asia-countries-v1",
   "title": "Asia Countries",
+  "directionLabels": {
+    "forward": "West → East",
+    "backward": "East → West"
+  },
   "region": "asia",
   "placesResource": "asia-places",
   "nodes": [

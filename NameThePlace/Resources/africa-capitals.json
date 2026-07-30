@@ -1,6 +1,10 @@
 {
   "id": "africa-capitals-v1",
   "title": "Africa Capitals",
+  "directionLabels": {
+    "forward": "North → South",
+    "backward": "South → North"
+  },
   "region": "africa",
   "placesResource": "africa-places",
   "showContextLabels": true,

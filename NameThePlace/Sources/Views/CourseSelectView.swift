@@ -5,7 +5,7 @@ struct CourseSelectView: View {
     /// Pre-loaded course metadata keyed by resource name, provided by RootView so it
     /// survives across sheet presentations.
     let allCourses: [String: Course]
-    let onSelect: (String, Int) -> Void
+    let onSelect: (String, CourseDirection) -> Void
 
     @State private var path: [CourseCollection] = []
     @State private var titleTapCount = 0
@@ -84,7 +84,7 @@ private struct PackDetailView: View {
     let pack: CourseCollection
     let allCourses: [String: Course]
     let records: [String: CourseRecord]
-    let onSelect: (String, Int) -> Void
+    let onSelect: (String, CourseDirection) -> Void
 
     var body: some View {
         ScrollView {
@@ -108,11 +108,11 @@ private struct PackDetailView: View {
 
     @ViewBuilder
     private func courseRow(entry: CourseEntry, course: Course, isLocked: Bool) -> some View {
-        let startPoints = course.startPoints ?? []
+        let directionLabels = course.directionLabels
         let record = records[entry.resource]
         HStack(spacing: 0) {
             Button {
-                if !isLocked { onSelect(entry.resource, 0) }
+                if !isLocked { onSelect(entry.resource, .forward) }
             } label: {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
@@ -141,13 +141,11 @@ private struct PackDetailView: View {
                 Image(systemName: "lock.fill")
                     .foregroundStyle(.tertiary)
                     .padding(16)
-            } else if !startPoints.isEmpty {
+            } else if let directionLabels {
                 Menu {
-                    Button("Play from beginning") { onSelect(entry.resource, 0) }
-                    Menu("Start from\u{2026}") {
-                        ForEach(startPoints, id: \.name) { sp in
-                            Button(sp.name) { onSelect(entry.resource, sp.nodeIndex) }
-                        }
+                    Section("Travel direction") {
+                        Button(directionLabels.forward) { onSelect(entry.resource, .forward) }
+                        Button(directionLabels.backward) { onSelect(entry.resource, .backward) }
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")

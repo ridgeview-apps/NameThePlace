@@ -1,6 +1,10 @@
 {
   "id": "north-america-countries-v1",
   "title": "North America Countries",
+  "directionLabels": {
+    "forward": "North → South",
+    "backward": "South → North"
+  },
   "region": "north-america",
   "placesResource": "north-america-places",
   "nodes": [
