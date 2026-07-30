@@ -42,7 +42,7 @@ from urllib.request import urlopen
 from geojson_format import write_geojson
 
 try:
-    from shapely.geometry import shape, box, mapping
+    from shapely.geometry import shape, box, mapping, MultiPolygon
     from shapely.ops import unary_union
     HAS_SHAPELY = True
 except ImportError:
@@ -189,18 +189,28 @@ REGIONS = {
             "TTO": [-61.2525, 10.4343],
         },
         # Shapely clips for countries whose full NE polygon is too complex at 50m.
-        # Canada: strips the Arctic Archipelago above 70°N, camera frames to 65°N so
-        #   the cut edge is off-screen; leaves the 10 provinces + southern territories.
+        # Canada: clips the far high-Arctic above 75°N — a latitude that falls in the
+        #   open water of the Parry Channel, so the cut edge sits in sea rather than
+        #   slicing an island. Keeps the recognisable archipelago (Baffin, Victoria,
+        #   Banks) and the Hudson Bay shape; drops only the remote Queen Elizabeth
+        #   Islands (Ellesmere etc.). simplify_islands (below) then thins the ocean-only
+        #   island coastlines so this fuller Canada costs fewer vertices than the old
+        #   70°N chop, without touching the US-bordering mainland.
         # USA: two-box union keeps the contiguous lower-48 AND mainland Alaska (west to
         #   168°W), while dropping Hawaii and the far Aleutian chain that crosses the
         #   antimeridian and inflates the bbox to near-world width.
         "clip_geometry": {
-            "CAN": [-141.0, 41.0, -52.0, 70.0],
+            "CAN": [-141.0, 41.0, -52.0, 75.0],
             "USA": [
                 [-126.0, 24.0, -65.0, 50.0],   # contiguous lower-48
                 [-168.0, 54.0, -130.0, 72.0],   # Alaska mainland + panhandle
             ],
         },
+        # Douglas-Peucker tolerance (degrees) applied to every polygon part EXCEPT the
+        # largest-area one. The kept part carries any shared land border (here the US
+        # border on the mainland) and stays verbatim, so its topology is preserved;
+        # islands border only ocean, so thinning them independently is safe (§4).
+        "simplify_islands": {"CAN": 0.03},
         "clip_regions": [
             [-180.0, 7.0, -50.0, 84.0],
         ],
@@ -529,6 +539,33 @@ def shapely_clip(geom_dict, clip_bbox):
     return _normalize_shape(result)
 
 
+def simplify_non_mainland(geom_dict, tol):
+    """Simplify every polygon part except the largest-area one.
+
+    The largest part typically carries the country's shared land borders and is
+    returned verbatim, so those boundaries stay byte-identical to the neighbour's
+    (the topology rule, design doc §4). All other parts are islands bordering only
+    ocean, so a per-part Douglas-Peucker simplification of them cannot desync any
+    neighbour. Returns a normalized GeoJSON geometry dict.
+    """
+    if not HAS_SHAPELY:
+        raise RuntimeError("Shapely required for simplify_islands. Install with: pip install shapely")
+    g = shape(geom_dict)
+    if g.geom_type == "Polygon":
+        return geom_dict  # single part — nothing but the mainland to keep
+    parts = list(g.geoms)
+    mainland = max(parts, key=lambda p: p.area)
+    kept = []
+    for part in parts:
+        if part is mainland:
+            kept.append(part)
+            continue
+        simplified = part.simplify(tol, preserve_topology=True)
+        if not simplified.is_empty:
+            kept.append(simplified)
+    return _normalize_shape(MultiPolygon(kept) if len(kept) > 1 else kept[0])
+
+
 def split_at_latitude(geom_dicts, split_lat):
     """Union the given GeoJSON geometry dicts, then split at a parallel of latitude.
 
@@ -637,6 +674,7 @@ def main():
     exclude_regions = region.get("exclude_regions", [])
     no_clip_ids = region.get("no_clip_ids", set())
     clip_geometry = region.get("clip_geometry", {})
+    simplify_islands = region.get("simplify_islands", {})
     name_overrides = region.get("name_overrides", {})
     id_overrides = region.get("id_overrides", {})
     iso2_overrides = region.get("iso2_overrides", {})
@@ -745,6 +783,12 @@ def main():
                 cg = shapely_clip(cg, clip_geometry[aid])
             except RuntimeError as e:
                 sys.exit(f"  ✗ {aid} — clip_geometry failed: {e}")
+
+        if aid in simplify_islands:
+            try:
+                cg = simplify_non_mainland(cg, simplify_islands[aid])
+            except RuntimeError as e:
+                sys.exit(f"  ✗ {aid} — simplify_islands failed: {e}")
 
         merge_ids = merge_map_units.get(aid, [])
         if merge_ids:
