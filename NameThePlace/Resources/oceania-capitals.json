@@ -56,14 +56,32 @@
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "TON"
-      ]
+      ],
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": -21.28,
+          "maxLatitude": -21.04,
+          "minLongitude": -175.36,
+          "maxLongitude": -175.04
+        },
+        "paddingFraction": 0.1
+      }
     },
     {
       "placeId": "WSM-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "WSM"
-      ]
+      ],
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": -14.05,
+          "maxLatitude": -13.72,
+          "minLongitude": -172.1,
+          "maxLongitude": -171.38
+        },
+        "paddingFraction": 0.1
+      }
     },
     {
       "placeId": "TUV-cap",
@@ -102,7 +120,16 @@
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "NRU"
-      ]
+      ],
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": -0.57,
+          "maxLatitude": -0.47,
+          "minLongitude": 166.9,
+          "maxLongitude": 166.97
+        },
+        "paddingFraction": 0.1
+      }
     },
     {
       "placeId": "MHL-cap",
