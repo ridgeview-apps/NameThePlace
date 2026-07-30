@@ -49,7 +49,7 @@ enum PlaceVisualState {
         switch self {
         case .visitedCorrect: ("checkmark", Color(red: 0.35, green: 0.65, blue: 0.40))
         case .visitedMissed:
-            ("exclamationmark.circle.fill", Color.red)
+            ("xmark", Color.red)
         default: nil
         }
     }
