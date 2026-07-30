@@ -30,6 +30,7 @@ struct MapView: View {
         let _ = camera.center
         let _ = camera.zoomScale
         let _ = camera.trailRevealProgress
+        let _ = camera.travelPlaneProgress
         let routeProjection = makeRouteProjectionContext()
 
         GeometryReader { geo in
@@ -65,7 +66,7 @@ struct MapView: View {
                 TravelPlane(
                     camera: camera,
                     trailCentroids: trailCentroids,
-                    progress: camera.trailRevealProgress,
+                    progress: camera.travelPlaneProgress,
                     routeProjection: routeProjection
                 )
                 .allowsHitTesting(false)
@@ -465,26 +466,17 @@ struct MapView: View {
 private struct TravelPlane: View {
     let camera: CameraState
     let trailCentroids: [Coordinate]
-    let progress: Double
+    let progress: Double?
     let routeProjection: RouteProjectionContext?
 
     var body: some View {
-        if trailCentroids.count >= 2, progress > 0, progress < 1.0 {
+        if let progress, trailCentroids.count >= 2, progress >= 0, progress <= 1.0 {
             let from = trailCentroids[trailCentroids.count - 2]
             let to = trailCentroids[trailCentroids.count - 1]
-            let planeCoord = Coordinate(
-                latitude: from.latitude + (to.latitude - from.latitude) * progress,
-                longitude: camera.interpolateLongitude(
-                    from: from.longitude,
-                    to: to.longitude,
-                    progress: progress
-                )
-            )
+            let planeCoord = interpolatedCoordinate(from: from, to: to, progress: progress)
             let planePoint = projectRouteCopy(planeCoord)
-            let fromPt = projectRouteCopy(from)
-            let toPt = projectRouteCopy(to)
-            let angle = Angle(radians: atan2(toPt.y - fromPt.y, toPt.x - fromPt.x))
-            let opacity = min(1.0, min(progress / 0.12, (1.0 - progress) / 0.03))
+            let angle = travelAngle(from: from, to: to, progress: progress)
+            let opacity = Self.planeOpacity(progress: progress)
             Image(systemName: "airplane")
                 .font(.system(size: 20, weight: .medium))
                 .foregroundStyle(.white)
@@ -493,6 +485,32 @@ private struct TravelPlane: View {
                 .opacity(opacity)
                 .position(planePoint)
         }
+    }
+
+    private static func planeOpacity(progress: Double) -> Double {
+        let fadeIn = min(1.0, progress / 0.16)
+        return max(0.0, fadeIn)
+    }
+
+    private func travelAngle(from: Coordinate, to: Coordinate, progress: Double) -> Angle {
+        let before = interpolatedCoordinate(from: from, to: to, progress: max(0, progress - 0.01))
+        let after = interpolatedCoordinate(from: from, to: to, progress: min(1, progress + 0.01))
+        let beforePt = projectRouteCopy(before)
+        let afterPt = projectRouteCopy(after)
+        return Angle(radians: atan2(afterPt.y - beforePt.y, afterPt.x - beforePt.x))
+    }
+
+    private func interpolatedCoordinate(from: Coordinate, to: Coordinate, progress: Double)
+        -> Coordinate
+    {
+        Coordinate(
+            latitude: from.latitude + (to.latitude - from.latitude) * progress,
+            longitude: camera.interpolateLongitude(
+                from: from.longitude,
+                to: to.longitude,
+                progress: progress
+            )
+        )
     }
 
     private func projectRouteCopy(_ coordinate: Coordinate) -> CGPoint {

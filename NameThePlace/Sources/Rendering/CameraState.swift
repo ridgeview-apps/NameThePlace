@@ -23,6 +23,9 @@ import Observation
     /// node-to-node travel begins and advances to 1 as the camera arrives, so the segment
     /// draws itself in sync with the camera. Always 1 when idle.
     var trailRevealProgress: Double = 1.0
+    /// Position of the animated travel plane along the active route segment. Nil when
+    /// no plane should be drawn, which lets long hops pull back before the plane appears.
+    var travelPlaneProgress: Double?
 
     init(
         center: Coordinate = Coordinate(latitude: 54.0, longitude: 15.0),
@@ -147,6 +150,7 @@ import Observation
         courseStartDuration: Double? = nil
     ) async {
         trailRevealProgress = 0.0
+        travelPlaneProgress = nil
 
         let (endCenter, endZoom) = frameParameters(
             for: arriving,
@@ -189,6 +193,7 @@ import Observation
                 )
                 zoomScale = exp(logStart + (logEnd - logStart) * t)
                 trailRevealProgress = t
+                travelPlaneProgress = t
                 try? await Task.sleep(nanoseconds: 16_000_000)
             }
         } else {
@@ -205,6 +210,7 @@ import Observation
         center = endCenter
         zoomScale = endZoom
         trailRevealProgress = 1.0
+        travelPlaneProgress = nil
         _frameZoom = endZoom
     }
 
@@ -288,6 +294,7 @@ import Observation
                 pullBackEnd: pullBackEnd,
                 widePanEnd: widePanEnd
             )
+            travelPlaneProgress = trailRevealProgress > 0 ? trailRevealProgress : nil
             try? await Task.sleep(nanoseconds: 16_000_000)
         }
     }
@@ -298,14 +305,14 @@ import Observation
         widePanEnd: Double
     ) -> Double {
         if t < pullBackEnd {
-            return 0.12 * Self.easeInOut(t / pullBackEnd)
+            return 0
         }
         if t < widePanEnd {
             let phaseT = Self.easeInOut((t - pullBackEnd) / (widePanEnd - pullBackEnd))
-            return 0.12 + 0.83 * phaseT
+            return 0.92 * phaseT
         }
         let phaseT = Self.easeInOut((t - widePanEnd) / (1 - widePanEnd))
-        return 0.95 + 0.05 * phaseT
+        return 0.92 + 0.08 * phaseT
     }
 
     /// Animates the first course framing from overview to the first node.
