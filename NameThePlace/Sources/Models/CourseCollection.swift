@@ -63,6 +63,16 @@ struct CourseCollection: Identifiable, Hashable {
             ]
         ),
         CourseCollection(
+            id: "oceania",
+            title: "Oceania",
+            symbol: "globe.asia.australia.fill",
+            subtitle: "Countries & Capitals",
+            courses: [
+                CourseEntry(resource: "oceania-countries", isPremium: false),
+                CourseEntry(resource: "oceania-capitals", isPremium: false)
+            ]
+        ),
+        CourseCollection(
             id: "north-america",
             title: "North America",
             symbol: "globe.americas.fill",

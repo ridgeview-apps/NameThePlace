@@ -29,7 +29,7 @@ Usage (run from project root):
 Requires the uv virtual environment in Scripts/python/.venv (created by running
 `uv sync` inside Scripts/python/ once). Shapely is declared in pyproject.toml.
 
-Regions: europe, south-america
+Regions: europe, north-america, asia, africa, south-america, oceania
 
 After running, review labelAnchor values (sourced from Natural Earth LABEL_X/
 LABEL_Y) and adjust manually for any that look off. Re-running will overwrite.
@@ -324,6 +324,53 @@ REGIONS = {
             [-82.0, -56.0, -34.0, 13.0],  # South American mainland
         ],
     },
+    "oceania": {
+        "output": "../../NameThePlace/Resources/oceania-places.geojson",
+        "adm0_ids": [
+            # Australasia / Melanesia
+            "AUS", "NZL", "PNG", "SLB", "VUT", "FJI",
+            # Polynesia
+            "TON", "WSM", "TUV", "KIR",
+            # Micronesia
+            "NRU", "MHL", "FSM", "PLW",
+        ],
+        "include_capitals": True,
+        "cap_name_overrides": {
+            "NZL": "Wellington",
+        },
+        # Pacific island capitals are clustered around small landmasses; lift labels
+        # away from country labels where the default below placement can collide.
+        "cap_label_dir": {
+            "FJI": "above",
+            "TON": "above",
+            "WSM": "above",
+            "TUV": "above",
+            "KIR": "above",
+            "NRU": "above",
+            "MHL": "above",
+            "FSM": "above",
+            "PLW": "above",
+        },
+        "label_anchor_overrides": {
+            "NZL": [176.6102, -38.0081],
+            "TUV": [179.2067, -8.5004],
+            "KIR": [173.1043, 1.3611],
+            "NRU": [166.934, -0.5228],
+            "MHL": [171.6536, 7.0132],
+            "FSM": [158.185, 6.8875],
+            "PLW": [134.6242, 7.5006],
+        },
+        "clip_geometry": {
+            # Natural Earth's NZL feature includes remote Pacific islands near 172°W,
+            # which inflates the bbox to near-world width and makes the course camera
+            # frame New Zealand from far too high. Keep the main NZ landmass region.
+            "NZL": [165.0, -48.0, 180.0, -33.0],
+        },
+        "clip_regions": [
+            [110.0, -50.0, 180.0, 10.0],
+            [-180.0, -30.0, -130.0, 10.0],
+        ],
+    },
 }
 
 # ISO 3166-1 alpha-2 overrides for countries where Natural Earth ISO_A2 = -99.
@@ -378,6 +425,18 @@ MANUAL_CAPITALS = {
     "TZA": {"name": "Dodoma",      "lon":  35.7396, "lat":  -6.1722},
     # Benin: NE uses Cotonou (de facto); Porto-Novo is the constitutional capital.
     "BEN": {"name": "Porto-Novo",  "lon":   2.6289, "lat":   6.3654},
+    # Oceania island nations are often absent or inconsistently classified in NE.
+    "FJI": {"name": "Suva",          "lon":  178.4501, "lat": -18.1416},
+    "SLB": {"name": "Honiara",       "lon":  159.9729, "lat":  -9.4456},
+    "VUT": {"name": "Port Vila",     "lon":  168.3273, "lat": -17.7333},
+    "TON": {"name": "Nukuʻalofa",    "lon": -175.2049, "lat": -21.1394},
+    "WSM": {"name": "Apia",          "lon": -171.7514, "lat": -13.8333},
+    "TUV": {"name": "Funafuti",      "lon":  179.1942, "lat":  -8.5211},
+    "KIR": {"name": "South Tarawa",  "lon":  172.9791, "lat":   1.4518},
+    "NRU": {"name": "Yaren",         "lon":  166.9211, "lat":  -0.5477},
+    "MHL": {"name": "Majuro",        "lon":  171.3803, "lat":   7.1164},
+    "FSM": {"name": "Palikir",       "lon":  158.1850, "lat":   6.9178},
+    "PLW": {"name": "Ngerulmud",     "lon":  134.6242, "lat":   7.5006},
 }
 
 

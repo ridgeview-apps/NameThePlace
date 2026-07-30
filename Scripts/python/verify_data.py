@@ -47,6 +47,7 @@ COURSE_PAIRS = [
     ("asia-countries", "asia-capitals", "mcqCountryName", "mcqCapitalName", "-cap"),
     ("europe-countries", "europe-capitals", "mcqCountryName", "mcqCapitalName", "-cap"),
     ("north-america-countries", "north-america-capitals", "mcqCountryName", "mcqCapitalName", "-cap"),
+    ("oceania-countries", "oceania-capitals", "mcqCountryName", "mcqCapitalName", "-cap"),
     ("south-america-countries", "south-america-capitals", "mcqCountryName", "mcqCapitalName", "-cap"),
     ("us-states", "us-state-capitals", "mcqStateName", "mcqStateCapitalName", "-CAP"),
 ]

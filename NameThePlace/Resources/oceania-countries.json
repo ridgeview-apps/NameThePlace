@@ -1,0 +1,68 @@
+{
+  "id": "oceania-countries-v1",
+  "title": "Oceania Countries",
+  "directionLabels": {
+    "forward": "West → East",
+    "backward": "East → West"
+  },
+  "region": "oceania",
+  "placesResource": "oceania-places",
+  "nodes": [
+    {
+      "placeId": "AUS",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "NZL",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "PNG",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "SLB",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "VUT",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "FJI",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "TON",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "WSM",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "TUV",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "KIR",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "NRU",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "MHL",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "FSM",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "PLW",
+      "questionType": "mcqCountryName"
+    }
+  ]
+}

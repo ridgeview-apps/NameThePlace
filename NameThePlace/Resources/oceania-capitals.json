@@ -1,0 +1,111 @@
+{
+  "id": "oceania-capitals-v1",
+  "title": "Oceania Capitals",
+  "directionLabels": {
+    "forward": "West → East",
+    "backward": "East → West"
+  },
+  "region": "oceania",
+  "placesResource": "oceania-places",
+  "showContextLabels": true,
+  "nodes": [
+    {
+      "placeId": "AUS-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "AUS"
+      ]
+    },
+    {
+      "placeId": "NZL-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "NZL"
+      ]
+    },
+    {
+      "placeId": "PNG-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "PNG"
+      ]
+    },
+    {
+      "placeId": "SLB-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "SLB"
+      ]
+    },
+    {
+      "placeId": "VUT-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "VUT"
+      ]
+    },
+    {
+      "placeId": "FJI-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "FJI"
+      ]
+    },
+    {
+      "placeId": "TON-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "TON"
+      ]
+    },
+    {
+      "placeId": "WSM-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "WSM"
+      ]
+    },
+    {
+      "placeId": "TUV-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "TUV"
+      ]
+    },
+    {
+      "placeId": "KIR-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "KIR"
+      ]
+    },
+    {
+      "placeId": "NRU-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "NRU"
+      ]
+    },
+    {
+      "placeId": "MHL-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "MHL"
+      ]
+    },
+    {
+      "placeId": "FSM-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "FSM"
+      ]
+    },
+    {
+      "placeId": "PLW-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "PLW"
+      ]
+    }
+  ]
+}

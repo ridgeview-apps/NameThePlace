@@ -24,16 +24,16 @@ Core gameplay loop is complete and validated. Courses shipped (see `CourseCollec
 - **Africa**: Countries + Capitals
 - **South America**: Countries (13, incl. French Guiana) + Capitals
 - **North America**: Countries (23 sovereign states: mainland, Central America, Caribbean) + Capitals, plus US States + US State Capitals (premium)
+- **Oceania**: Countries (14 sovereign states) + Capitals
 
 The rendering stack, camera transitions, trail reveal, pulse/glow animations, and MCQ panel are all working. SwiftData persistence is in place — best score per course is stored in `CourseRecord` and displayed in `CourseSelectView`.
 
-Active areas of development: Oceania coverage, flag rendering on visited labels (data model ready, render layer deferred — §18), localization (§19).
+Active areas of development: flag rendering on visited labels (data model ready, render layer deferred — §18), localization (§19).
 
 ## Pending tasks (priority order)
 
-1. Countries & Capitals — Oceania
-2. Flag rendering on visited labels (§18)
-3. Localization (§19)
+1. Flag rendering on visited labels (§18)
+2. Localization (§19)
 
 ## Architectural decisions (already made — do not relitigate)
 
@@ -65,7 +65,7 @@ Regenerate a region (run from repo root):
 ```
 uv run --project Scripts/python python Scripts/python/generate-country-places.py <region>
 ```
-Regions: `europe`, `north-america`, `asia`, `africa`, `south-america`.
+Regions: `europe`, `north-america`, `asia`, `africa`, `south-america`, `oceania`.
 
 Natural Earth is pinned per script to `NE_REF = "v5.1.2"` so regeneration is deterministic — bump it deliberately, then regenerate and commit the resulting data.
 
