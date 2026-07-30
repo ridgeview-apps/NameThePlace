@@ -287,7 +287,7 @@
         "name": "Banjul",
         "kind": "capital",
         "centroid": [-16.5917, 13.4539],
-        "bbox": [-19.5917, 10.4539, -13.5917, 16.4539],
+        "bbox": [-16.824805, 13.06416, -13.826709, 13.812109],
         "subtitle": "Gambia",
         "isoAlpha2": "GM"
       },
@@ -338,7 +338,7 @@
         "name": "Bissau",
         "kind": "capital",
         "centroid": [-15.5984, 11.865],
-        "bbox": [-18.5984, 8.865, -12.5984, 14.865],
+        "bbox": [-16.711816, 10.940137, -13.673535, 12.679932],
         "subtitle": "Guinea-Bissau",
         "isoAlpha2": "GW"
       },
@@ -405,7 +405,7 @@
         "name": "Freetown",
         "kind": "capital",
         "centroid": [-13.2362, 8.472],
-        "bbox": [-16.2362, 5.472, -10.2362, 11.472],
+        "bbox": [-13.292676, 6.906543, -10.283203, 9.996533],
         "subtitle": "Sierra Leone",
         "isoAlpha2": "SL"
       },
@@ -436,7 +436,7 @@
         "name": "Monrovia",
         "kind": "capital",
         "centroid": [-10.7997, 6.3146],
-        "bbox": [-13.7997, 3.3146, -7.7997, 9.3146],
+        "bbox": [-11.50752, 4.351318, -7.399902, 8.537695],
         "subtitle": "Liberia",
         "isoAlpha2": "LR"
       },
@@ -565,7 +565,7 @@
         "name": "Lomé",
         "kind": "capital",
         "centroid": [1.2208, 6.1339],
-        "bbox": [-1.7792, 3.1339, 4.2208, 9.1339],
+        "bbox": [-0.090186, 6.089404, 1.77793, 11.115625],
         "subtitle": "Togo",
         "isoAlpha2": "TG"
       },
@@ -916,7 +916,7 @@
         "name": "Malabo",
         "kind": "capital",
         "centroid": [8.7832, 3.7504],
-        "bbox": [5.7832, 0.7504, 11.7832, 6.7504],
+        "bbox": [8.434277, 0.960107, 11.335352, 3.758301],
         "subtitle": "Equatorial Guinea",
         "isoAlpha2": "GQ"
       },
@@ -952,7 +952,7 @@
         "name": "São Tomé",
         "kind": "capital",
         "centroid": [6.7273, 0.3365],
-        "bbox": [3.7273, -2.6635, 9.7273, 3.3365],
+        "bbox": [6.468164, 0.047363, 7.452344, 1.699121],
         "subtitle": "São Tomé and Principe",
         "isoAlpha2": "ST"
       },
@@ -1151,7 +1151,7 @@
         "name": "Djibouti",
         "kind": "capital",
         "centroid": [43.148, 11.595],
-        "bbox": [40.148, 8.595, 46.148, 14.595],
+        "bbox": [41.764648, 10.941016, 43.409766, 12.708594],
         "subtitle": "Djibouti",
         "isoAlpha2": "DJ"
       },
@@ -1213,7 +1213,7 @@
         "name": "Kampala",
         "kind": "capital",
         "centroid": [32.5814, 0.3186],
-        "bbox": [29.5814, -2.6814, 35.5814, 3.3186],
+        "bbox": [29.561914, -1.469922, 34.978223, 4.220215],
         "subtitle": "Uganda",
         "isoAlpha2": "UG"
       },
@@ -1244,7 +1244,7 @@
         "name": "Kigali",
         "kind": "capital",
         "centroid": [30.0586, -1.9516],
-        "bbox": [27.0586, -4.9516, 33.0586, 1.0484],
+        "bbox": [28.857617, -2.808594, 30.876563, -1.063086],
         "subtitle": "Rwanda",
         "isoAlpha2": "RW"
       },
@@ -1275,7 +1275,7 @@
         "name": "Gitega",
         "kind": "capital",
         "centroid": [29.9247, -3.4271],
-        "bbox": [26.9247, -6.4271, 32.9247, -0.4271],
+        "bbox": [29.01416, -4.455859, 30.811426, -2.312988],
         "subtitle": "Burundi",
         "isoAlpha2": "BI"
       },
@@ -1612,7 +1612,7 @@
         "name": "Maseru",
         "kind": "capital",
         "centroid": [27.4833, -29.3167],
-        "bbox": [24.4833, -32.3167, 30.4833, -26.3167],
+        "bbox": [27.051758, -30.642285, 29.390723, -28.581738],
         "subtitle": "Lesotho",
         "isoAlpha2": "LS"
       },
@@ -1643,7 +1643,7 @@
         "name": "Mbabane",
         "kind": "capital",
         "centroid": [31.1333, -26.3167],
-        "bbox": [28.1333, -29.3167, 34.1333, -23.3167],
+        "bbox": [30.7875, -27.309961, 32.112891, -25.742969],
         "subtitle": "eSwatini",
         "isoAlpha2": "SZ"
       },
@@ -1697,7 +1697,7 @@
         "name": "Praia",
         "kind": "capital",
         "centroid": [-23.5133, 14.9315],
-        "bbox": [-26.5133, 11.9315, -20.5133, 17.9315],
+        "bbox": [-25.341553, 14.818213, -22.681885, 17.193652],
         "subtitle": "Cabo Verde",
         "isoAlpha2": "CV"
       },
@@ -1775,7 +1775,7 @@
         "name": "Moroni",
         "kind": "capital",
         "centroid": [43.2551, -11.7022],
-        "bbox": [40.2551, -14.7022, 46.2551, -8.7022],
+        "bbox": [43.22666, -12.368262, 44.526758, -11.368457],
         "subtitle": "Comoros",
         "isoAlpha2": "KM"
       },
@@ -1806,7 +1806,7 @@
         "name": "Victoria",
         "kind": "capital",
         "centroid": [55.4513, -4.6191],
-        "bbox": [52.4513, -7.6191, 58.4513, -1.6191],
+        "bbox": [55.383398, -4.785547, 55.542969, -4.558789],
         "subtitle": "Seychelles",
         "isoAlpha2": "SC"
       },
@@ -1837,7 +1837,7 @@
         "name": "Port Louis",
         "kind": "capital",
         "centroid": [57.4989, -20.1654],
-        "bbox": [54.4989, -23.1654, 60.4989, -17.1654],
+        "bbox": [57.317676, -20.513184, 57.791992, -19.989941],
         "subtitle": "Mauritius",
         "isoAlpha2": "MU"
       },

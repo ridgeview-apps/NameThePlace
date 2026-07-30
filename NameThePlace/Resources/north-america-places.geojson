@@ -773,7 +773,7 @@
         "name": "Guatemala City",
         "kind": "capital",
         "centroid": [-90.5289, 14.6231],
-        "bbox": [-93.5289, 11.6231, -87.5289, 17.6231],
+        "bbox": [-92.235156, 13.736523, -88.22832, 17.816406],
         "subtitle": "Guatemala",
         "isoAlpha2": "GT"
       },
@@ -812,7 +812,7 @@
         "name": "Belmopan",
         "kind": "capital",
         "centroid": [-88.7671, 17.252],
-        "bbox": [-91.7671, 14.252, -85.7671, 20.252],
+        "bbox": [-89.2375, 15.888672, -87.788623, 18.482324],
         "subtitle": "Belize",
         "isoAlpha2": "BZ"
       },
@@ -883,7 +883,7 @@
         "name": "San Salvador",
         "kind": "capital",
         "centroid": [-89.205, 13.7119],
-        "bbox": [-92.205, 10.7119, -86.205, 16.7119],
+        "bbox": [-90.105908, 13.164014, -87.715332, 14.431104],
         "subtitle": "El Salvador",
         "isoAlpha2": "SV"
       },
@@ -914,7 +914,7 @@
         "name": "Managua",
         "kind": "capital",
         "centroid": [-86.2704, 12.155],
-        "bbox": [-89.2704, 9.155, -83.2704, 15.155],
+        "bbox": [-87.670166, 10.735352, -83.15752, 15.008057],
         "subtitle": "Nicaragua",
         "isoAlpha2": "NI"
       },
@@ -945,7 +945,7 @@
         "name": "San José",
         "kind": "capital",
         "centroid": [-84.086, 9.937],
-        "bbox": [-87.086, 6.937, -81.086, 12.937],
+        "bbox": [-85.908008, 8.070654, -82.563574, 11.189453],
         "subtitle": "Costa Rica",
         "isoAlpha2": "CR"
       },
@@ -990,7 +990,7 @@
         "name": "Panama City",
         "kind": "capital",
         "centroid": [-79.535, 8.97],
-        "bbox": [-82.535, 5.97, -76.535, 11.97],
+        "bbox": [-83.027344, 7.220068, -77.195996, 9.597852],
         "subtitle": "Panama",
         "isoAlpha2": "PA"
       },
@@ -1072,7 +1072,7 @@
         "name": "Kingston",
         "kind": "capital",
         "centroid": [-76.7674, 17.9771],
-        "bbox": [-79.7674, 14.9771, -73.7674, 20.9771],
+        "bbox": [-78.339502, 17.714941, -76.210791, 18.522217],
         "subtitle": "Jamaica",
         "isoAlpha2": "JM"
       },
@@ -1111,7 +1111,7 @@
         "name": "Port-au-Prince",
         "kind": "capital",
         "centroid": [-72.338, 18.543],
-        "bbox": [-75.338, 15.543, -69.338, 21.543],
+        "bbox": [-74.478125, 18.03916, -71.645312, 20.093652],
         "subtitle": "Haiti",
         "isoAlpha2": "HT"
       },
@@ -1142,7 +1142,7 @@
         "name": "Santo Domingo",
         "kind": "capital",
         "centroid": [-69.902, 18.472],
-        "bbox": [-72.902, 15.472, -66.902, 21.472],
+        "bbox": [-72.000391, 17.635596, -68.33916, 19.913965],
         "subtitle": "Dominican Republic",
         "isoAlpha2": "DO"
       },
@@ -1253,7 +1253,7 @@
         "name": "Saint John's",
         "kind": "capital",
         "centroid": [-61.8456, 17.1175],
-        "bbox": [-64.8456, 14.1175, -58.8456, 20.1175],
+        "bbox": [-61.887109, 16.997168, -61.686035, 17.714062],
         "subtitle": "Antigua and Barbuda",
         "isoAlpha2": "AG"
       },
@@ -1289,7 +1289,7 @@
         "name": "Basseterre",
         "kind": "capital",
         "centroid": [-62.7196, 17.2968],
-        "bbox": [-65.7196, 14.2968, -59.7196, 20.2968],
+        "bbox": [-62.840479, 17.100586, -62.532227, 17.402588],
         "subtitle": "Saint Kitts and Nevis",
         "isoAlpha2": "KN"
       },
@@ -1320,7 +1320,7 @@
         "name": "Roseau",
         "kind": "capital",
         "centroid": [-61.3881, 15.3017],
-        "bbox": [-64.3881, 12.3017, -58.3881, 18.3017],
+        "bbox": [-61.481152, 15.227295, -61.251074, 15.633105],
         "subtitle": "Dominica",
         "isoAlpha2": "DM"
       },
@@ -1351,7 +1351,7 @@
         "name": "Castries",
         "kind": "capital",
         "centroid": [-60.9875, 14.0101],
-        "bbox": [-63.9875, 11.0101, -57.9875, 17.0101],
+        "bbox": [-61.073145, 13.717578, -60.886768, 14.093359],
         "subtitle": "Saint Lucia",
         "isoAlpha2": "LC"
       },
@@ -1382,7 +1382,7 @@
         "name": "Bridgetown",
         "kind": "capital",
         "centroid": [-59.6167, 13.0975],
-        "bbox": [-62.6167, 10.0975, -56.6167, 16.0975],
+        "bbox": [-59.64668, 13.062207, -59.427637, 13.317676],
         "subtitle": "Barbados",
         "isoAlpha2": "BB"
       },
@@ -1421,7 +1421,7 @@
         "name": "Kingstown",
         "kind": "capital",
         "centroid": [-61.2248, 13.16],
-        "bbox": [-64.2248, 10.16, -58.2248, 16.16],
+        "bbox": [-61.353516, 12.694727, -61.124023, 13.35874],
         "subtitle": "Saint Vincent and the Grenadines",
         "isoAlpha2": "VC"
       },
@@ -1452,7 +1452,7 @@
         "name": "Saint George's",
         "kind": "capital",
         "centroid": [-61.7488, 12.0561],
-        "bbox": [-64.7488, 9.0561, -58.7488, 15.0561],
+        "bbox": [-61.782178, 12.008447, -61.607031, 12.237012],
         "subtitle": "Grenada",
         "isoAlpha2": "GD"
       },
@@ -1488,7 +1488,7 @@
         "name": "Port-of-Spain",
         "kind": "capital",
         "centroid": [-61.517, 10.652],
-        "bbox": [-64.517, 7.652, -58.517, 13.652],
+        "bbox": [-61.906104, 10.064648, -60.525488, 11.325391],
         "subtitle": "Trinidad and Tobago",
         "isoAlpha2": "TT"
       },

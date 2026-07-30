@@ -605,7 +605,7 @@
         "name": "Nukuʻalofa",
         "kind": "capital",
         "centroid": [-175.2049, -21.1394],
-        "bbox": [-178.2049, -24.1394, -172.2049, -18.1394],
+        "bbox": [-175.362354, -21.450586, -173.921875, -18.565332],
         "subtitle": "Tonga",
         "isoAlpha2": "TO",
         "labelDirection": "above"
@@ -642,7 +642,7 @@
         "name": "Apia",
         "kind": "capital",
         "centroid": [-171.7514, -13.8333],
-        "bbox": [-174.7514, -16.8333, -168.7514, -10.8333],
+        "bbox": [-172.778516, -14.047266, -171.449561, -13.465234],
         "subtitle": "Samoa",
         "isoAlpha2": "WS",
         "labelDirection": "above"
@@ -674,7 +674,7 @@
         "name": "Funafuti",
         "kind": "capital",
         "centroid": [179.2067, -8.5004],
-        "bbox": [176.2067, -11.5004, 182.2067, -5.5004],
+        "bbox": [179.195703, -8.534961, 179.216602, -8.466309],
         "subtitle": "Tuvalu",
         "isoAlpha2": "TV",
         "labelDirection": "above"
@@ -794,7 +794,7 @@
         "name": "Yaren",
         "kind": "capital",
         "centroid": [166.9211, -0.5477],
-        "bbox": [163.9211, -3.5477, 169.9211, 2.4523],
+        "bbox": [166.907031, -0.550781, 166.958398, -0.489355],
         "subtitle": "Nauru",
         "isoAlpha2": "NR",
         "labelDirection": "above"
@@ -837,7 +837,7 @@
         "name": "Majuro",
         "kind": "capital",
         "centroid": [171.3803, 7.1164],
-        "bbox": [168.3803, 4.1164, 174.3803, 10.1164],
+        "bbox": [168.675098, 5.799805, 171.756836, 7.33623],
         "subtitle": "Marshall Islands",
         "isoAlpha2": "MH",
         "labelDirection": "above"
@@ -920,7 +920,7 @@
         "name": "Ngerulmud",
         "kind": "capital",
         "centroid": [134.6242, 7.5006],
-        "bbox": [131.6242, 4.5006, 137.6242, 10.5006],
+        "bbox": [131.134961, 3.021875, 134.65957, 7.712109],
         "subtitle": "Palau",
         "isoAlpha2": "PW",
         "labelDirection": "above"

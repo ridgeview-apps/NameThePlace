@@ -375,7 +375,7 @@
         "name": "Cayenne",
         "kind": "capital",
         "centroid": [-52.3333, 4.9333],
-        "bbox": [-55.3333, 1.9333, -49.3333, 7.9333],
+        "bbox": [-54.61626, 2.121045, -51.652539, 5.782227],
         "subtitle": "French Guiana",
         "isoAlpha2": "GF"
       },
@@ -499,7 +499,7 @@
         "name": "Paramaribo",
         "kind": "capital",
         "centroid": [-55.167, 5.835],
-        "bbox": [-58.167, 2.835, -52.167, 8.835],
+        "bbox": [-58.054492, 1.842236, -53.990479, 5.993457],
         "subtitle": "Suriname",
         "isoAlpha2": "SR"
       },
@@ -530,7 +530,7 @@
         "name": "Montevideo",
         "kind": "capital",
         "centroid": [-56.173, -34.8561],
-        "bbox": [-59.173, -37.8561, -53.173, -31.8561],
+        "bbox": [-58.438135, -34.932813, -53.125586, -30.101074],
         "subtitle": "Uruguay",
         "isoAlpha2": "UY"
       },

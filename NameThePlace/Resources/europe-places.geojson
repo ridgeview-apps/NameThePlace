@@ -62,7 +62,7 @@
         "name": "Dublin",
         "kind": "capital",
         "centroid": [-6.2509, 53.335],
-        "bbox": [-9.2509, 50.335, -3.2509, 56.335],
+        "bbox": [-10.390234, 51.47373, -6.027393, 55.36582],
         "subtitle": "Ireland",
         "isoAlpha2": "IE"
       },
@@ -192,7 +192,7 @@
         "name": "Lisbon",
         "kind": "capital",
         "centroid": [-9.1468, 38.7247],
-        "bbox": [-12.1468, 35.7247, -6.1468, 41.7247],
+        "bbox": [-9.479736, 37.00542, -6.2125, 42.137402],
         "subtitle": "Portugal",
         "isoAlpha2": "PT"
       },
@@ -268,7 +268,7 @@
         "name": "Andorra la Vella",
         "kind": "capital",
         "centroid": [1.5165, 42.5],
-        "bbox": [-1.4835, 39.5, 4.5165, 45.5],
+        "bbox": [1.414844, 42.434473, 1.740234, 42.642725],
         "subtitle": "Andorra",
         "isoAlpha2": "AD"
       },
@@ -338,7 +338,7 @@
         "name": "Monaco",
         "kind": "capital",
         "centroid": [7.4069, 43.7396],
-        "bbox": [4.4069, 40.7396, 10.4069, 46.7396],
+        "bbox": [7.377734, 43.731738, 7.438672, 43.770898],
         "subtitle": "Monaco",
         "isoAlpha2": "MC"
       },
@@ -369,7 +369,7 @@
         "name": "Luxembourg City",
         "kind": "capital",
         "centroid": [6.13, 49.6117],
-        "bbox": [3.13, 46.6117, 9.13, 52.6117],
+        "bbox": [5.725, 49.445459, 6.49375, 50.167187],
         "subtitle": "Luxembourg",
         "isoAlpha2": "LU"
       },
@@ -400,7 +400,7 @@
         "name": "Brussels",
         "kind": "capital",
         "centroid": [4.3314, 50.8353],
-        "bbox": [1.3314, 47.8353, 7.3314, 53.8353],
+        "bbox": [2.524902, 49.510889, 6.364453, 51.491113],
         "subtitle": "Belgium",
         "isoAlpha2": "BE"
       },
@@ -457,7 +457,7 @@
         "name": "Amsterdam",
         "kind": "capital",
         "centroid": [4.9147, 52.3519],
-        "bbox": [1.9147, 49.3519, 7.9147, 55.3519],
+        "bbox": [3.350098, 50.750439, 7.197266, 53.625488],
         "subtitle": "Netherlands",
         "isoAlpha2": "NL"
       },
@@ -536,7 +536,7 @@
         "name": "Vaduz",
         "kind": "capital",
         "centroid": [9.5167, 47.1337],
-        "bbox": [6.5167, 44.1337, 12.5167, 50.1337],
+        "bbox": [9.479492, 47.057373, 9.610547, 47.270752],
         "subtitle": "Liechtenstein",
         "isoAlpha2": "LI"
       },
@@ -567,7 +567,7 @@
         "name": "Bern",
         "kind": "capital",
         "centroid": [7.467, 46.9167],
-        "bbox": [4.467, 43.9167, 10.467, 49.9167],
+        "bbox": [5.97002, 45.830029, 10.45459, 47.775635],
         "subtitle": "Switzerland",
         "isoAlpha2": "CH"
       },
@@ -686,7 +686,7 @@
         "name": "San Marino",
         "kind": "capital",
         "centroid": [12.4418, 43.9361],
-        "bbox": [9.4418, 40.9361, 15.4418, 46.9361],
+        "bbox": [12.396875, 43.894092, 12.514648, 43.989746],
         "subtitle": "San Marino",
         "isoAlpha2": "SM"
       },
@@ -740,7 +740,7 @@
         "name": "Valletta",
         "kind": "capital",
         "centroid": [14.5147, 35.8997],
-        "bbox": [11.5147, 32.8997, 17.5147, 38.8997],
+        "bbox": [14.180371, 35.820215, 14.566211, 36.075781],
         "subtitle": "Malta",
         "isoAlpha2": "MT"
       },
@@ -921,7 +921,7 @@
         "name": "Nicosia",
         "kind": "capital",
         "centroid": [33.3666, 35.1667],
-        "bbox": [30.3666, 32.1667, 36.3666, 38.1667],
+        "bbox": [32.300977, 34.56958, 34.050195, 35.182666],
         "subtitle": "Cyprus",
         "isoAlpha2": "CY"
       },
@@ -952,7 +952,7 @@
         "name": "Tirana",
         "kind": "capital",
         "centroid": [19.8189, 41.3275],
-        "bbox": [16.8189, 38.3275, 22.8189, 44.3275],
+        "bbox": [19.280664, 39.653516, 21.031055, 42.647949],
         "subtitle": "Albania",
         "isoAlpha2": "AL"
       },
@@ -983,7 +983,7 @@
         "name": "Podgorica",
         "kind": "capital",
         "centroid": [19.2663, 42.466],
-        "bbox": [16.2663, 39.466, 22.2663, 45.466],
+        "bbox": [18.436328, 41.869092, 20.347656, 43.542334],
         "subtitle": "Montenegro",
         "isoAlpha2": "ME"
       },
@@ -1014,7 +1014,7 @@
         "name": "Pristina",
         "kind": "capital",
         "centroid": [21.166, 42.6667],
-        "bbox": [18.166, 39.6667, 24.166, 45.6667],
+        "bbox": [20.029492, 41.853809, 21.75293, 43.261084],
         "subtitle": "Kosovo",
         "isoAlpha2": "XK"
       },
@@ -1045,7 +1045,7 @@
         "name": "Skopje",
         "kind": "capital",
         "centroid": [21.4335, 42.0],
-        "bbox": [18.4335, 39.0, 24.4335, 45.0],
+        "bbox": [20.448633, 40.849902, 23.005664, 42.358154],
         "subtitle": "North Macedonia",
         "isoAlpha2": "MK"
       },
@@ -1107,7 +1107,7 @@
         "name": "Belgrade",
         "kind": "capital",
         "centroid": [20.466, 44.8206],
-        "bbox": [17.466, 41.8206, 23.466, 47.8206],
+        "bbox": [18.839063, 42.242139, 22.976855, 46.169189],
         "subtitle": "Republic of Serbia",
         "isoAlpha2": "RS"
       },
@@ -1138,7 +1138,7 @@
         "name": "Sarajevo",
         "kind": "capital",
         "centroid": [18.383, 43.85],
-        "bbox": [15.383, 40.85, 21.383, 46.85],
+        "bbox": [15.736621, 42.559717, 19.583789, 45.276562],
         "subtitle": "Bosnia and Herzegovina",
         "isoAlpha2": "BA"
       },
@@ -1207,7 +1207,7 @@
         "name": "Zagreb",
         "kind": "capital",
         "centroid": [16.0, 45.8],
-        "bbox": [13.0, 42.8, 19.0, 48.8],
+        "bbox": [13.517188, 42.43291, 19.400977, 46.534619],
         "subtitle": "Croatia",
         "isoAlpha2": "HR"
       },
@@ -1238,7 +1238,7 @@
         "name": "Ljubljana",
         "kind": "capital",
         "centroid": [14.515, 46.0553],
-        "bbox": [11.515, 43.0553, 17.515, 49.0553],
+        "bbox": [13.378223, 45.428369, 16.516211, 46.863281],
         "subtitle": "Slovenia",
         "isoAlpha2": "SI"
       },
@@ -1331,7 +1331,7 @@
         "name": "Chișinău",
         "kind": "capital",
         "centroid": [28.8577, 47.005],
-        "bbox": [25.8577, 44.005, 31.8577, 50.005],
+        "bbox": [26.618945, 45.450439, 30.131055, 48.477734],
         "subtitle": "Moldova",
         "isoAlpha2": "MD"
       },
@@ -1585,7 +1585,7 @@
         "name": "Vilnius",
         "kind": "capital",
         "centroid": [25.3166, 54.6834],
-        "bbox": [22.3166, 51.6834, 28.3166, 57.6834],
+        "bbox": [20.899805, 53.892969, 26.775684, 56.411182],
         "subtitle": "Lithuania",
         "isoAlpha2": "LT"
       },
@@ -1984,7 +1984,7 @@
         "name": "Bratislava",
         "kind": "capital",
         "centroid": [17.117, 48.15],
-        "bbox": [14.117, 45.15, 20.117, 51.15],
+        "bbox": [16.862695, 47.763428, 22.538672, 49.597705],
         "subtitle": "Slovakia",
         "isoAlpha2": "SK",
         "labelDirection": "right"

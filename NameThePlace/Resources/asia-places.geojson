@@ -102,7 +102,7 @@
         "name": "Yerevan",
         "kind": "capital",
         "centroid": [44.5116, 40.1831],
-        "bbox": [41.5116, 37.1831, 47.5116, 43.1831],
+        "bbox": [43.439453, 38.869043, 46.584766, 41.290967],
         "subtitle": "Armenia",
         "isoAlpha2": "AM"
       },
@@ -142,7 +142,7 @@
         "name": "Baku",
         "kind": "capital",
         "centroid": [49.8603, 40.3972],
-        "bbox": [46.8603, 37.3972, 52.8603, 43.3972],
+        "bbox": [44.768262, 38.39873, 50.365918, 41.890967],
         "subtitle": "Azerbaijan",
         "isoAlpha2": "AZ"
       },
@@ -204,7 +204,7 @@
         "name": "Beirut",
         "kind": "capital",
         "centroid": [35.5078, 33.8739],
-        "bbox": [32.5078, 30.8739, 38.5078, 36.8739],
+        "bbox": [35.108594, 33.075684, 36.584961, 34.678711],
         "subtitle": "Lebanon",
         "isoAlpha2": "LB"
       },
@@ -235,7 +235,7 @@
         "name": "Jerusalem",
         "kind": "capital",
         "centroid": [35.216, 31.7683],
-        "bbox": [32.216, 28.7683, 38.216, 34.7683],
+        "bbox": [34.245313, 29.477344, 35.887977, 33.415674],
         "subtitle": "Israel",
         "isoAlpha2": "IL"
       },
@@ -271,7 +271,7 @@
         "name": "Ramallah",
         "kind": "capital",
         "centroid": [35.2004, 31.9044],
-        "bbox": [32.2004, 28.9044, 38.2004, 34.9044],
+        "bbox": [34.198145, 31.208301, 35.57207, 32.534424],
         "subtitle": "Palestine",
         "isoAlpha2": "PS",
         "labelDirection": "above"
@@ -303,7 +303,7 @@
         "name": "Amman",
         "kind": "capital",
         "centroid": [35.9314, 31.952],
-        "bbox": [32.9314, 28.952, 38.9314, 34.952],
+        "bbox": [34.950781, 29.190479, 39.292773, 33.372217],
         "subtitle": "Jordan",
         "isoAlpha2": "JO"
       },
@@ -545,7 +545,7 @@
         "name": "Abu Dhabi",
         "kind": "capital",
         "centroid": [54.3666, 24.4667],
-        "bbox": [51.3666, 21.4667, 57.3666, 27.4667],
+        "bbox": [51.568359, 22.621484, 56.387988, 26.068164],
         "subtitle": "United Arab Emirates",
         "isoAlpha2": "AE"
       },
@@ -576,7 +576,7 @@
         "name": "Doha",
         "kind": "capital",
         "centroid": [51.533, 25.2866],
-        "bbox": [48.533, 22.2866, 54.533, 28.2866],
+        "bbox": [50.75459, 24.564648, 51.608887, 26.153271],
         "subtitle": "Qatar",
         "isoAlpha2": "QA"
       },
@@ -607,7 +607,7 @@
         "name": "Manama",
         "kind": "capital",
         "centroid": [50.5831, 26.2361],
-        "bbox": [47.5831, 23.2361, 53.5831, 29.2361],
+        "bbox": [50.452441, 25.806787, 50.61748, 26.246436],
         "subtitle": "Bahrain",
         "isoAlpha2": "BH"
       },
@@ -643,7 +643,7 @@
         "name": "Kuwait City",
         "kind": "capital",
         "centroid": [47.9764, 29.3717],
-        "bbox": [44.9764, 26.3717, 50.9764, 32.3717],
+        "bbox": [46.531445, 28.533154, 48.44248, 30.097314],
         "subtitle": "Kuwait",
         "isoAlpha2": "KW"
       },
@@ -1030,7 +1030,7 @@
         "name": "Thimphu",
         "kind": "capital",
         "centroid": [89.6386, 27.4728],
-        "bbox": [86.6386, 24.4728, 92.6386, 30.4728],
+        "bbox": [88.73877, 26.701563, 92.083398, 28.311182],
         "subtitle": "Bhutan",
         "isoAlpha2": "BT"
       },
@@ -1081,7 +1081,7 @@
         "name": "Dhaka",
         "kind": "capital",
         "centroid": [90.4066, 23.725],
-        "bbox": [87.4066, 20.725, 93.4066, 26.725],
+        "bbox": [88.023438, 20.79043, 92.631641, 26.571533],
         "subtitle": "Bangladesh",
         "isoAlpha2": "BD"
       },
@@ -1120,7 +1120,7 @@
         "name": "Colombo",
         "kind": "capital",
         "centroid": [79.8578, 6.932],
-        "bbox": [76.8578, 3.932, 82.8578, 9.932],
+        "bbox": [79.707812, 5.949365, 81.876953, 9.812695],
         "subtitle": "Sri Lanka",
         "isoAlpha2": "LK"
       },
@@ -1156,7 +1156,7 @@
         "name": "Malé",
         "kind": "capital",
         "centroid": [73.5093, 4.1755],
-        "bbox": [70.5093, 1.1755, 76.5093, 7.1755],
+        "bbox": [73.382031, 3.229395, 73.52832, 4.247656],
         "subtitle": "Maldives",
         "isoAlpha2": "MV"
       },
@@ -1355,7 +1355,7 @@
         "name": "Seoul",
         "kind": "capital",
         "centroid": [126.9978, 37.5683],
-        "bbox": [123.9978, 34.5683, 129.9978, 40.5683],
+        "bbox": [126.00752, 33.201514, 130.934277, 38.623437],
         "subtitle": "South Korea",
         "isoAlpha2": "KR"
       },
@@ -1523,7 +1523,7 @@
         "name": "Taipei",
         "kind": "capital",
         "centroid": [121.5654, 25.033],
-        "bbox": [118.5654, 22.033, 124.5654, 28.033],
+        "bbox": [118.287305, 21.925, 121.929004, 25.276904],
         "subtitle": "Taiwan",
         "isoAlpha2": "CN-TW"
       },
@@ -1794,7 +1794,7 @@
         "name": "Phnom Penh",
         "kind": "capital",
         "centroid": [104.9147, 11.552],
-        "bbox": [101.9147, 8.552, 107.9147, 14.552],
+        "bbox": [102.319727, 10.41123, 107.605469, 14.705078],
         "subtitle": "Cambodia",
         "isoAlpha2": "KH"
       },
@@ -1882,7 +1882,7 @@
         "name": "Singapore",
         "kind": "capital",
         "centroid": [103.8198, 1.3521],
-        "bbox": [100.8198, -1.6479, 106.8198, 4.3521],
+        "bbox": [103.650195, 1.265381, 103.996387, 1.44707],
         "subtitle": "Singapore",
         "isoAlpha2": "SG"
       },
@@ -1918,7 +1918,7 @@
         "name": "Bandar Seri Begawan",
         "kind": "capital",
         "centroid": [114.948, 4.9431],
-        "bbox": [111.948, 1.9431, 117.948, 7.9431],
+        "bbox": [114.063867, 4.023975, 115.326758, 5.022363],
         "subtitle": "Brunei",
         "isoAlpha2": "BN"
       },
@@ -2560,7 +2560,7 @@
         "name": "Dili",
         "kind": "capital",
         "centroid": [125.5736, -8.5569],
-        "bbox": [122.5736, -11.5569, 128.5736, -5.5569],
+        "bbox": [124.036328, -9.511914, 127.296094, -8.139941],
         "subtitle": "East Timor",
         "isoAlpha2": "TL"
       },

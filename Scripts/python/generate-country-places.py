@@ -597,6 +597,26 @@ def _normalize_longitude(lon):
     return 180.0 if normalized == -180.0 and lon > 0 else normalized
 
 
+def longitude_span(bbox):
+    min_lon, _, max_lon, _ = bbox
+    span = max_lon - min_lon
+    return span if span >= 0 else span + 360.0
+
+
+def capital_bbox(capital, parent_bbox):
+    default_bbox = [
+        round(capital["lon"] - 3.0, 4),
+        round(capital["lat"] - 3.0, 4),
+        round(capital["lon"] + 3.0, 4),
+        round(capital["lat"] + 3.0, 4),
+    ]
+    default_span = max(longitude_span(default_bbox), default_bbox[3] - default_bbox[1])
+    parent_span = max(longitude_span(parent_bbox), parent_bbox[3] - parent_bbox[1])
+    if parent_span < default_span:
+        return [round(v, 6) for v in parent_bbox]
+    return default_bbox
+
+
 def _get(props, *keys, default=None):
     """Try multiple property name variants (Natural Earth uses inconsistent casing)."""
     for k in keys:
@@ -826,12 +846,7 @@ def main():
                     "name": cap_info["name"],
                     "kind": "capital",
                     "centroid": [cap_info["lon"], cap_info["lat"]],
-                    "bbox": [
-                        round(cap_info["lon"] - 3.0, 4),
-                        round(cap_info["lat"] - 3.0, 4),
-                        round(cap_info["lon"] + 3.0, 4),
-                        round(cap_info["lat"] + 3.0, 4),
-                    ],
+                    "bbox": capital_bbox(cap_info, bb),
                     "subtitle": name,
                 }
                 if iso2:
@@ -868,12 +883,7 @@ def main():
                     "name": child_cap["name"],
                     "kind": "capital",
                     "centroid": [child_cap["lon"], child_cap["lat"]],
-                    "bbox": [
-                        round(child_cap["lon"] - 3.0, 4),
-                        round(child_cap["lat"] - 3.0, 4),
-                        round(child_cap["lon"] + 3.0, 4),
-                        round(child_cap["lat"] + 3.0, 4),
-                    ],
+                    "bbox": capital_bbox(child_cap, child_bb),
                     "subtitle": st["name"],
                 }
                 if st.get("iso2"):
