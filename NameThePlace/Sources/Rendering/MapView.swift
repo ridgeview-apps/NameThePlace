@@ -461,8 +461,7 @@ struct MapView: View {
 }
 
 /// Airplane icon that rides the tip of the trail segment as it reveals during node-to-node travel.
-/// Fades in quickly after departure and fades out before arrival so it never overlaps the
-/// destination marker.
+/// Fades and scales in after departure, then shrinks as it reaches the destination marker.
 private struct TravelPlane: View {
     let camera: CameraState
     let trailCentroids: [Coordinate]
@@ -477,19 +476,28 @@ private struct TravelPlane: View {
             let planePoint = projectRouteCopy(planeCoord)
             let angle = travelAngle(from: from, to: to, progress: progress)
             let opacity = Self.planeOpacity(progress: progress)
+            let scale = Self.planeScale(progress: progress)
             Image(systemName: "airplane")
                 .font(.system(size: 20, weight: .medium))
                 .foregroundStyle(.white)
                 .shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 1)
                 .rotationEffect(angle)
+                .scaleEffect(scale)
                 .opacity(opacity)
                 .position(planePoint)
         }
     }
 
     private static func planeOpacity(progress: Double) -> Double {
-        let fadeIn = min(1.0, progress / 0.16)
+        let fadeIn = min(1.0, progress / 0.08)
         return max(0.0, fadeIn)
+    }
+
+    private static func planeScale(progress: Double) -> Double {
+        let takeoffScale = 0.65 + 0.35 * min(1.0, progress / 0.16)
+        guard progress > 0.92 else { return takeoffScale }
+        let landingT = min(1.0, (progress - 0.92) / 0.08)
+        return takeoffScale + (0.58 - takeoffScale) * landingT
     }
 
     private func travelAngle(from: Coordinate, to: Coordinate, progress: Double) -> Angle {

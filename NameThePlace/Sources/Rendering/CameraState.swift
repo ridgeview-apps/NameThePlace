@@ -23,8 +23,8 @@ import Observation
     /// node-to-node travel begins and advances to 1 as the camera arrives, so the segment
     /// draws itself in sync with the camera. Always 1 when idle.
     var trailRevealProgress: Double = 1.0
-    /// Position of the animated travel plane along the active route segment. Nil when
-    /// no plane should be drawn, which lets long hops pull back before the plane appears.
+    /// Position of the animated travel plane along the active route segment.
+    /// Nil when no plane should be drawn.
     var travelPlaneProgress: Double?
 
     init(
@@ -210,6 +210,8 @@ import Observation
         center = endCenter
         zoomScale = endZoom
         trailRevealProgress = 1.0
+        travelPlaneProgress = 1.0
+        try? await Task.sleep(nanoseconds: UInt64(120_000_000 * animationScale))
         travelPlaneProgress = nil
         _frameZoom = endZoom
     }
@@ -305,11 +307,11 @@ import Observation
         widePanEnd: Double
     ) -> Double {
         if t < pullBackEnd {
-            return 0
+            return 0.08 * Self.easeInOut(t / pullBackEnd)
         }
         if t < widePanEnd {
             let phaseT = Self.easeInOut((t - pullBackEnd) / (widePanEnd - pullBackEnd))
-            return 0.92 * phaseT
+            return 0.08 + 0.84 * phaseT
         }
         let phaseT = Self.easeInOut((t - widePanEnd) / (1 - widePanEnd))
         return 0.92 + 0.08 * phaseT
@@ -359,7 +361,8 @@ import Observation
     }
 
     private static func easeInOut(_ t: Double) -> Double {
-        t < 0.5 ? 2 * t * t : 1 - pow(-2 * t + 2, 2) / 2
+        let t = min(1, max(0, t))
+        return t * t * t * (t * (t * 6 - 15) + 10)
     }
 
     private func interpolate(from start: Coordinate, to end: Coordinate, progress: Double) -> Coordinate {

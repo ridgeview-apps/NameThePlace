@@ -127,8 +127,8 @@ struct AntimeridianTests {
         #expect(progress == 0.92)
     }
 
-    @Test func distantHopTrailStartsWithPlaneAfterPullback() {
-        let beforePullback = CameraState.distantHopTrailProgress(
+    @Test func distantHopTrailStartsWithPlaneDuringPullback() {
+        let duringPullback = CameraState.distantHopTrailProgress(
             elapsedFraction: 0.2,
             pullBackEnd: 0.3,
             widePanEnd: 0.7
@@ -144,7 +144,8 @@ struct AntimeridianTests {
             widePanEnd: 0.7
         )
 
-        #expect(beforePullback == 0)
+        #expect(duringPullback > 0)
+        #expect(duringPullback < 0.08)
         #expect(afterWidePan == 0.92)
         #expect(duringFinalZoom > 0.92)
         #expect(duringFinalZoom < 1.0)
