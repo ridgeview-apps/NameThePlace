@@ -18,7 +18,7 @@ enum PlaceVisualState {
         case .visitedCorrect, .contextVisitedCorrect:
             Color.correctGreen.opacity(0.65)
         case .visitedMissed, .contextVisitedMissed:
-            Color(red: 0.85, green: 0.80, blue: 0.35, opacity: 0.70)
+            Color.missedRed.opacity(0.70)
         case .neutral: Color(red: 0.84, green: 0.87, blue: 0.80, opacity: 0.85)
         }
     }
@@ -30,7 +30,7 @@ enum PlaceVisualState {
         case .visitedCorrect, .contextVisitedCorrect:
             Color(red: 0.35, green: 0.65, blue: 0.40, opacity: 0.80)
         case .visitedMissed, .contextVisitedMissed:
-            Color(red: 0.75, green: 0.70, blue: 0.25, opacity: 0.75)
+            Color(red: 0.72, green: 0.28, blue: 0.23, opacity: 0.82)
         case .neutral: .white.opacity(0.55)
         }
     }
@@ -49,7 +49,7 @@ enum PlaceVisualState {
         switch self {
         case .visitedCorrect: ("checkmark", Color(red: 0.35, green: 0.65, blue: 0.40))
         case .visitedMissed:
-            ("xmark", Color.red)
+            ("xmark", Color.missedRed)
         default: nil
         }
     }
