@@ -287,16 +287,19 @@ def _parse_args():
     return args
 
 
+def _generated_labels():
+    """Set of every output filename the generators know how to produce."""
+    return {label for label, *_ in _targets()}
+
+
 def _verify_generated_data(targets):
     tmp_dir = tempfile.mkdtemp(prefix="verify_data_")
     failures = []
 
     target_labels = set(targets)
-    found_labels = set()
     for label, committed, regen in _targets():
         if target_labels and label not in target_labels:
             continue
-        found_labels.add(label)
         tmp = os.path.join(tmp_dir, label)
         try:
             regen(tmp)
@@ -329,17 +332,20 @@ def _verify_generated_data(targets):
         for line in diff[:12]:
             print(f"      {line}")
 
-    unknown_labels = sorted(target_labels - found_labels)
-    if unknown_labels:
-        print(f"  ✗ unknown generated target(s): {', '.join(unknown_labels)}")
-        failures.extend(unknown_labels)
-
     return failures
 
 
 def main():
     args = _parse_args()
     failures = []
+
+    if args.target:
+        valid = _generated_labels()
+        unknown = sorted(set(args.target) - valid)
+        if unknown:
+            print(f"error: no such generated target(s): {', '.join(unknown)}")
+            print(f"       valid --target values: {', '.join(sorted(valid))}")
+            return 2
 
     print("Checking Resource JSON formatting...")
     failures.extend(_verify_json_format())
