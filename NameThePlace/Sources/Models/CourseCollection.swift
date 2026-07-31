@@ -23,6 +23,28 @@ struct CourseCollection: Identifiable, Hashable {
 
     static let catalogue: [CourseCollection] = [
         CourseCollection(
+            id: "europe",
+            title: "Europe",
+            symbol: "globe.europe.africa.fill",
+            subtitle: "Countries & Capitals",
+            courses: [
+                CourseEntry(resource: "europe-countries", isPremium: false),
+                CourseEntry(resource: "europe-capitals", isPremium: false)
+            ]
+        ),
+        CourseCollection(
+            id: "north-america",
+            title: "North America",
+            symbol: "globe.americas.fill",
+            subtitle: "Countries, Capitals & States",
+            courses: [
+                CourseEntry(resource: "north-america-countries", isPremium: false),
+                CourseEntry(resource: "north-america-capitals", isPremium: false),
+                CourseEntry(resource: "us-states", isPremium: true),
+                CourseEntry(resource: "us-state-capitals", isPremium: true)
+            ]
+        ),
+        CourseCollection(
             id: "asia",
             title: "Asia",
             symbol: "globe.asia.australia.fill",
@@ -43,16 +65,6 @@ struct CourseCollection: Identifiable, Hashable {
             ]
         ),
         CourseCollection(
-            id: "europe",
-            title: "Europe",
-            symbol: "globe.europe.africa.fill",
-            subtitle: "Countries & Capitals",
-            courses: [
-                CourseEntry(resource: "europe-countries", isPremium: false),
-                CourseEntry(resource: "europe-capitals", isPremium: false)
-            ]
-        ),
-        CourseCollection(
             id: "south-america",
             title: "South America",
             symbol: "globe.americas.fill",
@@ -70,18 +82,6 @@ struct CourseCollection: Identifiable, Hashable {
             courses: [
                 CourseEntry(resource: "oceania-countries", isPremium: false),
                 CourseEntry(resource: "oceania-capitals", isPremium: false)
-            ]
-        ),
-        CourseCollection(
-            id: "north-america",
-            title: "North America",
-            symbol: "globe.americas.fill",
-            subtitle: "Countries, Capitals & States",
-            courses: [
-                CourseEntry(resource: "north-america-countries", isPremium: false),
-                CourseEntry(resource: "north-america-capitals", isPremium: false),
-                CourseEntry(resource: "us-states", isPremium: true),
-                CourseEntry(resource: "us-state-capitals", isPremium: true)
             ]
         )
     ]

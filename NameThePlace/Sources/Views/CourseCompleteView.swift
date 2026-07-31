@@ -72,6 +72,7 @@ struct CourseCompleteView: View {
             .padding(.horizontal, 24)
             .padding(.vertical, 12)
         }
+        .scrollBottomFade()
     }
 
     private var footer: some View {
