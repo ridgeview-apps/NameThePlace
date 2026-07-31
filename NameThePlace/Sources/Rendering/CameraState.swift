@@ -180,22 +180,12 @@ import Observation
         let logUnion = log(unionZoom)
 
         if min(logStart, logEnd) - logUnion <= 0.85 {
-            // Adjacent hop — pan/zoom directly, revealing the trail segment in sync.
-            let duration = 1.4 * animationScale
-            let startDate = Date()
-            while true {
-                let elapsed = Date().timeIntervalSince(startDate)
-                guard elapsed < duration else { break }
-                let t = Self.easeInOut(elapsed / duration)
-                center = Coordinate(
-                    latitude: startLat + (endCenter.latitude - startLat) * t,
-                    longitude: interpolateLongitude(from: startLon, to: endCenter.longitude, progress: t)
-                )
-                zoomScale = exp(logStart + (logEnd - logStart) * t)
-                trailRevealProgress = t
-                travelPlaneProgress = t
-                try? await Task.sleep(nanoseconds: 16_000_000)
-            }
+            await animateDirectHop(
+                startCenter: Coordinate(latitude: startLat, longitude: startLon),
+                endCenter: endCenter,
+                logStart: logStart,
+                logEnd: logEnd
+            )
         } else {
             await animateDistantHop(
                 startCenter: Coordinate(latitude: startLat, longitude: startLon),
@@ -249,6 +239,44 @@ import Observation
         center = targetCenter
         zoomScale = targetZoom
         _frameZoom = targetZoom
+    }
+
+    /// Animates nearby node-to-node travel without the pull-back arc used for distant hops.
+    ///
+    /// When arriving at a much tighter frame, the pan leads the zoom slightly. That keeps the
+    /// destination near the center before the camera reaches detail scale, avoiding a zoom-in
+    /// through unrelated terrain between a large place and a tiny neighbor.
+    private func animateDirectHop(
+        startCenter: Coordinate,
+        endCenter: Coordinate,
+        logStart: Double,
+        logEnd: Double
+    ) async {
+        let duration = 1.4 * animationScale
+        let startDate = Date()
+        let isLargeZoomIn = logEnd - logStart > 1.1
+
+        while true {
+            let elapsed = Date().timeIntervalSince(startDate)
+            guard elapsed < duration else { break }
+
+            let rawT = elapsed / duration
+            let routeT = Self.easeInOut(rawT)
+            let centerT =
+                isLargeZoomIn
+                ? Self.easeInOut(min(1.0, rawT / 0.58))
+                : routeT
+            let zoomT =
+                isLargeZoomIn
+                ? Self.easeInOut(max(0.0, (rawT - 0.18) / 0.82))
+                : routeT
+
+            center = interpolate(from: startCenter, to: endCenter, progress: centerT)
+            zoomScale = exp(logStart + (logEnd - logStart) * zoomT)
+            trailRevealProgress = routeT
+            travelPlaneProgress = routeT
+            try? await Task.sleep(nanoseconds: 16_000_000)
+        }
     }
 
     /// Animates distant node-to-node travel as one continuous motion.

@@ -75,10 +75,10 @@
       ],
       "cameraOverride": {
         "bbox": {
-          "minLatitude": 43.4,
-          "maxLatitude": 44.1,
-          "minLongitude": 6.85,
-          "maxLongitude": 7.95
+          "minLatitude": 43.58,
+          "maxLatitude": 43.86,
+          "minLongitude": 7.25,
+          "maxLongitude": 7.57
         },
         "paddingFraction": 0.1
       }
