@@ -37,15 +37,23 @@ struct CourseSelectView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text("Name The Place")
-                        .font(.headline)
-                        .onTapGesture {
-                            titleTapCount += 1
-                            if titleTapCount >= 10 {
-                                titleTapCount = 0
-                                showFeatureFlags = true
-                            }
+                    VStack(spacing: 1) {
+                        Text("Name The Place")
+                            .font(.headline)
+                        Text("Learn the world, one place at a time.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        titleTapCount += 1
+                        if titleTapCount >= 10 {
+                            titleTapCount = 0
+                            showFeatureFlags = true
                         }
+                    }
                 }
             }
             .navigationDestination(for: CourseCollection.self) { pack in
