@@ -134,19 +134,19 @@
       "questionType": "mcqCountryName"
     },
     {
-      "placeId": "BTN",
-      "questionType": "mcqCountryName"
-    },
-    {
-      "placeId": "BGD",
-      "questionType": "mcqCountryName"
-    },
-    {
       "placeId": "MDV",
       "questionType": "mcqCountryName"
     },
     {
       "placeId": "LKA",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "BTN",
+      "questionType": "mcqCountryName"
+    },
+    {
+      "placeId": "BGD",
       "questionType": "mcqCountryName"
     },
     {

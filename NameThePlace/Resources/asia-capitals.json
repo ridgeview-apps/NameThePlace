@@ -222,20 +222,6 @@
       ]
     },
     {
-      "placeId": "BTN-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "BTN"
-      ]
-    },
-    {
-      "placeId": "BGD-cap",
-      "questionType": "mcqCapitalName",
-      "contextPlaceIds": [
-        "BGD"
-      ]
-    },
-    {
       "placeId": "MDV-cap",
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
@@ -247,6 +233,20 @@
       "questionType": "mcqCapitalName",
       "contextPlaceIds": [
         "LKA"
+      ]
+    },
+    {
+      "placeId": "BTN-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "BTN"
+      ]
+    },
+    {
+      "placeId": "BGD-cap",
+      "questionType": "mcqCapitalName",
+      "contextPlaceIds": [
+        "BGD"
       ]
     },
     {
