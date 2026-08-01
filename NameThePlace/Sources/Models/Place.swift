@@ -100,17 +100,38 @@ struct Polygon: Sendable {
 /// Place geometry at multiple resolution tiers for zoom-level-aware rendering.
 /// Nil tiers fall back to the next available resolution at render time.
 struct TieredGeometry: Sendable {
-    /// ~1:10m — use when zoomed into a single country.
+    /// Full source resolution — use when zoomed into a single country/state.
     let high: [Polygon]?
-    /// ~1:50m — use for regional views.
+    /// Lightly simplified — use for regional views.
     let mid: [Polygon]?
-    /// ~1:110m — use for continental / world overview.
+    /// Heavily simplified — use for continental / world overview.
     let low: [Polygon]?
+
+    /// RDP tolerances (degrees) for the coarse tiers. Both are far below one screen
+    /// pixel at the zoom levels that select them, so simplification is invisible.
+    private static let midTolerance = 0.03
+    private static let lowTolerance = 0.12
+
+    /// `zoomScale` breakpoints (see `CameraState.zoomScale`): below `lowMax` the whole
+    /// continent/world is on screen, up to `midMax` is a regional view, and above that
+    /// a single country/state fills the screen and full detail is worth the cost.
+    private static let lowMax = 700.0
+    private static let midMax = 5_000.0
+
+    /// Builds the tiers from full-resolution polygons, simplifying once at load.
+    static func tiered(from polygons: [Polygon]?) -> TieredGeometry {
+        guard let polygons else { return TieredGeometry(high: nil, mid: nil, low: nil) }
+        return TieredGeometry(
+            high: polygons,
+            mid: GeometrySimplifier.simplify(polygons, tolerance: midTolerance),
+            low: GeometrySimplifier.simplify(polygons, tolerance: lowTolerance)
+        )
+    }
 
     func polygons(forZoomScale scale: Double) -> [Polygon] {
         switch scale {
-        case ..<0.3: return low ?? mid ?? high ?? []
-        case 0.3..<1.5: return mid ?? high ?? low ?? []
+        case ..<Self.lowMax: return low ?? mid ?? high ?? []
+        case Self.lowMax..<Self.midMax: return mid ?? high ?? low ?? []
         default: return high ?? mid ?? low ?? []
         }
     }

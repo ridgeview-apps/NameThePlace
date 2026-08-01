@@ -66,7 +66,7 @@ private struct GeoJSONFeature: Decodable {
             maxLongitude: properties.bbox[2]
         )
         let kind = PlaceKind(rawValue: properties.kind) ?? .country
-        let tiered = TieredGeometry(high: geometry?.polygons, mid: nil, low: nil)
+        let tiered = TieredGeometry.tiered(from: geometry?.polygons)
         let labelAnchor: Coordinate?
         if let pair = properties.labelAnchor {
             guard pair.count == 2 else {
