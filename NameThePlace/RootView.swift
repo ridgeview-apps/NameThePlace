@@ -7,6 +7,7 @@ struct RootView: View {
     @State private var session: CourseSession?
     @State private var mapPlaces: [Place] = []
     @State private var backgroundPlaces: [Place] = []
+    @State private var lakePlaces: [Place] = []
     @State private var overviewBBox = BoundingBox(
         minLatitude: -60,
         maxLatitude: 75,
@@ -34,6 +35,7 @@ struct RootView: View {
                 visualStates: visualStates,
                 trailCentroids: session?.trailCentroids ?? [],
                 backgroundPlaces: filteredBackgroundPlaces,
+                lakePlaces: lakePlaces,
                 camera: camera,
                 pulseStyle: mapPulseStyle,
                 showContextLabels: session?.showContextLabels ?? false,
@@ -74,6 +76,7 @@ struct RootView: View {
                 camera.animationScale = fastPlay ? 0.15 : 1.0
                 loadAllCourseMeta()
                 await loadBackground()
+                await loadLakes()
             }
             .animation(
                 .spring(duration: 0.35),
@@ -326,6 +329,12 @@ struct RootView: View {
     private func loadBackground() async {
         if let places = try? PlaceLoader.places(fromResource: "world-land", strict: false) {
             backgroundPlaces = Array(places.values)
+        }
+    }
+
+    private func loadLakes() async {
+        if let places = try? PlaceLoader.places(fromResource: "lakes", strict: false) {
+            lakePlaces = Array(places.values)
         }
     }
 

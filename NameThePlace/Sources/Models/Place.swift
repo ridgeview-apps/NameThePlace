@@ -4,6 +4,7 @@ enum PlaceKind: String, Codable, Sendable {
     case country
     case capital
     case city
+    case lake
 }
 
 enum LabelDirection: String, Codable, Sendable {

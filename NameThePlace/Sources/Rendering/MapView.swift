@@ -21,6 +21,8 @@ struct MapView: View {
     let trailCentroids: [Coordinate]
     /// World-scale context layer rendered under course countries for geographic orientation.
     let backgroundPlaces: [Place]
+    /// Inland-water polygons drawn over land and course fills so lakes read as water.
+    let lakePlaces: [Place]
     var camera: CameraState
     var pulseStyle: MapPulseStyle
     var showContextLabels: Bool
@@ -49,6 +51,7 @@ struct MapView: View {
                 drawOcean(context: context, size: size)
                 drawBackground(context: context)
                 drawPlaces(context: context, routeProjection: routeProjection)
+                drawLakes(context: context, size: size)
                 drawTrail(context: context, routeProjection: routeProjection)
                 drawVisitedIcons(context: context, routeProjection: routeProjection)
                 drawVisitedLabels(context: context, routeProjection: routeProjection)
@@ -131,6 +134,47 @@ struct MapView: View {
                 )
             }
         }
+    }
+
+    private func drawLakes(context: GraphicsContext, size: CGSize) {
+        // Filled in ocean colour on top of land and course fills so lakes punch
+        // through as water, including where they straddle course borders.
+        //
+        // This runs on every frame of the flight animation (the whole Canvas
+        // re-renders as the camera moves), so off-screen lakes are culled by
+        // their bounding box before any path is built — during a hop only a
+        // handful are on screen.
+        let viewport = CGRect(origin: .zero, size: size).insetBy(dx: -40, dy: -40)
+        for lake in lakePlaces {
+            guard projectedBounds(of: lake.bbox).intersects(viewport) else { continue }
+            for polygon in lake.geometry.polygons(forZoomScale: camera.zoomScale) {
+                let path = makePath(for: polygon, useNearestCopy: false)
+                context.fill(path, with: .color(Self.oceanColor), style: FillStyle(eoFill: true))
+            }
+        }
+    }
+
+    /// Screen-space bounding rect of a geographic bounding box, using the nearest
+    /// wrapped longitude copy so lakes near the antimeridian aren't mis-culled.
+    private func projectedBounds(of bbox: BoundingBox) -> CGRect {
+        let corners = [
+            Coordinate(latitude: bbox.minLatitude, longitude: bbox.minLongitude),
+            Coordinate(latitude: bbox.minLatitude, longitude: bbox.maxLongitude),
+            Coordinate(latitude: bbox.maxLatitude, longitude: bbox.minLongitude),
+            Coordinate(latitude: bbox.maxLatitude, longitude: bbox.maxLongitude)
+        ]
+        var minX = CGFloat.greatestFiniteMagnitude
+        var minY = CGFloat.greatestFiniteMagnitude
+        var maxX = -CGFloat.greatestFiniteMagnitude
+        var maxY = -CGFloat.greatestFiniteMagnitude
+        for corner in corners {
+            let point = camera.projectNearestCopy(corner)
+            minX = min(minX, point.x)
+            minY = min(minY, point.y)
+            maxX = max(maxX, point.x)
+            maxY = max(maxY, point.y)
+        }
+        return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
     }
 
     private func drawPlaces(context: GraphicsContext, routeProjection: RouteProjectionContext?) {

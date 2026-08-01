@@ -104,6 +104,14 @@ def _targets():
 
     yield (os.path.basename(world.OUTPUT), world.OUTPUT, regen_world)
 
+    lakes = _load("gen_lakes", "generate-lakes.py")
+
+    def regen_lakes(tmp):
+        lakes.OUTPUT = tmp
+        _run_quiet(lakes.main)
+
+    yield (os.path.basename(lakes.OUTPUT), lakes.OUTPUT, regen_lakes)
+
 
 def _formatted_json(data):
     return json.dumps(data, ensure_ascii=False, indent=2).encode() + b"\n"
