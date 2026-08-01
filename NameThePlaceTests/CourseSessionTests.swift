@@ -4,12 +4,17 @@ import Testing
 @MainActor
 struct CourseSessionTests {
 
-    private func session(nodeCount: Int = 5, direction: CourseDirection = .forward) throws -> CourseSession {
+    private func session(
+        nodeCount: Int = 5,
+        orderedNodes: [Node]? = nil,
+        playback: PlaybackMode = .inOrder
+    ) throws -> CourseSession {
         let nodes = ["A", "B", "C", "D", "E"].prefix(nodeCount).map { makeNode(placeId: $0) }
         return CourseSession(
             course: try makeCourse(nodes: Array(nodes)),
             places: fivePlaces,
-            direction: direction
+            orderedNodes: orderedNodes ?? Array(nodes),
+            playback: playback
         )
     }
 
@@ -56,14 +61,16 @@ struct CourseSessionTests {
         #expect(s.state == .finished)
     }
 
-    @Test func backwardStartsAtLastNode() throws {
-        let s = try session(direction: .backward)
+    @Test func customOrderStartsAtFirstProvidedNode() throws {
+        let reversed = ["E", "D", "C", "B", "A"].map { makeNode(placeId: $0) }
+        let s = try session(orderedNodes: reversed)
         s.start()
         #expect(s.currentPlace?.id == "E")
     }
 
-    @Test func backwardWalksNodesInReverse() throws {
-        let s = try session(direction: .backward)
+    @Test func walksNodesInProvidedOrder() throws {
+        let custom = ["C", "A", "E", "B", "D"].map { makeNode(placeId: $0) }
+        let s = try session(orderedNodes: custom)
         s.start()
         var visited: [String] = []
         for _ in 0..<5 {
@@ -72,7 +79,21 @@ struct CourseSessionTests {
             s.submitAnswer(s.currentPlace?.id ?? "")
             s.continueToNext()
         }
-        #expect(visited == ["E", "D", "C", "B", "A"])
+        #expect(visited == ["C", "A", "E", "B", "D"])
+        #expect(s.state == .finished)
+    }
+
+    @Test func randomPlaybackVisitsEveryNodeOnce() throws {
+        let s = try session(playback: .random)
+        s.start()
+        var visited: [String] = []
+        for _ in 0..<5 {
+            visited.append(s.currentPlace?.id ?? "?")
+            s.showQuestion()
+            s.submitAnswer(s.currentPlace?.id ?? "")
+            s.continueToNext()
+        }
+        #expect(visited.sorted() == ["A", "B", "C", "D", "E"])
         #expect(s.state == .finished)
     }
 

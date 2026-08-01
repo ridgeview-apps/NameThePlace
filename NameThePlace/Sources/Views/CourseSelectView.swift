@@ -5,11 +5,12 @@ struct CourseSelectView: View {
     /// Pre-loaded course metadata keyed by resource name, provided by RootView so it
     /// survives across sheet presentations.
     let allCourses: [String: Course]
-    let onSelect: (String, CourseDirection) -> Void
+    let onSelect: (String, PlaybackMode) -> Void
 
     @State private var path: [CourseCollection] = []
     @State private var titleTapCount = 0
     @State private var showFeatureFlags = false
+    @State private var editingRoute: EditingRoute?
     @Query private var records: [CourseRecord]
     @Namespace private var zoomNamespace
 
@@ -62,12 +63,16 @@ struct CourseSelectView: View {
                     pack: pack,
                     allCourses: allCourses,
                     records: recordsByResource,
-                    onSelect: onSelect
+                    onSelect: onSelect,
+                    onEditRoute: { resource in editingRoute = EditingRoute(id: resource) }
                 )
                 .navigationTransition(.zoom(sourceID: pack.id, in: zoomNamespace))
             }
         }
         .sheet(isPresented: $showFeatureFlags) { FeatureFlagsView() }
+        .sheet(item: $editingRoute) { route in
+            RouteEditorView(resource: route.id)
+        }
     }
 
     private func packRow(_ pack: CourseCollection) -> some View {
@@ -87,13 +92,17 @@ struct CourseSelectView: View {
     }
 }
 
+/// Identifies the course whose route is being edited, for `sheet(item:)` presentation.
+private struct EditingRoute: Identifiable { let id: String }
+
 // MARK: - Pack detail
 
 private struct PackDetailView: View {
     let pack: CourseCollection
     let allCourses: [String: Course]
     let records: [String: CourseRecord]
-    let onSelect: (String, CourseDirection) -> Void
+    let onSelect: (String, PlaybackMode) -> Void
+    let onEditRoute: (String) -> Void
 
     var body: some View {
         ScrollView {
@@ -117,11 +126,10 @@ private struct PackDetailView: View {
 
     @ViewBuilder
     private func courseRow(entry: CourseEntry, course: Course, isLocked: Bool) -> some View {
-        let directionLabels = course.directionLabels
         let record = records[entry.resource]
         HStack(spacing: 0) {
             Button {
-                if !isLocked { onSelect(entry.resource, .forward) }
+                if !isLocked { onSelect(entry.resource, .inOrder) }
             } label: {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
@@ -150,21 +158,29 @@ private struct PackDetailView: View {
                 Image(systemName: "lock.fill")
                     .foregroundStyle(.tertiary)
                     .padding(16)
-            } else if let directionLabels {
+            } else {
                 Menu {
-                    Section("Travel direction") {
-                        Button(directionLabels.forward) { onSelect(entry.resource, .forward) }
-                        Button(directionLabels.backward) { onSelect(entry.resource, .backward) }
+                    Button {
+                        onSelect(entry.resource, .inOrder)
+                    } label: {
+                        Label("Play in order", systemImage: "play.fill")
+                    }
+                    Button {
+                        onSelect(entry.resource, .random)
+                    } label: {
+                        Label("Shuffle", systemImage: "shuffle")
+                    }
+                    Divider()
+                    Button {
+                        onEditRoute(entry.resource)
+                    } label: {
+                        Label("Edit route…", systemImage: "arrow.up.arrow.down")
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")
                         .foregroundStyle(.secondary)
                         .padding(16)
                 }
-            } else {
-                Image(systemName: "chevron.right")
-                    .foregroundStyle(.tertiary)
-                    .padding(16)
             }
         }
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))

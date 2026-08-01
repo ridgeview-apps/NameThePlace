@@ -28,4 +28,10 @@ struct Node: Codable, Sendable {
     let distractorExcludeIds: [String]?
     /// Place IDs whose polygons should be highlighted as geographic context during this question (e.g. the parent country for a capital question).
     let contextPlaceIds: [String]?
+
+    /// Identity shared with the matching node in a paired course, used to align a
+    /// country course with its capital course when reordering a route. A country/state
+    /// node keys on its own `placeId`; a capital node keys on its parent country id
+    /// (its first `contextPlaceIds` entry), so both resolve to the same country.
+    var groupKey: String { contextPlaceIds?.first ?? placeId }
 }

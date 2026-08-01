@@ -92,10 +92,10 @@ struct RootView: View {
                 camera.animationScale = new ? 0.15 : 1.0
             }
             .sheet(isPresented: $showCourseSelect) {
-                CourseSelectView(allCourses: allCourses) { resource, direction in
+                CourseSelectView(allCourses: allCourses) { resource, playback in
                     showCourseSelect = false
                     selectedCourseResource = resource
-                    Task { await loadAndStart(courseResource: resource, direction: direction) }
+                    Task { await loadAndStart(courseResource: resource, playback: playback) }
                 }
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
@@ -302,20 +302,41 @@ struct RootView: View {
 
     // MARK: - Data loading
 
-    private func loadAndStart(courseResource: String, direction: CourseDirection = .forward) async {
+    private func loadAndStart(courseResource: String, playback: PlaybackMode) async {
         do {
             let course = try PlaceLoader.course(fromResource: courseResource)
             let placesById = try PlaceLoader.places(fromResource: course.placesResource)
             overviewBBox = computedOverviewBBox(for: placesById)
             mapPlaces = Array(placesById.values)
             camera.frame(overviewBBox, paddingFraction: 0.05)
-            let newSession = CourseSession(course: course, places: placesById, direction: direction)
+            let newSession = CourseSession(
+                course: course,
+                places: placesById,
+                orderedNodes: resolvedOrder(for: course, resource: courseResource),
+                playback: playback
+            )
             session = newSession
             newSession.start()
         } catch {
             selectedCourseResource = nil
             showCourseSelect = true
         }
+    }
+
+    /// The course's nodes in the player's saved order for its route group, or the authored order
+    /// when no custom order exists.
+    private func resolvedOrder(for course: Course, resource: String) -> [Node] {
+        guard let groupId = CourseCollection.routeGroupId(forResource: resource) else {
+            return course.nodes
+        }
+        let descriptor = FetchDescriptor<RouteOrder>(
+            predicate: #Predicate<RouteOrder> { $0.groupId == groupId }
+        )
+        guard let saved = try? modelContext.fetch(descriptor).first, !saved.orderedKeys.isEmpty
+        else {
+            return course.nodes
+        }
+        return RouteResolver.ordered(course.nodes, by: saved.orderedKeys)
     }
 
     private func loadAllCourseMeta() {

@@ -6,6 +6,10 @@ struct CourseEntry: Hashable {
     let resource: String
     /// True if this course requires the IAP to play.
     let isPremium: Bool
+    /// Route group this course shares its custom order with. Paired courses
+    /// (e.g. a country course and its capital course) use the same value so a
+    /// reorder of one reorders the other; standalone courses get a unique value.
+    let routeGroupId: String
 }
 
 /// A continent-level pack grouping related courses.
@@ -28,8 +32,8 @@ struct CourseCollection: Identifiable, Hashable {
             symbol: "globe.europe.africa.fill",
             subtitle: "Countries & Capitals",
             courses: [
-                CourseEntry(resource: "europe-countries", isPremium: false),
-                CourseEntry(resource: "europe-capitals", isPremium: false)
+                CourseEntry(resource: "europe-countries", isPremium: false, routeGroupId: "europe-cc"),
+                CourseEntry(resource: "europe-capitals", isPremium: false, routeGroupId: "europe-cc")
             ]
         ),
         CourseCollection(
@@ -38,10 +42,22 @@ struct CourseCollection: Identifiable, Hashable {
             symbol: "globe.americas.fill",
             subtitle: "Countries, Capitals & States",
             courses: [
-                CourseEntry(resource: "north-america-countries", isPremium: false),
-                CourseEntry(resource: "north-america-capitals", isPremium: false),
-                CourseEntry(resource: "us-states", isPremium: true),
-                CourseEntry(resource: "us-state-capitals", isPremium: true)
+                CourseEntry(
+                    resource: "north-america-countries",
+                    isPremium: false,
+                    routeGroupId: "na-cc"
+                ),
+                CourseEntry(
+                    resource: "north-america-capitals",
+                    isPremium: false,
+                    routeGroupId: "na-cc"
+                ),
+                CourseEntry(resource: "us-states", isPremium: true, routeGroupId: "us-states"),
+                CourseEntry(
+                    resource: "us-state-capitals",
+                    isPremium: true,
+                    routeGroupId: "us-states"
+                )
             ]
         ),
         CourseCollection(
@@ -50,8 +66,8 @@ struct CourseCollection: Identifiable, Hashable {
             symbol: "globe.asia.australia.fill",
             subtitle: "Countries & Capitals",
             courses: [
-                CourseEntry(resource: "asia-countries", isPremium: false),
-                CourseEntry(resource: "asia-capitals", isPremium: false)
+                CourseEntry(resource: "asia-countries", isPremium: false, routeGroupId: "asia-cc"),
+                CourseEntry(resource: "asia-capitals", isPremium: false, routeGroupId: "asia-cc")
             ]
         ),
         CourseCollection(
@@ -60,8 +76,12 @@ struct CourseCollection: Identifiable, Hashable {
             symbol: "globe.europe.africa.fill",
             subtitle: "Countries & Capitals",
             courses: [
-                CourseEntry(resource: "africa-countries", isPremium: false),
-                CourseEntry(resource: "africa-capitals", isPremium: false)
+                CourseEntry(
+                    resource: "africa-countries",
+                    isPremium: false,
+                    routeGroupId: "africa-cc"
+                ),
+                CourseEntry(resource: "africa-capitals", isPremium: false, routeGroupId: "africa-cc")
             ]
         ),
         CourseCollection(
@@ -70,8 +90,16 @@ struct CourseCollection: Identifiable, Hashable {
             symbol: "globe.americas.fill",
             subtitle: "Countries & Capitals",
             courses: [
-                CourseEntry(resource: "south-america-countries", isPremium: false),
-                CourseEntry(resource: "south-america-capitals", isPremium: false)
+                CourseEntry(
+                    resource: "south-america-countries",
+                    isPremium: false,
+                    routeGroupId: "sa-cc"
+                ),
+                CourseEntry(
+                    resource: "south-america-capitals",
+                    isPremium: false,
+                    routeGroupId: "sa-cc"
+                )
             ]
         ),
         CourseCollection(
@@ -80,9 +108,27 @@ struct CourseCollection: Identifiable, Hashable {
             symbol: "globe.asia.australia.fill",
             subtitle: "Countries & Capitals",
             courses: [
-                CourseEntry(resource: "oceania-countries", isPremium: false),
-                CourseEntry(resource: "oceania-capitals", isPremium: false)
+                CourseEntry(
+                    resource: "oceania-countries",
+                    isPremium: false,
+                    routeGroupId: "oceania-cc"
+                ),
+                CourseEntry(
+                    resource: "oceania-capitals",
+                    isPremium: false,
+                    routeGroupId: "oceania-cc"
+                )
             ]
         )
     ]
+
+    /// The route group a course belongs to, or nil if the resource isn't in the catalogue.
+    static func routeGroupId(forResource resource: String) -> String? {
+        for pack in catalogue {
+            if let entry = pack.courses.first(where: { $0.resource == resource }) {
+                return entry.routeGroupId
+            }
+        }
+        return nil
+    }
 }

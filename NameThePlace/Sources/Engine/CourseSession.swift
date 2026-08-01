@@ -20,11 +20,11 @@ enum SessionState: Equatable {
     case finished
 }
 
-/// The order in which a course's nodes are played.
-/// `forward` follows the authored node order; `backward` reverses it.
-enum CourseDirection: Sendable {
-    case forward
-    case backward
+/// How a course's resolved route is walked during a play session.
+/// `inOrder` follows the given route order; `random` shuffles it fresh at each start/restart.
+enum PlaybackMode: Sendable {
+    case inOrder
+    case random
 }
 
 // MARK: - Engine
@@ -53,24 +53,37 @@ enum CourseDirection: Sendable {
 
     private let course: Course
     private let places: [String: Place]
-    /// The course's nodes in the order they'll be played — authored order for `.forward`,
-    /// reversed for `.backward`. All progression indexes into this array.
-    private let playOrder: [Node]
+    /// The resolved route in the player's chosen order (custom or authored default).
+    /// `.random` playback shuffles a copy of this into `playOrder` at each start/restart.
+    private let baseOrder: [Node]
+    private let playback: PlaybackMode
+    /// The nodes in the order they'll actually be played this session. All progression
+    /// indexes into this array. Rebuilt on `start()`/`restart()` so random mode reshuffles.
+    private var playOrder: [Node] = []
 
     @ObservationIgnored private var recentlyAnsweredPlaceId: String?
 
     // MARK: Init
 
-    init(course: Course, places: [String: Place], direction: CourseDirection = .forward) {
+    /// - Parameter orderedNodes: the route in play order (custom or authored default);
+    ///   the caller resolves any saved reordering before constructing the session.
+    init(
+        course: Course,
+        places: [String: Place],
+        orderedNodes: [Node]? = nil,
+        playback: PlaybackMode = .inOrder
+    ) {
         self.course = course
         self.places = places
-        self.playOrder = direction == .forward ? course.nodes : course.nodes.reversed()
+        self.baseOrder = orderedNodes ?? course.nodes
+        self.playback = playback
     }
 
     // MARK: - Public API
 
     func start() {
-        guard !playOrder.isEmpty else { return }
+        guard !baseOrder.isEmpty else { return }
+        playOrder = resolvedPlayOrder()
         sessionNodeIndex = 0
         setCurrentNode(at: 0)
         state = .framingNode
@@ -178,7 +191,7 @@ enum CourseDirection: Sendable {
     }
 
     var courseTitle: String { course.title }
-    var totalNodeCount: Int { playOrder.count }
+    var totalNodeCount: Int { baseOrder.count }
     /// 1-based question number within this play session.
     var sessionQuestionNumber: Int { sessionNodeIndex + 1 }
     var showContextLabels: Bool { course.showContextLabels }
@@ -202,6 +215,7 @@ enum CourseDirection: Sendable {
     }
 
     /// Resets all progress and restarts the course from the first node in play order.
+    /// In `.random` playback this reshuffles, so replaying gives a fresh route.
     func restart() {
         correctPlaceIds = []
         missedPlaceIds = []
@@ -209,12 +223,20 @@ enum CourseDirection: Sendable {
         contextMissedPlaceIds = []
         recentlyAnsweredPlaceId = nil
         currentQuestion = nil
+        playOrder = resolvedPlayOrder()
         sessionNodeIndex = 0
         setCurrentNode(at: 0)
         state = .framingNode
     }
 
     // MARK: - Private helpers
+
+    private func resolvedPlayOrder() -> [Node] {
+        switch playback {
+        case .inOrder: return baseOrder
+        case .random: return baseOrder.shuffled()
+        }
+    }
 
     private func setCurrentNode(at sessionIndex: Int) {
         currentNode = playOrder[sessionIndex]
