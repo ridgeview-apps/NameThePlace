@@ -59,19 +59,17 @@ struct MapView: View {
             }.gesture(dragGesture).simultaneousGesture(magnifyGesture).onAppear {
                 camera.viewportSize = geo.size
             }
-            .onChange(of: geo.size) { _, size in camera.viewportSize = size }.overlay {
-                // Country pulse: separate canvas so main canvas isn't forced to 60 fps when idle.
+            .onChange(of: geo.size) { _, size in camera.viewportSize = size }
+            .overlay {
+                // Country pulse: separate canvas so the main canvas isn't forced to 60 fps when idle.
+                // Keyed by place id so each country gets a fresh glow whose fade-in clock is captured
+                // at creation — no reliance on onAppear/onChange, which missed the first cold start.
                 if let place = currentPlace, pulseStyle == .country {
-                    TimelineView(.animation) { timeline in
-                        Canvas { context, _ in
-                            drawCountryPulse(
-                                context: context,
-                                place: place,
-                                date: timeline.date,
-                                routeProjection: routeProjection
-                            )
-                        }
-                    }
+                    CountryGlow(
+                        paths: countryGlowPaths(for: place, routeProjection: routeProjection),
+                        color: theme.accent
+                    )
+                    .id(place.id)
                     .allowsHitTesting(false)
                 }
             }.overlay {
@@ -378,27 +376,14 @@ struct MapView: View {
 
     private var currentPlace: Place? { places.first { visualStates[$0.id] == .current } }
 
-    private func drawCountryPulse(
-        context: GraphicsContext,
-        place: Place,
-        date: Date,
+    /// Projected screen-space paths for the current country's polygons, stroked as a glow by
+    /// `CountryGlow`. Rebuilt each MapView render so the glow follows camera pan/zoom.
+    private func countryGlowPaths(
+        for place: Place,
         routeProjection: RouteProjectionContext?
-    ) {
-        let period = 2.0
-        let t = date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: period) / period
-        // Sine wave starting at 0, peaking at 0.5s, returning to 0 at 1s, then repeating.
-        let alpha = (sin(t * .pi * 2 - .pi / 2) * 0.5 + 0.5) * 0.28
-        for polygon in place.geometry.polygons(forZoomScale: camera.zoomScale) {
-            let path = makePath(
-                for: polygon,
-                useNearestCopy: true,
-                routeProjection: routeProjection
-            )
-            context.fill(
-                path,
-                with: .color(theme.pulse.opacity(alpha)),
-                style: FillStyle(eoFill: true)
-            )
+    ) -> [Path] {
+        place.geometry.polygons(forZoomScale: camera.zoomScale).map { polygon in
+            makePath(for: polygon, useNearestCopy: true, routeProjection: routeProjection)
         }
     }
 
@@ -643,6 +628,46 @@ private struct TravelPlane: View {
         }
         longitude += routeProjection.shift
         return camera.projectUnwrapped(Coordinate(latitude: coordinate.latitude, longitude: longitude))
+    }
+}
+
+/// A soft accent glow that breathes around the current country's coastline. Replaces an earlier
+/// full-polygon opacity throb, which read as an alarm flash — a blurred outline that lingers near
+/// rest reads as "spotlit" instead.
+///
+/// The fade-in clock (`start`) is captured in @State at creation, so with an `.id(place.id)` on the
+/// call site each country gets a fresh glow that always begins at rest and eases on — with no
+/// reliance on onAppear/onChange firing, which is what missed the first country of a cold start.
+private struct CountryGlow: View {
+    /// Projected polygon paths for the current country, restroked each animation frame.
+    let paths: [Path]
+    let color: Color
+    @State private var start = Date()
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            Canvas { context, _ in
+                let elapsed = max(0, timeline.date.timeIntervalSince(start))
+                let period = 2.6
+                // Breathe begins at rest (cos(0) = 1 → 0), raised to a power so it dwells low.
+                let breathe = pow(0.5 - 0.5 * cos((elapsed / period) * 2 * .pi), 1.8)
+                // Ease the whole glow on over the first half-second so it never snaps in.
+                let fadeIn = min(1.0, elapsed / 0.5)
+                let glowWidth = 4.0 + breathe * 4.0
+                let glowOpacity = (0.12 + breathe * 0.38) * fadeIn
+
+                context.drawLayer { layer in
+                    layer.addFilter(.blur(radius: 3))
+                    for path in paths {
+                        layer.stroke(
+                            path,
+                            with: .color(color.opacity(glowOpacity)),
+                            style: StrokeStyle(lineWidth: glowWidth, lineJoin: .round)
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
