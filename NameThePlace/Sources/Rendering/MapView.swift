@@ -49,8 +49,8 @@ struct MapView: View {
         GeometryReader { geo in
             Canvas { context, size in
                 drawOcean(context: context, size: size)
-                drawBackground(context: context)
-                drawPlaces(context: context, routeProjection: routeProjection)
+                drawBackground(context: context, size: size)
+                drawPlaces(context: context, routeProjection: routeProjection, size: size)
                 drawLakes(context: context, size: size)
                 drawTrail(context: context, routeProjection: routeProjection)
                 drawVisitedIcons(context: context, routeProjection: routeProjection)
@@ -117,8 +117,10 @@ struct MapView: View {
         context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Self.oceanColor))
     }
 
-    private func drawBackground(context: GraphicsContext) {
+    private func drawBackground(context: GraphicsContext, size: CGSize) {
+        let viewport = visibleViewport(size: size)
         for place in backgroundPlaces {
+            guard isVisible(place.bbox, in: viewport) else { continue }
             let polygons = place.geometry.polygons(forZoomScale: camera.zoomScale)
             for polygon in polygons {
                 let path = makePath(for: polygon, useNearestCopy: false)
@@ -144,9 +146,9 @@ struct MapView: View {
         // re-renders as the camera moves), so off-screen lakes are culled by
         // their bounding box before any path is built — during a hop only a
         // handful are on screen.
-        let viewport = CGRect(origin: .zero, size: size).insetBy(dx: -40, dy: -40)
+        let viewport = visibleViewport(size: size)
         for lake in lakePlaces {
-            guard projectedBounds(of: lake.bbox).intersects(viewport) else { continue }
+            guard isVisible(lake.bbox, in: viewport) else { continue }
             for polygon in lake.geometry.polygons(forZoomScale: camera.zoomScale) {
                 let path = makePath(for: polygon, useNearestCopy: false)
                 context.fill(path, with: .color(Self.oceanColor), style: FillStyle(eoFill: true))
@@ -154,8 +156,25 @@ struct MapView: View {
         }
     }
 
+    /// Whether a place with this bounding box may be visible in `viewport`, used to
+    /// cull off-screen polygons before their paths are built each frame.
+    private func isVisible(_ bbox: BoundingBox, in viewport: CGRect) -> Bool {
+        // Boxes that span the antimeridian can't be reduced to one screen rect, so
+        // never cull them — always draw. Two forms occur: the flagged case
+        // (maxLongitude < minLongitude, e.g. Fiji) and the unflagged case where naive
+        // min/max longitudes wrap the box almost all the way round the globe (Alaska's
+        // Aleutians give a ~359°-wide box that is NOT flagged as crossing). A span over
+        // 180° catches both, and any genuine >180° landmass is safe to always draw.
+        if bbox.crossesAntimeridian || bbox.longitudeSpan > 180 { return true }
+        return projectedBounds(of: bbox).intersects(viewport)
+    }
+
     /// Screen-space bounding rect of a geographic bounding box, using the nearest
-    /// wrapped longitude copy so lakes near the antimeridian aren't mis-culled.
+    /// wrapped longitude copy so boxes near the antimeridian aren't mis-culled.
+    ///
+    /// `projectNearestCopy` returns the closest wrapped copy of the box to the camera
+    /// centre, so if any drawn copy of a polygon lands on screen this bound does too —
+    /// the cull is conservative and never drops a polygon that would be visible.
     private func projectedBounds(of bbox: BoundingBox) -> CGRect {
         let corners = [
             Coordinate(latitude: bbox.minLatitude, longitude: bbox.minLongitude),
@@ -177,8 +196,20 @@ struct MapView: View {
         return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
     }
 
-    private func drawPlaces(context: GraphicsContext, routeProjection: RouteProjectionContext?) {
+    /// The visible canvas rect, expanded slightly so polygons straddling the edge
+    /// (and their strokes) are never culled a frame early.
+    private func visibleViewport(size: CGSize) -> CGRect {
+        CGRect(origin: .zero, size: size).insetBy(dx: -40, dy: -40)
+    }
+
+    private func drawPlaces(
+        context: GraphicsContext,
+        routeProjection: RouteProjectionContext?,
+        size: CGSize
+    ) {
+        let viewport = visibleViewport(size: size)
         for place in places {
+            guard isVisible(place.bbox, in: viewport) else { continue }
             let state = visualStates[place.id] ?? .neutral
             let polygons = place.geometry.polygons(forZoomScale: camera.zoomScale)
             for polygon in polygons {
