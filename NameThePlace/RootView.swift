@@ -21,10 +21,13 @@ struct RootView: View {
     @State private var completionData: CompletionData? = nil
     @State private var showCompletionSheet = false
     @AppStorage("featureFlag.fastPlay") private var fastPlay = false
+    @AppStorage("featureFlag.mapTheme") private var mapThemeID: MapThemeID = .classic
 
     private var feedbackPauseDuration: Duration {
         fastPlay ? .milliseconds(150) : .seconds(1.5)
     }
+
+    private var mapTheme: MapTheme { .resolve(mapThemeID) }
 
     // MARK: - Body
 
@@ -39,7 +42,8 @@ struct RootView: View {
                 camera: camera,
                 pulseStyle: mapPulseStyle,
                 showContextLabels: session?.showContextLabels ?? false,
-                answerFeedback: answerFeedback
+                answerFeedback: answerFeedback,
+                theme: mapTheme
             )
 
             if let data = completionData, !showCompletionSheet {

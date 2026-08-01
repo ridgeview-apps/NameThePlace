@@ -1,0 +1,161 @@
+import SwiftUI
+
+/// Selectable visual themes for the map.
+enum MapThemeID: String, CaseIterable, Identifiable {
+    case classic
+    case atlas
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .classic: "Classic"
+        case .atlas: "Vintage Atlas"
+        }
+    }
+}
+
+/// A complete colour palette for the map render layer. Centralises every colour that
+/// was previously scattered across `PlaceVisualState` and `MapView`, so the whole map
+/// can be re-skinned by swapping one value.
+struct MapTheme: Equatable {
+    let id: MapThemeID
+
+    // Base layers
+    let ocean: Color
+    let lake: Color
+    let backgroundFill: Color
+    let backgroundStroke: Color
+    let landFill: Color
+    let landStroke: Color
+    let landStrokeWidth: CGFloat
+
+    // Question / progression roles
+    let currentFill: Color
+    let currentStroke: Color
+    /// Highlight colour for the current-place marker (pin core and pulse ring).
+    let accent: Color
+    let contextFill: Color
+    let contextStroke: Color
+    let correctFill: Color
+    let correctStroke: Color
+    let correctBadge: Color
+    let missedFill: Color
+    let missedStroke: Color
+    let missedBadge: Color
+
+    // Overlays
+    /// Tint of the breathing overlay on the current country polygon.
+    let pulse: Color
+    let trail: Color
+    let labelPill: Color
+    let labelText: Color
+
+    static func resolve(_ id: MapThemeID) -> MapTheme {
+        switch id {
+        case .classic: .classic
+        case .atlas: .atlas
+        }
+    }
+}
+
+// MARK: - Role resolution
+
+extension MapTheme {
+    func fill(for state: PlaceVisualState) -> Color {
+        switch state {
+        case .current: currentFill
+        case .context: contextFill
+        case .visitedCorrect, .contextVisitedCorrect: correctFill
+        case .visitedMissed, .contextVisitedMissed: missedFill
+        case .neutral: landFill
+        }
+    }
+
+    func stroke(for state: PlaceVisualState) -> Color {
+        switch state {
+        case .current: currentStroke
+        case .context: contextStroke
+        case .visitedCorrect, .contextVisitedCorrect: correctStroke
+        case .visitedMissed, .contextVisitedMissed: missedStroke
+        case .neutral: landStroke
+        }
+    }
+
+    func strokeWidth(for state: PlaceVisualState) -> CGFloat {
+        switch state {
+        case .current: 2.0
+        case .context: 2.4
+        case .visitedCorrect, .visitedMissed, .contextVisitedCorrect, .contextVisitedMissed: 1.2
+        case .neutral: landStrokeWidth
+        }
+    }
+
+    /// Badge fill colour for a visited place, or nil when the state shows no badge.
+    func badgeColor(for state: PlaceVisualState) -> Color? {
+        switch state {
+        case .visitedCorrect: correctBadge
+        case .visitedMissed: missedBadge
+        default: nil
+        }
+    }
+}
+
+// MARK: - Palettes
+
+extension MapTheme {
+    /// The original soft-pastel cartographic look.
+    static let classic = MapTheme(
+        id: .classic,
+        ocean: Color(red: 0.53, green: 0.73, blue: 0.87),
+        lake: Color(red: 0.53, green: 0.73, blue: 0.87),
+        backgroundFill: Color(red: 0.76, green: 0.80, blue: 0.74, opacity: 0.5),
+        backgroundStroke: .white.opacity(0.2),
+        landFill: Color(red: 0.84, green: 0.87, blue: 0.80, opacity: 0.85),
+        landStroke: .white.opacity(0.55),
+        landStrokeWidth: 0.5,
+        currentFill: .orange.opacity(0.7),
+        currentStroke: .orange,
+        accent: .orange,
+        contextFill: .orange.opacity(0.48),
+        contextStroke: .orange.opacity(0.95),
+        correctFill: Color.correctGreen.opacity(0.65),
+        correctStroke: Color(red: 0.35, green: 0.65, blue: 0.40, opacity: 0.80),
+        correctBadge: Color(red: 0.35, green: 0.65, blue: 0.40),
+        missedFill: Color.missedRed.opacity(0.70),
+        missedStroke: Color(red: 0.72, green: 0.28, blue: 0.23, opacity: 0.82),
+        missedBadge: .missedRed,
+        pulse: .white,
+        trail: .white.opacity(0.7),
+        labelPill: .black.opacity(0.45),
+        labelText: .white
+    )
+
+    /// A parchment/sepia atlas look: paper-toned ocean, tan land, ink-brown coastlines,
+    /// an amber accent, and muted olive/brick feedback colours.
+    static let atlas = MapTheme(
+        id: .atlas,
+        ocean: Color(red: 0.79, green: 0.83, blue: 0.84),
+        lake: Color(red: 0.79, green: 0.83, blue: 0.84),
+        backgroundFill: Color(red: 0.86, green: 0.79, blue: 0.65, opacity: 0.55),
+        backgroundStroke: Color(red: 0.45, green: 0.36, blue: 0.27, opacity: 0.25),
+        landFill: Color(red: 0.86, green: 0.78, blue: 0.63, opacity: 0.95),
+        landStroke: Color(red: 0.45, green: 0.36, blue: 0.27, opacity: 0.65),
+        landStrokeWidth: 0.7,
+        currentFill: Color(red: 0.82, green: 0.55, blue: 0.28, opacity: 0.70),
+        currentStroke: Color(red: 0.62, green: 0.38, blue: 0.18),
+        accent: Color(red: 0.78, green: 0.48, blue: 0.22),
+        contextFill: Color(red: 0.82, green: 0.55, blue: 0.28, opacity: 0.42),
+        contextStroke: Color(red: 0.62, green: 0.38, blue: 0.18, opacity: 0.9),
+        correctFill: Color(red: 0.52, green: 0.60, blue: 0.36, opacity: 0.68),
+        correctStroke: Color(red: 0.40, green: 0.48, blue: 0.26, opacity: 0.85),
+        correctBadge: Color(red: 0.42, green: 0.50, blue: 0.28),
+        missedFill: Color(red: 0.74, green: 0.42, blue: 0.32, opacity: 0.72),
+        missedStroke: Color(red: 0.58, green: 0.30, blue: 0.22, opacity: 0.85),
+        missedBadge: Color(red: 0.66, green: 0.34, blue: 0.26),
+        pulse: Color(red: 0.80, green: 0.52, blue: 0.26),
+        trail: Color(red: 0.42, green: 0.33, blue: 0.24, opacity: 0.8),
+        labelPill: Color(red: 0.28, green: 0.22, blue: 0.16, opacity: 0.60),
+        labelText: Color(red: 0.98, green: 0.96, blue: 0.90)
+    )
+}

@@ -1,6 +1,5 @@
-import SwiftUI
-
-/// The visual treatment applied to a place on the map, reflecting its role in the current course session.
+/// The visual role a place plays in the current course session. The colours for each
+/// role live in `MapTheme`; this enum carries only the role and its badge glyph.
 enum PlaceVisualState {
     case current
     case context
@@ -11,45 +10,11 @@ enum PlaceVisualState {
     case contextVisitedMissed
     case neutral
 
-    var fillColor: Color {
+    /// SF Symbol name for the centroid badge, or nil if this role shows no badge.
+    var iconSymbol: String? {
         switch self {
-        case .current: .orange.opacity(0.7)
-        case .context: .orange.opacity(0.48)
-        case .visitedCorrect, .contextVisitedCorrect:
-            Color.correctGreen.opacity(0.65)
-        case .visitedMissed, .contextVisitedMissed:
-            Color.missedRed.opacity(0.70)
-        case .neutral: Color(red: 0.84, green: 0.87, blue: 0.80, opacity: 0.85)
-        }
-    }
-
-    var strokeColor: Color {
-        switch self {
-        case .current: .orange
-        case .context: .orange.opacity(0.95)
-        case .visitedCorrect, .contextVisitedCorrect:
-            Color(red: 0.35, green: 0.65, blue: 0.40, opacity: 0.80)
-        case .visitedMissed, .contextVisitedMissed:
-            Color(red: 0.72, green: 0.28, blue: 0.23, opacity: 0.82)
-        case .neutral: .white.opacity(0.55)
-        }
-    }
-
-    var strokeWidth: CGFloat {
-        switch self {
-        case .current: 2.0
-        case .context: 2.4
-        case .visitedCorrect, .visitedMissed, .contextVisitedCorrect, .contextVisitedMissed: 1.2
-        case .neutral: 0.5
-        }
-    }
-
-    /// SF Symbol name and badge color for the centroid icon, or nil if no icon should be shown.
-    var visitedIcon: (systemName: String, color: Color)? {
-        switch self {
-        case .visitedCorrect: ("checkmark", Color(red: 0.35, green: 0.65, blue: 0.40))
-        case .visitedMissed:
-            ("xmark", Color.missedRed)
+        case .visitedCorrect: "checkmark"
+        case .visitedMissed: "xmark"
         default: nil
         }
     }

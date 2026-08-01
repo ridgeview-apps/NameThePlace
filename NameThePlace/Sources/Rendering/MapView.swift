@@ -29,13 +29,11 @@ struct MapView: View {
     /// The just-committed answer, present only during the `.answered` feedback window.
     /// Drives the animated tick badge and suppresses the static current-place marker.
     var answerFeedback: AnswerFeedback?
+    /// The active colour palette for every map layer.
+    var theme: MapTheme
 
     @State private var lastDragTranslation: CGSize = .zero
     @State private var lastMagnification: CGFloat = 1.0
-
-    private static let oceanColor = Color(red: 0.53, green: 0.73, blue: 0.87)
-    private static let backgroundFill = Color(red: 0.76, green: 0.80, blue: 0.74, opacity: 0.5)
-    private static let backgroundStroke = Color.white.opacity(0.2)
 
     var body: some View {
         // Canvas rendering closures execute outside the @Observable tracking window,
@@ -91,6 +89,7 @@ struct MapView: View {
                         camera: camera,
                         centroid: centroid,
                         ringPulses: pulseStyle == .capital,
+                        accent: theme.accent,
                         routeProjection: routeProjection
                     ).id(
                         "\(centroid.latitude),\(centroid.longitude)"
@@ -102,6 +101,8 @@ struct MapView: View {
                     AnswerFeedbackMarker(
                         camera: camera,
                         feedback: feedback,
+                        correctColor: theme.correctBadge,
+                        missedColor: theme.missedBadge,
                         routeProjection: routeProjection
                     )
                     .id(feedback.placeId)
@@ -114,7 +115,7 @@ struct MapView: View {
     // MARK: - Drawing
 
     private func drawOcean(context: GraphicsContext, size: CGSize) {
-        context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Self.oceanColor))
+        context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(theme.ocean))
     }
 
     private func drawBackground(context: GraphicsContext, size: CGSize) {
@@ -126,12 +127,12 @@ struct MapView: View {
                 let path = makePath(for: polygon, useNearestCopy: false)
                 context.fill(
                     path,
-                    with: .color(Self.backgroundFill),
+                    with: .color(theme.backgroundFill),
                     style: FillStyle(eoFill: true)
                 )
                 context.stroke(
                     path,
-                    with: .color(Self.backgroundStroke),
+                    with: .color(theme.backgroundStroke),
                     style: StrokeStyle(lineWidth: 0.3)
                 )
             }
@@ -151,7 +152,7 @@ struct MapView: View {
             guard isVisible(lake.bbox, in: viewport) else { continue }
             for polygon in lake.geometry.polygons(forZoomScale: camera.zoomScale) {
                 let path = makePath(for: polygon, useNearestCopy: false)
-                context.fill(path, with: .color(Self.oceanColor), style: FillStyle(eoFill: true))
+                context.fill(path, with: .color(theme.lake), style: FillStyle(eoFill: true))
             }
         }
     }
@@ -218,11 +219,15 @@ struct MapView: View {
                     useNearestCopy: true,
                     routeProjection: routeProjection
                 )
-                context.fill(path, with: .color(state.fillColor), style: FillStyle(eoFill: true))
+                context.fill(
+                    path,
+                    with: .color(theme.fill(for: state)),
+                    style: FillStyle(eoFill: true)
+                )
                 context.stroke(
                     path,
-                    with: .color(state.strokeColor),
-                    style: StrokeStyle(lineWidth: state.strokeWidth)
+                    with: .color(theme.stroke(for: state)),
+                    style: StrokeStyle(lineWidth: theme.strokeWidth(for: state))
                 )
             }
         }
@@ -366,7 +371,7 @@ struct MapView: View {
         }
         context.stroke(
             path,
-            with: .color(.white.opacity(0.7)),
+            with: .color(theme.trail),
             style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [5, 7])
         )
     }
@@ -389,7 +394,11 @@ struct MapView: View {
                 useNearestCopy: true,
                 routeProjection: routeProjection
             )
-            context.fill(path, with: .color(.white.opacity(alpha)), style: FillStyle(eoFill: true))
+            context.fill(
+                path,
+                with: .color(theme.pulse.opacity(alpha)),
+                style: FillStyle(eoFill: true)
+            )
         }
     }
 
@@ -398,7 +407,8 @@ struct MapView: View {
             // The just-answered badge is drawn by the animated overlay instead.
             if place.id == answerFeedback?.placeId { continue }
             let state = visualStates[place.id] ?? .neutral
-            guard let (symbolName, badgeColor) = state.visitedIcon else { continue }
+            guard let symbolName = state.iconSymbol, let badgeColor = theme.badgeColor(for: state)
+            else { continue }
             let point = projectRouteCopy(place.pinCoordinate, routeProjection: routeProjection)
             let r: CGFloat = 9
             context.fill(
@@ -428,7 +438,7 @@ struct MapView: View {
             let resolved = context.resolve(
                 Text(label)
                     .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(theme.labelText)
             )
             // Measure with generous max width so long names (e.g. "Washington D.C., United
             // States of America") fit on one line rather than wrapping into a wide pill.
@@ -458,7 +468,7 @@ struct MapView: View {
             )
             context.fill(
                 Path(roundedRect: pillRect, cornerRadius: 4),
-                with: .color(.black.opacity(0.45))
+                with: .color(theme.labelPill)
             )
             // draw(in:) bounds the text to the measured rect, preventing overflow beyond the pill.
             context.draw(
@@ -483,7 +493,7 @@ struct MapView: View {
             let resolved = context.resolve(
                 Text(place.name)
                     .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(Color.white.opacity(0.98))
+                    .foregroundStyle(theme.labelText)
             )
             let textSize = resolved.measure(in: CGSize(width: 200, height: 40))
             let hPad: CGFloat = 5
@@ -506,7 +516,7 @@ struct MapView: View {
             )
             context.fill(
                 Path(roundedRect: pillRect, cornerRadius: 4),
-                with: .color(.black.opacity(0.45))
+                with: .color(theme.labelPill)
             )
             context.draw(resolved, at: pt, anchor: .center)
         }
@@ -642,6 +652,7 @@ private struct CurrentPlaceMarker: View {
     let camera: CameraState
     let centroid: Coordinate
     let ringPulses: Bool
+    let accent: Color
     let routeProjection: RouteProjectionContext?
     @State private var isPulsing = false
 
@@ -649,13 +660,13 @@ private struct CurrentPlaceMarker: View {
         let point = projectRouteCopy(centroid)
         ZStack {
             if ringPulses {
-                Circle().stroke(Color.white.opacity(0.8), lineWidth: 2).frame(width: 16, height: 16)
+                Circle().stroke(accent.opacity(0.8), lineWidth: 2).frame(width: 16, height: 16)
                     .scaleEffect(
                         isPulsing ? 2.8 : 1.0
                     ).opacity(isPulsing ? 0 : 1)
             }
             Circle().fill(.white).frame(width: 16, height: 16)
-            Circle().fill(.orange).frame(width: 10, height: 10)
+            Circle().fill(accent).frame(width: 10, height: 10)
         }.position(point).onAppear {
             guard ringPulses else { return }
             withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) {
@@ -693,6 +704,8 @@ private struct CurrentPlaceMarker: View {
 private struct AnswerFeedbackMarker: View {
     let camera: CameraState
     let feedback: AnswerFeedback
+    let correctColor: Color
+    let missedColor: Color
     let routeProjection: RouteProjectionContext?
 
     @State private var appeared = false
@@ -729,10 +742,9 @@ private struct AnswerFeedbackMarker: View {
         .onAppear { animateIn() }
     }
 
-    /// Matches the static Canvas badge exactly by reusing the visited visual state's icon.
+    /// Matches the static Canvas badge exactly: same glyph and themed colour as `drawVisitedIcons`.
     private var resolvedIcon: (systemName: String, color: Color) {
-        let state: PlaceVisualState = feedback.isCorrect ? .visitedCorrect : .visitedMissed
-        return state.visitedIcon ?? ("checkmark", Color.correctGreen)
+        feedback.isCorrect ? ("checkmark", correctColor) : ("xmark", missedColor)
     }
 
     private func animateIn() {
