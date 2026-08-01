@@ -1,10 +1,6 @@
 {
   "id": "africa-countries-v1",
   "title": "Africa Countries",
-  "directionLabels": {
-    "forward": "North → South",
-    "backward": "South → North"
-  },
   "region": "africa",
   "placesResource": "africa-places",
   "nodes": [

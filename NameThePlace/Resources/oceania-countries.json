@@ -1,10 +1,6 @@
 {
   "id": "oceania-countries-v1",
   "title": "Oceania Countries",
-  "directionLabels": {
-    "forward": "South → North",
-    "backward": "North → South"
-  },
   "region": "oceania",
   "placesResource": "oceania-places",
   "nodes": [

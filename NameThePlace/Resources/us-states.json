@@ -1,10 +1,6 @@
 {
   "id": "us-states-v1",
   "title": "US States",
-  "directionLabels": {
-    "forward": "West → East",
-    "backward": "East → West"
-  },
   "region": "usa",
   "placesResource": "us-states-places",
   "nodes": [

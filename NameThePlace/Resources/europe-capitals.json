@@ -1,10 +1,6 @@
 {
   "id": "europe-capitals-v1",
   "title": "Capitals of Europe",
-  "directionLabels": {
-    "forward": "North → South",
-    "backward": "South → North"
-  },
   "region": "europe",
   "placesResource": "europe-places",
   "showContextLabels": true,

@@ -1,10 +1,6 @@
 {
   "id": "south-america-capitals-v1",
   "title": "South America Capitals",
-  "directionLabels": {
-    "forward": "North → South",
-    "backward": "South → North"
-  },
   "region": "south-america",
   "placesResource": "south-america-places",
   "showContextLabels": true,

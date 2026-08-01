@@ -1,10 +1,6 @@
 {
   "id": "oceania-capitals-v1",
   "title": "Oceania Capitals",
-  "directionLabels": {
-    "forward": "South → North",
-    "backward": "North → South"
-  },
   "region": "oceania",
   "placesResource": "oceania-places",
   "showContextLabels": true,
