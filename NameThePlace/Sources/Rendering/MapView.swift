@@ -67,6 +67,7 @@ struct MapView: View {
                 if let place = currentPlace, pulseStyle == .country {
                     CountryGlow(
                         paths: countryGlowPaths(for: place, routeProjection: routeProjection),
+                        clipPaths: lakeClipPaths(for: place, routeProjection: routeProjection),
                         color: theme.accent
                     )
                     .id(place.id)
@@ -387,6 +388,33 @@ struct MapView: View {
         }
     }
 
+    /// Projected paths for lakes overlapping `place`, used to clip its glow so the outline is
+    /// occluded by inland water. Built in the same projection as `countryGlowPaths` so the two
+    /// align, and culled to lakes whose bounding box meets the country's — typically none or a
+    /// handful (e.g. the Great Lakes around Michigan).
+    private func lakeClipPaths(
+        for place: Place,
+        routeProjection: RouteProjectionContext?
+    ) -> [Path] {
+        lakePlaces.compactMap { lake in
+            guard bboxesIntersect(place.bbox, lake.bbox) else { return nil }
+            var path = Path()
+            for polygon in lake.geometry.polygons(forZoomScale: camera.zoomScale) {
+                path.addPath(makePath(for: polygon, useNearestCopy: true, routeProjection: routeProjection))
+            }
+            return path.isEmpty ? nil : path
+        }
+    }
+
+    /// Whether two geographic bounding boxes overlap. Antimeridian-crossing boxes are treated as
+    /// always overlapping (a conservative include) since the courses that reach them are rare and
+    /// an extra clip path is harmless.
+    private func bboxesIntersect(_ a: BoundingBox, _ b: BoundingBox) -> Bool {
+        if a.maxLatitude < b.minLatitude || b.maxLatitude < a.minLatitude { return false }
+        if a.crossesAntimeridian || b.crossesAntimeridian { return true }
+        return a.minLongitude <= b.maxLongitude && b.minLongitude <= a.maxLongitude
+    }
+
     private func drawVisitedIcons(context: GraphicsContext, routeProjection: RouteProjectionContext?) {
         for place in places {
             // The just-answered badge is drawn by the animated overlay instead.
@@ -641,6 +669,10 @@ private struct TravelPlane: View {
 private struct CountryGlow: View {
     /// Projected polygon paths for the current country, restroked each animation frame.
     let paths: [Path]
+    /// Projected paths of inland water overlapping the country. The glow is clipped to the
+    /// inverse of these so its coastline outline is occluded by lakes — matching how the main
+    /// canvas draws water over the country fill — rather than flashing over the water.
+    let clipPaths: [Path]
     let color: Color
     @State private var start = Date()
 
@@ -658,6 +690,12 @@ private struct CountryGlow: View {
 
                 context.drawLayer { layer in
                     layer.addFilter(.blur(radius: 3))
+                    // Cut the water out of the glow layer before stroking (eoFill honours lake
+                    // islands as land). Repeated inverse clips intersect, so the glow avoids
+                    // every lake — the complement of their union.
+                    for clip in clipPaths {
+                        layer.clip(to: clip, style: FillStyle(eoFill: true), options: .inverse)
+                    }
                     for path in paths {
                         layer.stroke(
                             path,
