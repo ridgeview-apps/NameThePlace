@@ -52,6 +52,22 @@ Active areas of development: flag rendering on visited labels (data model ready,
 - **Course select sheet** — `CourseSelectView` is presented as a bottom sheet (`.medium`/`.large` detents) so the map is always visible behind it. It uses a `NavigationStack(path:)` internally for pack → course drill-down, with iOS 18 zoom transitions (`matchedTransitionSource` + `navigationTransition(.zoom(sourceID:in:))`). Two non-obvious details: (1) `showCourseSelect: Bool` is explicit state in `RootView` (not derived from `selectedCourseResource`) so the sheet view is fully recreated on each presentation — using a binding on the resource caused a blank second open. (2) `allCourses: [String: Course]` is loaded once in `RootView.task` and passed to `CourseSelectView`, so course data survives across sheet presentations and push/pop navigation. The sheet uses `.interactiveDismissDisabled()`.
 - **Completion screen sheet** — `CourseCompleteView` is a dismissable bottom sheet (`.medium`/`.large` detents). When dismissed, a score chip appears at the bottom of the map allowing the user to re-open results. Session data is captured into a `CompletionData` value-type struct (`RootView.CompletionData`) at the moment the game ends, so the sheet and chip keep rendering correctly after `session` is cleared. `showCompletionSheet` and `completionData` are separate state variables: setting `completionData = nil` removes the chip entirely (e.g. after replay or course change); setting `showCompletionSheet = false` dismisses the sheet but leaves the chip visible.
 
+## Rendering performance (read before touching the map)
+
+**Be extremely cautious with any change to `Sources/Rendering/` — map/drawing changes repeatedly introduce panning/flight jitter that is invisible in a static screenshot and only shows when you actually pan and zoom.** The renderer is a hand-rolled `Canvas`; there is no MapKit doing this work for you.
+
+The core fact: `MapView.body` reads observable `camera` properties, and the flight/gesture loops in `CameraState` mutate them roughly per frame, so **the entire Canvas redraws every frame** during any camera motion. Every draw pass, every polygon, every vertex runs 60×/sec, and each vertex reprojection is a `log`/`tan` (Web Mercator). This makes the map uniquely sensitive: work that is trivial once becomes a hotspot when it runs per-frame-per-vertex.
+
+Hard-won rules — violate these and you will regress jitter:
+
+- **No per-frame `drawLayer` / `.blur` / filters in the main Canvas.** A full-screen blurred layer composited every frame is the classic trap — it is exactly what made the coastline-halo pass jitter (later replaced by a plain wide translucent stroke). If you need softness, fake it with translucency/round joins, not a filter.
+- **Don't add a draw pass that rebuilds paths already built elsewhere in the same frame.** `makePath` reprojects every vertex; each extra pass over `places` / `backgroundPlaces` multiplies that cost. Reuse paths within a frame and always cull off-screen features first (`isVisible`).
+- **Keep the viewport culling, and never cull antimeridian boxes.** The guard is `crossesAntimeridian || longitudeSpan > 180` — Alaska's bbox is the unflagged `[-179…179]` degenerate case.
+- **Don't touch the animation pacing.** Replacing the `Task.sleep(16ms)` loops with a `CADisplayLink`/vsync frame clock was tried and made jitter *worse*. Attack per-frame *work*, not pacing.
+- **Preserve the tiered-geometry LOD.** `TieredGeometry` mid/low tiers are populated at load by `GeometrySimplifier` (RDP) and switched by `zoomScale` (lowMax=700, midMax=5000). Overview/course-start pans rely on the simplified tiers; disabling them brings back full-resolution jitter.
+
+**Always validate a rendering change by panning and zooming a dense course (e.g. a full continent), not just by looking at a still frame.**
+
 ## Data pipeline
 
 The GeoJSON resource files (`Resources/*-places.geojson`, `Resources/world-land.geojson`) are **generated outputs, not editable source.** Their single source of truth is the generators in `Scripts/python/`: `generate-country-places.py`, `generate-us-states.py`, `generate-world-land.py`. See design doc §4 and §5 for the topology rule and per-file provenance.

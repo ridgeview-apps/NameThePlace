@@ -46,11 +46,21 @@ struct MapView: View {
 
         GeometryReader { geo in
             Canvas { context, size in
+                // Build each visible polygon's projected path once per frame, then share it
+                // across the halo, fill, and stroke passes. Rebuilding paths per pass reprojects
+                // every vertex (a log/tan each) redundantly and is a per-frame jitter source.
+                let viewport = visibleViewport(size: size)
+                let backgroundPaths = preparedBackgroundPaths(viewport: viewport)
+                let coursePaths = preparedCoursePaths(viewport: viewport, routeProjection: routeProjection)
                 drawOcean(context: context, size: size)
                 drawGraticule(context: context, size: size)
-                drawCoastlineHalo(context: context, routeProjection: routeProjection, size: size)
-                drawBackground(context: context, size: size)
-                drawPlaces(context: context, routeProjection: routeProjection, size: size)
+                drawCoastlineHalo(
+                    context: context,
+                    backgroundPaths: backgroundPaths,
+                    coursePaths: coursePaths
+                )
+                drawBackground(context: context, paths: backgroundPaths)
+                drawPlaces(context: context, prepared: coursePaths)
                 drawLakes(context: context, size: size)
                 drawTrail(context: context, routeProjection: routeProjection)
                 drawVisitedIcons(context: context, routeProjection: routeProjection)
@@ -161,55 +171,75 @@ struct MapView: View {
     /// borders are painted over by the fills above, keeping the halo on true coastlines only.
     private func drawCoastlineHalo(
         context: GraphicsContext,
-        routeProjection: RouteProjectionContext?,
-        size: CGSize
+        backgroundPaths: [Path],
+        coursePaths: [PreparedPolygon]
     ) {
-        let viewport = visibleViewport(size: size)
         // A single wide, translucent, round-joined stroke rather than a blurred layer: the
         // blur filter composited a full-screen layer every frame and made panning jitter.
-        // Drawn under all land fills, so only the soft ocean-side edge of the band survives.
+        // Drawn under all land fills (world-land context and course countries alike), so only
+        // the soft ocean-side edge survives — interior/shared course borders get painted over.
         let stroke = StrokeStyle(lineWidth: theme.haloWidth, lineCap: .round, lineJoin: .round)
-        // World-land context coastlines, in the plain projection used by drawBackground.
+        for path in backgroundPaths {
+            context.stroke(path, with: .color(theme.haloColor), style: stroke)
+        }
+        for prepared in coursePaths {
+            context.stroke(prepared.path, with: .color(theme.haloColor), style: stroke)
+        }
+    }
+
+    /// A course polygon's projected path paired with the visual state that colours it,
+    /// prepared once per frame so the halo and fill/stroke passes can share the geometry.
+    private struct PreparedPolygon {
+        let path: Path
+        let state: PlaceVisualState
+    }
+
+    /// Projected paths for every on-screen world-land polygon, built once per frame.
+    private func preparedBackgroundPaths(viewport: CGRect) -> [Path] {
+        var paths: [Path] = []
         for place in backgroundPlaces {
             guard isVisible(place.bbox, in: viewport) else { continue }
             for polygon in place.geometry.polygons(forZoomScale: camera.zoomScale) {
-                let path = makePath(for: polygon, useNearestCopy: false)
-                context.stroke(path, with: .color(theme.haloColor), style: stroke)
+                paths.append(makePath(for: polygon, useNearestCopy: false))
             }
         }
-        // Course countries (excluded from the background layer), in the route projection
-        // so their halo aligns with drawPlaces.
+        return paths
+    }
+
+    /// Projected paths (with their visual state) for every on-screen course polygon,
+    /// built once per frame in the route projection used by `drawPlaces`.
+    private func preparedCoursePaths(
+        viewport: CGRect,
+        routeProjection: RouteProjectionContext?
+    ) -> [PreparedPolygon] {
+        var prepared: [PreparedPolygon] = []
         for place in places {
             guard isVisible(place.bbox, in: viewport) else { continue }
+            let state = visualStates[place.id] ?? .neutral
             for polygon in place.geometry.polygons(forZoomScale: camera.zoomScale) {
                 let path = makePath(
                     for: polygon,
                     useNearestCopy: true,
                     routeProjection: routeProjection
                 )
-                context.stroke(path, with: .color(theme.haloColor), style: stroke)
+                prepared.append(PreparedPolygon(path: path, state: state))
             }
         }
+        return prepared
     }
 
-    private func drawBackground(context: GraphicsContext, size: CGSize) {
-        let viewport = visibleViewport(size: size)
-        for place in backgroundPlaces {
-            guard isVisible(place.bbox, in: viewport) else { continue }
-            let polygons = place.geometry.polygons(forZoomScale: camera.zoomScale)
-            for polygon in polygons {
-                let path = makePath(for: polygon, useNearestCopy: false)
-                context.fill(
-                    path,
-                    with: .color(theme.backgroundFill),
-                    style: FillStyle(eoFill: true)
-                )
-                context.stroke(
-                    path,
-                    with: .color(theme.backgroundStroke),
-                    style: StrokeStyle(lineWidth: 0.3)
-                )
-            }
+    private func drawBackground(context: GraphicsContext, paths: [Path]) {
+        for path in paths {
+            context.fill(
+                path,
+                with: .color(theme.backgroundFill),
+                style: FillStyle(eoFill: true)
+            )
+            context.stroke(
+                path,
+                with: .color(theme.backgroundStroke),
+                style: StrokeStyle(lineWidth: 0.3)
+            )
         }
     }
 
@@ -277,33 +307,18 @@ struct MapView: View {
         CGRect(origin: .zero, size: size).insetBy(dx: -40, dy: -40)
     }
 
-    private func drawPlaces(
-        context: GraphicsContext,
-        routeProjection: RouteProjectionContext?,
-        size: CGSize
-    ) {
-        let viewport = visibleViewport(size: size)
-        for place in places {
-            guard isVisible(place.bbox, in: viewport) else { continue }
-            let state = visualStates[place.id] ?? .neutral
-            let polygons = place.geometry.polygons(forZoomScale: camera.zoomScale)
-            for polygon in polygons {
-                let path = makePath(
-                    for: polygon,
-                    useNearestCopy: true,
-                    routeProjection: routeProjection
-                )
-                context.fill(
-                    path,
-                    with: .color(theme.fill(for: state)),
-                    style: FillStyle(eoFill: true)
-                )
-                context.stroke(
-                    path,
-                    with: .color(theme.stroke(for: state)),
-                    style: StrokeStyle(lineWidth: theme.strokeWidth(for: state))
-                )
-            }
+    private func drawPlaces(context: GraphicsContext, prepared: [PreparedPolygon]) {
+        for polygon in prepared {
+            context.fill(
+                polygon.path,
+                with: .color(theme.fill(for: polygon.state)),
+                style: FillStyle(eoFill: true)
+            )
+            context.stroke(
+                polygon.path,
+                with: .color(theme.stroke(for: polygon.state)),
+                style: StrokeStyle(lineWidth: theme.strokeWidth(for: polygon.state))
+            )
         }
     }
 
