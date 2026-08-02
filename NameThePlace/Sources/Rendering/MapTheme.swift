@@ -24,6 +24,11 @@ struct MapTheme: Equatable {
     // Base layers
     let ocean: Color
     let lake: Color
+    /// Faint lat/long grid drawn over the ocean for an atlas feel.
+    let graticule: Color
+    /// Soft, lighter ring drawn under every landmass so coastlines glow against the sea.
+    let haloColor: Color
+    let haloWidth: CGFloat
     let backgroundFill: Color
     let backgroundStroke: Color
     let landFill: Color
@@ -107,6 +112,9 @@ extension MapTheme {
         id: .classic,
         ocean: Color(red: 0.53, green: 0.73, blue: 0.87),
         lake: Color(red: 0.53, green: 0.73, blue: 0.87),
+        graticule: .white.opacity(0.13),
+        haloColor: Color(red: 0.84, green: 0.92, blue: 0.98, opacity: 0.7),
+        haloWidth: 3.5,
         backgroundFill: Color(red: 0.76, green: 0.80, blue: 0.74, opacity: 0.5),
         backgroundStroke: .white.opacity(0.2),
         landFill: Color(red: 0.84, green: 0.87, blue: 0.80, opacity: 0.85),
@@ -134,6 +142,9 @@ extension MapTheme {
         id: .atlas,
         ocean: Color(red: 0.79, green: 0.83, blue: 0.84),
         lake: Color(red: 0.79, green: 0.83, blue: 0.84),
+        graticule: Color(red: 0.45, green: 0.36, blue: 0.27, opacity: 0.16),
+        haloColor: Color(red: 0.90, green: 0.89, blue: 0.83, opacity: 0.78),
+        haloWidth: 3.8,
         backgroundFill: Color(red: 0.86, green: 0.79, blue: 0.65, opacity: 0.55),
         backgroundStroke: Color(red: 0.45, green: 0.36, blue: 0.27, opacity: 0.25),
         landFill: Color(red: 0.86, green: 0.78, blue: 0.63, opacity: 0.95),

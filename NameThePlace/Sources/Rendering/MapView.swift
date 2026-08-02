@@ -47,6 +47,8 @@ struct MapView: View {
         GeometryReader { geo in
             Canvas { context, size in
                 drawOcean(context: context, size: size)
+                drawGraticule(context: context, size: size)
+                drawCoastlineHalo(context: context, routeProjection: routeProjection, size: size)
                 drawBackground(context: context, size: size)
                 drawPlaces(context: context, routeProjection: routeProjection, size: size)
                 drawLakes(context: context, size: size)
@@ -115,6 +117,79 @@ struct MapView: View {
 
     private func drawOcean(context: GraphicsContext, size: CGSize) {
         context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(theme.ocean))
+    }
+
+    /// Draws a faint lat/long grid over the ocean. In Web Mercator each meridian is a
+    /// vertical screen line and each parallel a horizontal one, so the whole graticule is
+    /// axis-aligned straight lines — no per-point projection of a curve needed.
+    private func drawGraticule(context: GraphicsContext, size: CGSize) {
+        let step = 15.0
+        let centerWorld = MapProjection.worldPoint(for: camera.center)
+        let zoom = camera.zoomScale
+        var path = Path()
+
+        // Meridians: derive the visible longitude span from the viewport edges so copies
+        // beyond the antimeridian (when the world repeats at low zoom) are still covered.
+        let lonLeft = (centerWorld.x - size.width / 2 / zoom) * 360 - 180
+        let lonRight = (centerWorld.x + size.width / 2 / zoom) * 360 - 180
+        var lon = (lonLeft / step).rounded(.down) * step
+        while lon <= lonRight {
+            let x = size.width / 2 + ((lon + 180) / 360 - centerWorld.x) * zoom
+            path.move(to: CGPoint(x: x, y: 0))
+            path.addLine(to: CGPoint(x: x, y: size.height))
+            lon += step
+        }
+
+        // Parallels: Mercator spaces them unevenly toward the poles, so project each latitude.
+        var lat = -75.0
+        while lat <= 75.0 {
+            let worldY = MapProjection.worldPoint(for: Coordinate(latitude: lat, longitude: 0)).y
+            let y = size.height / 2 + (worldY - centerWorld.y) * zoom
+            if y >= 0, y <= size.height {
+                path.move(to: CGPoint(x: 0, y: y))
+                path.addLine(to: CGPoint(x: size.width, y: y))
+            }
+            lat += step
+        }
+
+        context.stroke(path, with: .color(theme.graticule), style: StrokeStyle(lineWidth: 0.5))
+    }
+
+    /// Draws a soft, lighter ring beneath every landmass so coastlines read with a little
+    /// cartographic depth against the sea. Rendered before all land fills, so only the half
+    /// of each stroke that spills into the ocean survives — interior and shared course
+    /// borders are painted over by the fills above, keeping the halo on true coastlines only.
+    private func drawCoastlineHalo(
+        context: GraphicsContext,
+        routeProjection: RouteProjectionContext?,
+        size: CGSize
+    ) {
+        let viewport = visibleViewport(size: size)
+        // A single wide, translucent, round-joined stroke rather than a blurred layer: the
+        // blur filter composited a full-screen layer every frame and made panning jitter.
+        // Drawn under all land fills, so only the soft ocean-side edge of the band survives.
+        let stroke = StrokeStyle(lineWidth: theme.haloWidth, lineCap: .round, lineJoin: .round)
+        // World-land context coastlines, in the plain projection used by drawBackground.
+        for place in backgroundPlaces {
+            guard isVisible(place.bbox, in: viewport) else { continue }
+            for polygon in place.geometry.polygons(forZoomScale: camera.zoomScale) {
+                let path = makePath(for: polygon, useNearestCopy: false)
+                context.stroke(path, with: .color(theme.haloColor), style: stroke)
+            }
+        }
+        // Course countries (excluded from the background layer), in the route projection
+        // so their halo aligns with drawPlaces.
+        for place in places {
+            guard isVisible(place.bbox, in: viewport) else { continue }
+            for polygon in place.geometry.polygons(forZoomScale: camera.zoomScale) {
+                let path = makePath(
+                    for: polygon,
+                    useNearestCopy: true,
+                    routeProjection: routeProjection
+                )
+                context.stroke(path, with: .color(theme.haloColor), style: stroke)
+            }
+        }
     }
 
     private func drawBackground(context: GraphicsContext, size: CGSize) {
@@ -450,7 +525,7 @@ struct MapView: View {
                 place.flagEmoji.map { "\($0) \(place.visitedLabel)" } ?? place.visitedLabel
             let resolved = context.resolve(
                 Text(label)
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(size: 10, weight: .semibold, design: .rounded))
                     .foregroundStyle(theme.labelText)
             )
             // Measure with generous max width so long names (e.g. "Washington D.C., United
@@ -505,7 +580,7 @@ struct MapView: View {
             guard visualStates[place.id] == .context else { continue }
             let resolved = context.resolve(
                 Text(place.name)
-                    .font(.system(size: 10, weight: .medium))
+                    .font(.system(size: 10, weight: .medium, design: .rounded))
                     .foregroundStyle(theme.labelText)
             )
             let textSize = resolved.measure(in: CGSize(width: 200, height: 40))
