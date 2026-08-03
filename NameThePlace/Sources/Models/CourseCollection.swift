@@ -37,7 +37,7 @@ struct CourseCollection: Identifiable, Hashable {
             id: "north-america",
             title: "North America",
             symbol: "globe.americas.fill",
-            subtitle: "Countries, Capitals & States",
+            subtitle: "Countries, Capitals, States & Provinces",
             courses: [
                 CourseEntry(
                     resource: "north-america-countries",
@@ -54,6 +54,16 @@ struct CourseCollection: Identifiable, Hashable {
                     resource: "us-state-capitals",
                     isPremium: true,
                     routeGroupId: "us-states"
+                ),
+                CourseEntry(
+                    resource: "canada-provinces",
+                    isPremium: true,
+                    routeGroupId: "canada-provinces"
+                ),
+                CourseEntry(
+                    resource: "canada-province-capitals",
+                    isPremium: true,
+                    routeGroupId: "canada-provinces"
                 )
             ]
         ),

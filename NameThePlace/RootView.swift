@@ -136,8 +136,8 @@ struct RootView: View {
             if let place = session.currentPlace, place.isMicroState { return .capital }
             return .country
         case .mcqCapitalName: return .capital
-        case .mcqStateName: return .country
-        case .mcqStateCapitalName: return .capital
+        case .mcqStateName, .mcqRegionName: return .country
+        case .mcqStateCapitalName, .mcqRegionCapitalName: return .capital
         }
     }
 

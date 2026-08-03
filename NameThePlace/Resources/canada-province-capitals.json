@@ -1,0 +1,112 @@
+{
+  "id": "canada-province-capitals-v1",
+  "title": "Canadian Capitals",
+  "region": "canada",
+  "placesResource": "canada-provinces-places",
+  "showContextLabels": true,
+  "nodes": [
+    {
+      "placeId": "YT-CAP",
+      "questionType": "mcqRegionCapitalName",
+      "contextPlaceIds": [
+        "YT"
+      ]
+    },
+    {
+      "placeId": "BC-CAP",
+      "questionType": "mcqRegionCapitalName",
+      "contextPlaceIds": [
+        "BC"
+      ]
+    },
+    {
+      "placeId": "NT-CAP",
+      "questionType": "mcqRegionCapitalName",
+      "contextPlaceIds": [
+        "NT"
+      ]
+    },
+    {
+      "placeId": "AB-CAP",
+      "questionType": "mcqRegionCapitalName",
+      "contextPlaceIds": [
+        "AB"
+      ]
+    },
+    {
+      "placeId": "SK-CAP",
+      "questionType": "mcqRegionCapitalName",
+      "contextPlaceIds": [
+        "SK"
+      ]
+    },
+    {
+      "placeId": "NU-CAP",
+      "questionType": "mcqRegionCapitalName",
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": 60.0,
+          "maxLatitude": 72.0,
+          "minLongitude": -104.0,
+          "maxLongitude": -66.0
+        },
+        "paddingFraction": 0.08
+      },
+      "contextPlaceIds": [
+        "NU"
+      ]
+    },
+    {
+      "placeId": "MB-CAP",
+      "questionType": "mcqRegionCapitalName",
+      "contextPlaceIds": [
+        "MB"
+      ]
+    },
+    {
+      "placeId": "ON-CAP",
+      "questionType": "mcqRegionCapitalName",
+      "contextPlaceIds": [
+        "ON"
+      ]
+    },
+    {
+      "placeId": "QC-CAP",
+      "questionType": "mcqRegionCapitalName",
+      "contextPlaceIds": [
+        "QC"
+      ]
+    },
+    {
+      "placeId": "NB-CAP",
+      "questionType": "mcqRegionCapitalName",
+      "contextPlaceIds": [
+        "NB"
+      ]
+    },
+    {
+      "placeId": "PE-CAP",
+      "questionType": "mcqRegionCapitalName",
+      "contextPlaceIds": [
+        "PE"
+      ]
+    },
+    {
+      "placeId": "NS-CAP",
+      "questionType": "mcqRegionCapitalName",
+      "contextPlaceIds": [
+        "NS"
+      ]
+    },
+    {
+      "placeId": "NL-CAP",
+      "questionType": "mcqRegionCapitalName",
+      "contextPlaceIds": [
+        "NL"
+      ]
+    }
+  ],
+  "backgroundExcludeIds": [
+    "CAN"
+  ]
+}

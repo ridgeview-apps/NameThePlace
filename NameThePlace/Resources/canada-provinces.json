@@ -1,0 +1,72 @@
+{
+  "id": "canada-provinces-v1",
+  "title": "Canadian Provinces & Territories",
+  "region": "canada",
+  "placesResource": "canada-provinces-places",
+  "nodes": [
+    {
+      "placeId": "YT",
+      "questionType": "mcqRegionName"
+    },
+    {
+      "placeId": "BC",
+      "questionType": "mcqRegionName"
+    },
+    {
+      "placeId": "NT",
+      "questionType": "mcqRegionName"
+    },
+    {
+      "placeId": "AB",
+      "questionType": "mcqRegionName"
+    },
+    {
+      "placeId": "SK",
+      "questionType": "mcqRegionName"
+    },
+    {
+      "placeId": "NU",
+      "questionType": "mcqRegionName",
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": 60.0,
+          "maxLatitude": 72.0,
+          "minLongitude": -104.0,
+          "maxLongitude": -66.0
+        },
+        "paddingFraction": 0.08
+      }
+    },
+    {
+      "placeId": "MB",
+      "questionType": "mcqRegionName"
+    },
+    {
+      "placeId": "ON",
+      "questionType": "mcqRegionName"
+    },
+    {
+      "placeId": "QC",
+      "questionType": "mcqRegionName"
+    },
+    {
+      "placeId": "NB",
+      "questionType": "mcqRegionName"
+    },
+    {
+      "placeId": "PE",
+      "questionType": "mcqRegionName"
+    },
+    {
+      "placeId": "NS",
+      "questionType": "mcqRegionName"
+    },
+    {
+      "placeId": "NL",
+      "questionType": "mcqRegionName"
+    }
+  ],
+  "backgroundExcludeIds": [
+    "CAN"
+  ]
+}

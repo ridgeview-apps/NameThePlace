@@ -35,5 +35,7 @@ struct CourseCollectionTests {
 
         #expect(premiumByResource["us-states"] == true)
         #expect(premiumByResource["us-state-capitals"] == true)
+        #expect(premiumByResource["canada-provinces"] == true)
+        #expect(premiumByResource["canada-province-capitals"] == true)
     }
 }

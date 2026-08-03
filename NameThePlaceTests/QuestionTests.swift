@@ -31,4 +31,22 @@ struct QuestionTests {
         let ids = q.options.map(\.id)
         #expect(ids.count == Set(ids).count)
     }
+
+    @Test func regionQuestionPromptsUseGenericSubnationalWording() {
+        let regionNode = makeNode(placeId: "BC", questionType: .mcqRegionName)
+        let capitalNode = makeNode(placeId: "BC-CAP", questionType: .mcqRegionCapitalName)
+
+        #expect(
+            Question(node: regionNode, correctPlace: makePlace(id: "BC", name: "British Columbia"), options: [])
+                .prompt == "Name the province or territory"
+        )
+        #expect(
+            Question(
+                node: capitalNode,
+                correctPlace: makePlace(id: "BC-CAP", name: "Victoria", kind: .capital),
+                options: []
+            )
+            .prompt == "Name the capital"
+        )
+    }
 }

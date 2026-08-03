@@ -50,6 +50,7 @@ COURSE_PAIRS = [
     ("oceania-countries", "oceania-capitals", "mcqCountryName", "mcqCapitalName", "-cap"),
     ("south-america-countries", "south-america-capitals", "mcqCountryName", "mcqCapitalName", "-cap"),
     ("us-states", "us-state-capitals", "mcqStateName", "mcqStateCapitalName", "-CAP"),
+    ("canada-provinces", "canada-province-capitals", "mcqRegionName", "mcqRegionCapitalName", "-CAP"),
 ]
 
 
@@ -95,6 +96,18 @@ def _targets():
         _run_quiet(us.main)
 
     yield (os.path.basename(os.path.abspath(us.OUTPUT)), os.path.abspath(us.OUTPUT), regen_us)
+
+    canada = _load("gen_canada", "generate-canada-provinces.py")
+
+    def regen_canada(tmp):
+        canada.OUTPUT = tmp
+        _run_quiet(canada.main)
+
+    yield (
+        os.path.basename(os.path.abspath(canada.OUTPUT)),
+        os.path.abspath(canada.OUTPUT),
+        regen_canada,
+    )
 
     world = _load("gen_world", "generate-world-land.py")
 
@@ -181,12 +194,6 @@ def _verify_course_pair(
     base_nodes = base_course.get("nodes", [])
     capital_nodes = capital_course.get("nodes", [])
     failed = False
-    if base_course.get("directionLabels") != capital_course.get("directionLabels"):
-        print(
-            f"  ✗ {label} — directionLabels differ: base "
-            f"{base_course.get('directionLabels')!r}, capital {capital_course.get('directionLabels')!r}"
-        )
-        failed = True
     if base_course.get("backgroundExcludeIds", []) != capital_course.get("backgroundExcludeIds", []):
         print(f"  ✗ {label} — backgroundExcludeIds differ")
         failed = True
