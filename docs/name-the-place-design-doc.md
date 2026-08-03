@@ -267,9 +267,9 @@ Note: "North America" may need to split into sub-continental courses (e.g. Count
 
 The split has a clear user-facing logic: *world geography at the country level is free; capitals beyond Europe and all deeper sub-national content are premium.* Per-region pricing can be introduced later if warranted, but a single unlock is the right starting point — simpler to communicate, simpler to maintain.
 
-**`isPremium` lives on `CourseEntry`** (per-course), not on `CourseCollection` (per-pack) — free and premium courses can coexist in the same pack. Under the plan the Europe pack has both `europe-countries` (free) and `europe-capitals` (free), while the Asia pack would have `asia-countries` (free) and `asia-capitals` (premium). Lock state is `entry.isPremium && !CourseCollection.purchased`. Stub `purchased = true` during development; wire StoreKit once content is closer to complete.
+**`isPremium` lives on `CourseEntry`** (per-course), not on `CourseCollection` (per-pack) — free and premium courses can coexist inside the same pack. The Europe pack has both `europe-countries` (free) and `europe-capitals` (free), while other continent packs have countries free and capitals premium. Lock state is `entry.isPremium && !entitlements.hasUnlockedEverything`.
 
-**Current implementation (diverges from the plan above):** in `CourseCollection.catalogue` only `us-states` and `us-state-capitals` are marked `isPremium: true`. All continent capitals — including non-European (`asia-capitals`, `africa-capitals`, `south-america-capitals`) — are currently `isPremium: false` while content is being completed and StoreKit is unwired (`purchased = true` unlocks everything anyway). Re-apply the premium split described above before shipping the IAP.
+**StoreKit entitlement:** premium access is a single non-consumable IAP, `unlock_everything`, managed by `EntitlementStore`. Launch price target: USD $4.99, with Apple's localized equivalents configured in App Store Connect. Locked course rows remain browseable and present the "Unlock Everything" sheet when tapped. The sheet must include purchase and restore actions.
 
 ## 21. Deferred: Future Course Types
 

@@ -1,0 +1,33 @@
+{
+  "identifier" : "4E65A9C1",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "8B7A3D2F",
+      "localizations" : [
+        {
+          "description" : "Unlock every premium route in Name The Place, including capital routes beyond Europe, US States, and US State Capitals.",
+          "displayName" : "Unlock All Courses",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "unlock_everything",
+      "referenceName" : "Unlock All Courses",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 1,
+    "minor" : 1
+  }
+}

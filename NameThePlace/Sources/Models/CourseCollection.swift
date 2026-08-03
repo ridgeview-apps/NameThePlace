@@ -22,9 +22,6 @@ struct CourseCollection: Identifiable, Hashable {
     let subtitle: String
     let courses: [CourseEntry]
 
-    // Stub: replace with StoreKit receipt check once IAP is wired.
-    static let purchased = true
-
     static let catalogue: [CourseCollection] = [
         CourseCollection(
             id: "europe",
@@ -49,7 +46,7 @@ struct CourseCollection: Identifiable, Hashable {
                 ),
                 CourseEntry(
                     resource: "north-america-capitals",
-                    isPremium: false,
+                    isPremium: true,
                     routeGroupId: "na-cc"
                 ),
                 CourseEntry(resource: "us-states", isPremium: true, routeGroupId: "us-states"),
@@ -67,7 +64,7 @@ struct CourseCollection: Identifiable, Hashable {
             subtitle: "Countries & Capitals",
             courses: [
                 CourseEntry(resource: "asia-countries", isPremium: false, routeGroupId: "asia-cc"),
-                CourseEntry(resource: "asia-capitals", isPremium: false, routeGroupId: "asia-cc")
+                CourseEntry(resource: "asia-capitals", isPremium: true, routeGroupId: "asia-cc")
             ]
         ),
         CourseCollection(
@@ -81,7 +78,7 @@ struct CourseCollection: Identifiable, Hashable {
                     isPremium: false,
                     routeGroupId: "africa-cc"
                 ),
-                CourseEntry(resource: "africa-capitals", isPremium: false, routeGroupId: "africa-cc")
+                CourseEntry(resource: "africa-capitals", isPremium: true, routeGroupId: "africa-cc")
             ]
         ),
         CourseCollection(
@@ -97,7 +94,7 @@ struct CourseCollection: Identifiable, Hashable {
                 ),
                 CourseEntry(
                     resource: "south-america-capitals",
-                    isPremium: false,
+                    isPremium: true,
                     routeGroupId: "sa-cc"
                 )
             ]
@@ -115,7 +112,7 @@ struct CourseCollection: Identifiable, Hashable {
                 ),
                 CourseEntry(
                     resource: "oceania-capitals",
-                    isPremium: false,
+                    isPremium: true,
                     routeGroupId: "oceania-cc"
                 )
             ]

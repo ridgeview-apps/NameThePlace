@@ -4,6 +4,7 @@ import SwiftUI
 struct RootView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var camera = CameraState()
+    @State private var entitlements = EntitlementStore()
     @State private var session: CourseSession?
     @State private var mapPlaces: [Place] = []
     @State private var backgroundPlaces: [Place] = []
@@ -74,6 +75,7 @@ struct RootView: View {
                 Text("Your progress will be lost.")
             }.task {
                 camera.animationScale = fastPlay ? 0.15 : 1.0
+                await entitlements.prepare()
                 loadAllCourseMeta()
                 await loadBackground()
                 await loadLakes()
@@ -92,7 +94,7 @@ struct RootView: View {
                 camera.animationScale = new ? 0.15 : 1.0
             }
             .fullScreenCover(isPresented: $showCourseSelect) {
-                CourseSelectView(allCourses: allCourses) { resource, playback in
+                CourseSelectView(allCourses: allCourses, entitlements: entitlements) { resource, playback in
                     showCourseSelect = false
                     selectedCourseResource = resource
                     Task { await loadAndStart(courseResource: resource, playback: playback) }

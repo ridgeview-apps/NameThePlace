@@ -5,12 +5,14 @@ struct CourseSelectView: View {
     /// Pre-loaded course metadata keyed by resource name, provided by RootView so it
     /// survives across sheet presentations.
     let allCourses: [String: Course]
+    let entitlements: EntitlementStore
     let onSelect: (String, PlaybackMode) -> Void
 
     @State private var path: [CourseCollection] = []
     @State private var titleTapCount = 0
     @State private var showFeatureFlags = false
     @State private var editingRoute: EditingRoute?
+    @State private var lockedCourse: LockedCourse?
     @Query private var records: [CourseRecord]
 
     private var recordsByResource: [String: CourseRecord] {
@@ -45,8 +47,10 @@ struct CourseSelectView: View {
                 PackDetailView(
                     pack: pack,
                     allCourses: allCourses,
+                    hasUnlockedEverything: entitlements.hasUnlockedEverything,
                     records: recordsByResource,
                     onSelect: onSelect,
+                    onLockedCourse: { course in lockedCourse = LockedCourse(course: course) },
                     onEditRoute: { resource in editingRoute = EditingRoute(id: resource) }
                 )
             }
@@ -54,6 +58,12 @@ struct CourseSelectView: View {
         .sheet(isPresented: $showFeatureFlags) { FeatureFlagsView() }
         .sheet(item: $editingRoute) { route in
             RouteEditorView(resource: route.id)
+        }
+        .sheet(item: $lockedCourse) { lockedCourse in
+            UnlockEverythingPaywallView(entitlements: entitlements, courseTitle: lockedCourse.title)
+                .presentationDetents([.large])
+                .presentationBackgroundInteraction(.disabled)
+                .presentationDragIndicator(.visible)
         }
     }
 
@@ -104,13 +114,26 @@ struct CourseSelectView: View {
 /// Identifies the course whose route is being edited, for `sheet(item:)` presentation.
 private struct EditingRoute: Identifiable { let id: String }
 
+/// Captures paywall context without retaining a full `Course` value in sheet state.
+private struct LockedCourse: Identifiable {
+    let id: String
+    let title: String
+
+    init(course: Course) {
+        id = course.id
+        title = course.title
+    }
+}
+
 // MARK: - Pack detail
 
 private struct PackDetailView: View {
     let pack: CourseCollection
     let allCourses: [String: Course]
+    let hasUnlockedEverything: Bool
     let records: [String: CourseRecord]
     let onSelect: (String, PlaybackMode) -> Void
+    let onLockedCourse: (Course) -> Void
     let onEditRoute: (String) -> Void
 
     var body: some View {
@@ -121,7 +144,7 @@ private struct PackDetailView: View {
                         courseRow(
                             entry: entry,
                             course: course,
-                            isLocked: entry.isPremium && !CourseCollection.purchased
+                            isLocked: entry.isPremium && !hasUnlockedEverything
                         )
                     }
                 }
@@ -144,13 +167,22 @@ private struct PackDetailView: View {
         let record = records[entry.resource]
         HStack(spacing: 0) {
             Button {
-                if !isLocked { onSelect(entry.resource, .inOrder) }
+                if isLocked {
+                    onLockedCourse(course)
+                } else {
+                    onSelect(entry.resource, .inOrder)
+                }
             } label: {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(course.title).font(.headline).foregroundStyle(.primary)
                         Text("\(course.nodes.count) questions")
                             .font(.subheadline).foregroundStyle(.secondary)
+                        if isLocked {
+                            Text("Included in Unlock Everything")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                         if let record {
                             Text("Best: \(record.bestCorrect) / \(record.bestTotal)")
                                 .font(.caption)
@@ -167,12 +199,16 @@ private struct PackDetailView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(isLocked)
 
             if isLocked {
-                Image(systemName: "lock.fill")
-                    .foregroundStyle(.tertiary)
-                    .padding(16)
+                Button {
+                    onLockedCourse(course)
+                } label: {
+                    Image(systemName: "lock.fill")
+                        .foregroundStyle(.tertiary)
+                        .padding(16)
+                }
+                .buttonStyle(.plain)
             } else {
                 Menu {
                     Button {
