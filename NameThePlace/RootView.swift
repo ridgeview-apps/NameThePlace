@@ -91,15 +91,15 @@ struct RootView: View {
             .onChange(of: fastPlay) { _, new in
                 camera.animationScale = new ? 0.15 : 1.0
             }
-            .sheet(isPresented: $showCourseSelect) {
+            .fullScreenCover(isPresented: $showCourseSelect) {
                 CourseSelectView(allCourses: allCourses) { resource, playback in
                     showCourseSelect = false
                     selectedCourseResource = resource
                     Task { await loadAndStart(courseResource: resource, playback: playback) }
                 }
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
-                .interactiveDismissDisabled()
+                // Translucent so the map beneath stays partly visible; dismissal is by
+                // choosing a course, so there's no swipe-to-dismiss affordance to preserve.
+                .presentationBackground(.thinMaterial)
             }
             .sheet(isPresented: $showCompletionSheet) {
                 if let data = completionData {

@@ -34,6 +34,8 @@ struct CourseSelectView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
+                .frame(maxWidth: 640)
+                .frame(maxWidth: .infinity)
             }
             .scrollBottomFade()
             .navigationBarTitleDisplayMode(.inline)
@@ -119,9 +121,15 @@ private struct PackDetailView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
+            .frame(maxWidth: 640)
+            .frame(maxWidth: .infinity)
         }
         .navigationTitle(pack.title)
         .navigationBarTitleDisplayMode(.inline)
+        // Pushed destinations default to an opaque navigation background; clear it so the
+        // cover's translucent presentation material (and the map behind) shows through,
+        // matching the root list instead of appearing as a solid white card.
+        .containerBackground(.clear, for: .navigation)
     }
 
     @ViewBuilder
