@@ -97,9 +97,6 @@ struct RootView: View {
                     selectedCourseResource = resource
                     Task { await loadAndStart(courseResource: resource, playback: playback) }
                 }
-                // Translucent so the map beneath stays partly visible; dismissal is by
-                // choosing a course, so there's no swipe-to-dismiss affordance to preserve.
-                .presentationBackground(.thinMaterial)
             }
             .sheet(isPresented: $showCompletionSheet) {
                 if let data = completionData {

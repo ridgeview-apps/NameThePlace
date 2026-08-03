@@ -12,7 +12,6 @@ struct CourseSelectView: View {
     @State private var showFeatureFlags = false
     @State private var editingRoute: EditingRoute?
     @Query private var records: [CourseRecord]
-    @Namespace private var zoomNamespace
 
     private var recordsByResource: [String: CourseRecord] {
         Dictionary(uniqueKeysWithValues: records.map { ($0.courseResource, $0) })
@@ -21,45 +20,27 @@ struct CourseSelectView: View {
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                LazyVStack(spacing: 10) {
-                    ForEach(CourseCollection.catalogue) { pack in
-                        Button {
-                            path.append(pack)
-                        } label: {
-                            packRow(pack)
+                VStack(spacing: 0) {
+                    heroHeader
+                    LazyVStack(spacing: 10) {
+                        ForEach(CourseCollection.catalogue) { pack in
+                            Button {
+                                path.append(pack)
+                            } label: {
+                                packRow(pack)
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
-                        .matchedTransitionSource(id: pack.id, in: zoomNamespace)
                     }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
                 .frame(maxWidth: 640)
                 .frame(maxWidth: .infinity)
             }
             .scrollBottomFade()
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    VStack(spacing: 1) {
-                        Text("Name The Place")
-                            .font(.headline)
-                        Text("Learn the world, one place at a time.")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        titleTapCount += 1
-                        if titleTapCount >= 10 {
-                            titleTapCount = 0
-                            showFeatureFlags = true
-                        }
-                    }
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
+            .pickerBackground()
             .navigationDestination(for: CourseCollection.self) { pack in
                 PackDetailView(
                     pack: pack,
@@ -68,12 +49,38 @@ struct CourseSelectView: View {
                     onSelect: onSelect,
                     onEditRoute: { resource in editingRoute = EditingRoute(id: resource) }
                 )
-                .navigationTransition(.zoom(sourceID: pack.id, in: zoomNamespace))
             }
         }
         .sheet(isPresented: $showFeatureFlags) { FeatureFlagsView() }
         .sheet(item: $editingRoute) { route in
             RouteEditorView(resource: route.id)
+        }
+    }
+
+    private var heroHeader: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "globe.europe.africa.fill")
+                .font(.system(size: 66))
+                .foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
+            Text("Name The Place")
+                .font(.largeTitle.weight(.bold))
+                .foregroundStyle(.white)
+            Text("Learn the world, one place at a time.")
+                .font(.subheadline)
+                .foregroundStyle(.white.opacity(0.75))
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 32)
+        .padding(.bottom, 24)
+        .contentShape(Rectangle())
+        // Hidden entry point to the feature-flags screen: ten taps on the header.
+        .onTapGesture {
+            titleTapCount += 1
+            if titleTapCount >= 10 {
+                titleTapCount = 0
+                showFeatureFlags = true
+            }
         }
     }
 
@@ -90,7 +97,7 @@ struct CourseSelectView: View {
             Image(systemName: "chevron.right").foregroundStyle(.tertiary)
         }
         .padding(16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .courseCardBackground()
     }
 }
 
@@ -126,10 +133,10 @@ private struct PackDetailView: View {
         }
         .navigationTitle(pack.title)
         .navigationBarTitleDisplayMode(.inline)
-        // Pushed destinations default to an opaque navigation background; clear it so the
-        // cover's translucent presentation material (and the map behind) shows through,
-        // matching the root list instead of appearing as a solid white card.
-        .containerBackground(.clear, for: .navigation)
+        // Let the gradient flow behind a transparent bar, with light bar content over it.
+        .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .pickerBackground()
     }
 
     @ViewBuilder
@@ -191,6 +198,49 @@ private struct PackDetailView: View {
                 }
             }
         }
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .courseCardBackground()
+    }
+}
+
+// MARK: - Shared styling
+
+extension View {
+    /// The shared atmospheric backdrop for the course picker: a fixed ocean-to-teal gradient,
+    /// applied to both the pack list and the pack detail so they match. The gradient is a
+    /// branded, appearance-independent surface, so it looks the same in Light and Dark mode.
+    fileprivate func pickerBackground() -> some View {
+        modifier(PickerBackground())
+    }
+
+    /// Frosted, elevated card used for pack and course rows over the gradient backdrop.
+    /// Uses `.thickMaterial` (rather than `.regularMaterial`) so the light frosted surface is
+    /// near-opaque: the dark gradient barely bleeds through, keeping secondary text and the
+    /// chevron legible instead of washed out by vibrancy over a translucent base.
+    fileprivate func courseCardBackground() -> some View {
+        self
+            .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 14))
+            .shadow(color: .black.opacity(0.25), radius: 10, x: 0, y: 4)
+    }
+}
+
+private struct PickerBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            // Force the light scheme so `.regularMaterial` cards render as bright frosted glass
+            // that pops against the dark gradient, with dark `.primary`/`.secondary` text legible
+            // on them. The hero and nav-bar text are set to white explicitly, so they stay light.
+            .environment(\.colorScheme, .light)
+            .background {
+                LinearGradient(
+                    colors: [
+                        Color(red: 0.04, green: 0.12, blue: 0.28),
+                        Color(red: 0.06, green: 0.30, blue: 0.42),
+                        Color(red: 0.10, green: 0.44, blue: 0.45)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .ignoresSafeArea()
+            }
     }
 }
