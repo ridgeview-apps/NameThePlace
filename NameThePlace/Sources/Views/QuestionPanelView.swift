@@ -102,6 +102,9 @@ private struct AnswerButton: View {
     let onTap: () -> Void
 
     @State private var isShaking = false
+    // Floor every button to roughly a two-line answer so single-line rows don't sit shorter
+    // than rows with a wrapped answer. Scaled so it tracks Dynamic Type.
+    @ScaledMetric(relativeTo: .callout) private var minButtonHeight: CGFloat = 68
 
     var body: some View {
         Button(action: onTap) {
@@ -113,7 +116,7 @@ private struct AnswerButton: View {
                 .padding(.horizontal, 8)
                 // In a Grid cell, .infinity fills only the row's natural max height, not the
                 // screen. Background applied after so it fills the full equalised height.
-                .frame(maxHeight: .infinity)
+                .frame(minHeight: minButtonHeight, maxHeight: .infinity)
                 .background(fillColor, in: RoundedRectangle(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(strokeColor, lineWidth: 1.5))
         }
