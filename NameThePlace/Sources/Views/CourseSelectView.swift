@@ -102,6 +102,7 @@ struct CourseSelectView: View {
                 Text(pack.title).font(.headline).foregroundStyle(.primary)
                 Text(pack.subtitle).font(.subheadline).foregroundStyle(.secondary)
                     .multilineTextAlignment(.leading)
+                    .lineLimit(2, reservesSpace: true)
             }
             Spacer()
             Image(systemName: "chevron.right").foregroundStyle(.tertiary)
