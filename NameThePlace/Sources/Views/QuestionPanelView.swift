@@ -3,17 +3,12 @@ import SwiftUI
 /// Floating MCQ card shown during `.questionShown` and `.answered` session states.
 struct QuestionPanelView: View {
     let question: Question
-    let questionNumber: Int
-    let totalCount: Int
-    let correctCount: Int
-    let missedCount: Int
     let onAnswer: (String) -> Void
 
     @State private var selectedId: String?
 
     var body: some View {
         VStack(spacing: 16) {
-            progressSection
             Text(question.prompt).font(.headline).foregroundStyle(.primary)
 
             Grid(horizontalSpacing: 10, verticalSpacing: 10) {
@@ -46,37 +41,6 @@ struct QuestionPanelView: View {
             selectedId = place.id
             onAnswer(place.id)
         }
-    }
-
-    private var progressSection: some View {
-        VStack(spacing: 5) {
-            HStack {
-                if correctCount > 0 || missedCount > 0 {
-                    HStack(spacing: 6) {
-                        scoreChip(count: correctCount, icon: "checkmark", color: .correctGreen)
-                        scoreChip(count: missedCount, icon: "xmark", color: .red)
-                    }
-                }
-                Spacer()
-                Text("\(questionNumber) / \(totalCount)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            ProgressView(value: Double(correctCount + missedCount), total: Double(totalCount))
-                .tint(.correctGreen)
-                .animation(.spring(duration: 0.4), value: correctCount + missedCount)
-        }
-    }
-
-    private func scoreChip(count: Int, icon: String, color: Color) -> some View {
-        HStack(spacing: 3) {
-            Image(systemName: icon).font(.caption2.weight(.bold))
-            Text("\(count)").font(.caption.weight(.semibold))
-        }
-        .foregroundStyle(color)
-        .padding(.horizontal, 7)
-        .padding(.vertical, 3)
-        .background(color.opacity(0.12), in: Capsule())
     }
 
     private var answeredCorrectly: Bool { selectedId == question.correctPlace.id }

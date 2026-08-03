@@ -45,31 +45,27 @@ struct RootView: View {
                 answerFeedback: answerFeedback,
                 theme: mapTheme
             )
+            .ignoresSafeArea()
 
             if let data = completionData, !showCompletionSheet {
                 completionScoreChip(data: data)
-                    .padding(.bottom, 48)
+                    .padding(.bottom, 12)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
 
             if let session, isPanelVisible(session.state), let question = session.currentQuestion {
-                QuestionPanelView(
-                    question: question,
-                    questionNumber: session.sessionQuestionNumber,
-                    totalCount: session.totalNodeCount,
-                    correctCount: session.correctPlaceIds.count,
-                    missedCount: session.missedPlaceIds.count
-                ) { placeId in session.submitAnswer(placeId) }
-                .padding(.bottom, 48)
-                .transition(.move(edge: .bottom).combined(with: .opacity)).onGeometryChange(
-                    for: CGFloat.self
-                ) {
-                    $0.size.height
-                } action: { h in
-                    if h > 0 { camera.panelHeight = h }
-                }
+                QuestionPanelView(question: question) { placeId in session.submitAnswer(placeId) }
+                    .padding(.bottom, 12)
+                    .transition(.move(edge: .bottom).combined(with: .opacity)).onGeometryChange(
+                        for: CGFloat.self
+                    ) {
+                        $0.size.height
+                    } action: { h in
+                        if h > 0 { camera.panelHeight = h }
+                    }
             }
-        }.overlay(alignment: .topLeading) { quitButton }
+        }.overlay(alignment: .top) { progressHUD }
+            .overlay(alignment: .topLeading) { quitButton }
             .overlay(alignment: .topTrailing) { returnToCurrentButton }
             .alert("Quit course?", isPresented: $showQuitConfirmation) {
                 Button("Quit", role: .destructive) { returnToCourseSelect() }
@@ -85,7 +81,7 @@ struct RootView: View {
             .animation(
                 .spring(duration: 0.35),
                 value: session?.state
-            ).ignoresSafeArea()
+            )
             .onChange(
                 of: session?.state
             ) { _, newState in
@@ -186,6 +182,21 @@ struct RootView: View {
         }
     }
 
+    /// Persistent progress readout pinned to the top. Gated on an active session rather than on
+    /// panel visibility, so it stays on screen through the flight transitions between questions.
+    @ViewBuilder private var progressHUD: some View {
+        if let session, session.state != .idle, session.state != .finished {
+            ProgressHUDView(
+                questionNumber: session.sessionQuestionNumber,
+                totalCount: session.totalNodeCount,
+                correctCount: session.correctPlaceIds.count,
+                missedCount: session.missedPlaceIds.count
+            )
+            .padding(.top, 8)
+            .transition(.move(edge: .top).combined(with: .opacity))
+        }
+    }
+
     @ViewBuilder private var quitButton: some View {
         if let session, session.state != .idle, session.state != .finished {
             Button {
@@ -199,7 +210,7 @@ struct RootView: View {
                     .background(.regularMaterial, in: Circle())
                     .shadow(radius: 4)
             }
-            .padding(.top, 60)
+            .padding(.top, 8)
             .padding(.leading, 16)
             .transition(.scale.combined(with: .opacity))
         }
@@ -226,7 +237,7 @@ struct RootView: View {
                     ).shadow(
                         radius: 4
                     )
-            }.padding(.top, 60).padding(.trailing, 16).transition(.scale.combined(with: .opacity))
+            }.padding(.top, 8).padding(.trailing, 16).transition(.scale.combined(with: .opacity))
         }
     }
 
