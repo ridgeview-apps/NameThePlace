@@ -165,76 +165,92 @@ private struct PackDetailView: View {
     @ViewBuilder
     private func courseRow(entry: CourseEntry, course: Course, isLocked: Bool) -> some View {
         let record = records[entry.resource]
+        if isLocked {
+            lockedRow(course: course, record: record)
+        } else {
+            unlockedRow(entry: entry, course: course, record: record)
+        }
+    }
+
+    private func lockedRow(course: Course, record: CourseRecord?) -> some View {
+        Button {
+            onLockedCourse(course)
+        } label: {
+            courseRowContent(course: course, record: record, isLocked: true)
+        }
+        .buttonStyle(.plain)
+        .courseCardBackground()
+    }
+
+    private func unlockedRow(entry: CourseEntry, course: Course, record: CourseRecord?) -> some View {
         HStack(spacing: 0) {
             Button {
-                if isLocked {
-                    onLockedCourse(course)
-                } else {
-                    onSelect(entry.resource, .inOrder)
-                }
+                onSelect(entry.resource, .inOrder)
             } label: {
-                HStack {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(course.title).font(.headline).foregroundStyle(.primary)
-                        Text("\(course.nodes.count) questions")
-                            .font(.subheadline).foregroundStyle(.secondary)
-                        if isLocked {
-                            Text("Included in Unlock Everything")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        if let record {
-                            Text("Best: \(record.bestCorrect) / \(record.bestTotal)")
-                                .font(.caption)
-                                .foregroundStyle(
-                                    record.bestCorrect == record.bestTotal
-                                        ? Color.correctGreen : .secondary
-                                )
-                        }
-                    }
-                    Spacer()
-                }
-                .padding(.vertical, 16)
-                .padding(.leading, 16)
-                .contentShape(Rectangle())
+                courseRowContent(course: course, record: record, isLocked: false)
             }
             .buttonStyle(.plain)
 
-            if isLocked {
+            Menu {
                 Button {
-                    onLockedCourse(course)
+                    onSelect(entry.resource, .inOrder)
                 } label: {
-                    Image(systemName: "lock.fill")
-                        .foregroundStyle(.tertiary)
-                        .padding(16)
+                    Label("Play in order", systemImage: "play.fill")
                 }
-                .buttonStyle(.plain)
-            } else {
-                Menu {
-                    Button {
-                        onSelect(entry.resource, .inOrder)
-                    } label: {
-                        Label("Play in order", systemImage: "play.fill")
-                    }
-                    Button {
-                        onSelect(entry.resource, .random)
-                    } label: {
-                        Label("Shuffle", systemImage: "shuffle")
-                    }
-                    Divider()
-                    Button {
-                        onEditRoute(entry.resource)
-                    } label: {
-                        Label("Edit route…", systemImage: "arrow.up.arrow.down")
-                    }
+                Button {
+                    onSelect(entry.resource, .random)
                 } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .foregroundStyle(.secondary)
-                        .padding(16)
+                    Label("Shuffle", systemImage: "shuffle")
                 }
+                Divider()
+                Button {
+                    onEditRoute(entry.resource)
+                } label: {
+                    Label("Edit route…", systemImage: "arrow.up.arrow.down")
+                }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+                    .foregroundStyle(.secondary)
+                    .padding(16)
             }
         }
         .courseCardBackground()
+    }
+
+    private func courseRowContent(
+        course: Course,
+        record: CourseRecord?,
+        isLocked: Bool
+    ) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(course.title).font(.headline).foregroundStyle(.primary)
+                Text("\(course.nodes.count) questions")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                if isLocked {
+                    Text("Included in Unlock Everything")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if let record {
+                    Text("Best: \(record.bestCorrect) / \(record.bestTotal)")
+                        .font(.caption)
+                        .foregroundStyle(
+                            record.bestCorrect == record.bestTotal
+                                ? Color.correctGreen : .secondary
+                        )
+                }
+            }
+            Spacer()
+            if isLocked {
+                Image(systemName: "lock.fill")
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .padding(.vertical, 16)
+        .padding(.horizontal, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
     }
 }
 
