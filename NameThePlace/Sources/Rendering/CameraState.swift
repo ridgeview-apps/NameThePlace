@@ -421,5 +421,12 @@ import Observation
     // can reach back to wherever the camera was scripted to go (e.g. Vatican at ~350 000).
     // Resets each time travelTo/animateTo/frame completes.
     private var _frameZoom: Double = 20_000.0
-    private var maxZoomScale: Double { max(20_000.0, _frameZoom * 1.5) }
+
+    /// Course-derived manual zoom-in ceiling, independent of the last scripted frame.
+    /// Set at course load to the tightest framing the course uses (see
+    /// `RootView.contentZoomCeiling`) so a player can still zoom in to inspect a dense
+    /// course after completion, when `_frameZoom` has relaxed to the wide overview.
+    var maxContentZoom: Double = 20_000.0
+
+    private var maxZoomScale: Double { max(maxContentZoom, _frameZoom * 1.5) }
 }

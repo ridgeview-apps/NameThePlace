@@ -402,6 +402,7 @@ struct RootView: View {
             let placesById = try PlaceLoader.places(fromResource: course.placesResource)
             overviewBBox = computedOverviewBBox(for: placesById)
             mapPlaces = Array(placesById.values)
+            camera.maxContentZoom = contentZoomCeiling(for: course, places: placesById)
             camera.frame(overviewBBox, paddingFraction: 0.05)
             let newSession = CourseSession(
                 course: course,
@@ -423,6 +424,7 @@ struct RootView: View {
             let placesById = try PlaceLoader.places(fromResource: course.placesResource)
             overviewBBox = computedOverviewBBox(for: placesById)
             mapPlaces = Array(placesById.values)
+            camera.maxContentZoom = contentZoomCeiling(for: course, places: placesById)
             camera.frame(overviewBBox, paddingFraction: 0.05)
             session = CourseSession(
                 course: course,
@@ -492,6 +494,22 @@ struct RootView: View {
         completionData = nil
         showCompletionSheet = false
         showCourseSelect = true
+    }
+
+    /// The manual zoom-in ceiling for a course: the tightest framing any node uses
+    /// (honouring per-node camera overrides), plus 50% headroom. This lets a player
+    /// zoom in at least as close as the game scripted when reviewing a completed
+    /// course, even for small, densely-packed places like the English counties.
+    private func contentZoomCeiling(for course: Course, places: [String: Place]) -> Double {
+        let tightest = course.nodes.compactMap { node -> Double? in
+            guard let bbox = node.cameraOverride?.bbox ?? places[node.placeId]?.bbox else {
+                return nil
+            }
+            let padding = node.cameraOverride?.paddingFraction ?? 0.15
+            return camera.frameParameters(for: bbox, paddingFraction: padding).zoomScale
+        }.max()
+        guard let tightest else { return 20_000.0 }
+        return max(20_000.0, tightest * 1.5)
     }
 
     private func computedOverviewBBox(for places: [String: Place]) -> BoundingBox {
