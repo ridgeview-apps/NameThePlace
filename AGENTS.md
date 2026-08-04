@@ -23,12 +23,19 @@ Core gameplay loop is complete and validated. Courses shipped (see `CourseCollec
 - **Asia**: Countries + Capitals
 - **Africa**: Countries + Capitals
 - **South America**: Countries (13, incl. French Guiana) + Capitals
-- **North America**: Countries (23 sovereign states: mainland, Central America, Caribbean) + Capitals, plus US States + US State Capitals (premium)
+- **North America**: Countries (23 sovereign states: mainland, Central America, Caribbean) + Capitals
 - **Oceania**: Countries (14 sovereign states) + Capitals
+- **United States**: States + State Capitals (premium)
+- **Canada**: Provinces + Province Capitals (premium)
 
-The rendering stack, camera transitions, trail reveal, pulse/glow animations, and MCQ panel are all working. SwiftData persistence is in place — best score per course is stored in `CourseRecord` and displayed in `CourseSelectView`.
+The rendering stack, camera transitions, trail reveal, pulse/glow animations, and MCQ panel are all working. SwiftData persistence is in place — best score and last playback mode are stored in `CourseRecord`, and unfinished sessions are stored in `SavedCourseSession` so players can continue later.
 
 Active areas of development: flag rendering on visited labels (data model ready, render layer deferred — §18), localization (§19).
+
+## Upcoming course content
+
+- **UK pack** — planned premium pack under `States & Counties`. Initial course should be **English Counties**, using **ceremonial counties** for recognizability. Do not label it "UK Counties" until Scotland/Wales/Northern Ireland content exists. Add it through the generated-data pipeline: create a deterministic generator script (likely `Scripts/python/generate-uk-counties.py`), emit bundled resources, add the course config, wire it into `CourseCollection`, update verification as needed, then run `verify_data.py`, build, and tests.
+- Future UK pack expansion can include Scotland, Wales, and Northern Ireland as separate courses once their place definitions are decided. Make the place-type decision explicit before generating data (e.g. council areas vs historic counties vs ceremonial/traditional counties).
 
 ## Pending tasks (priority order)
 
@@ -49,7 +56,9 @@ Active areas of development: flag rendering on visited labels (data model ready,
 - **`selectedId` reset** — `QuestionPanelView` resets `@State private var selectedId` via `.onChange(of: question.correctPlace.id) { selectedId = nil }` to handle SwiftUI reusing the same view instance across question transitions before the exit animation completes.
 - **French Guiana** — treated as its own country (`GUF`) in all course data. The generate script uses bbox center (not Natural Earth centroid properties) for any `id_overrides` remapped feature, because Natural Earth properties point to the source country (mainland France).
 - **Russia in Europe course** — polygon clipped east to 100°E via Shapely in the generate script (deliberately well beyond the Urals so the straight cut sits offscreen); a `cameraOverride` frames European Russia (~20–65°E).
-- **Course select sheet** — `CourseSelectView` is presented as a bottom sheet (`.medium`/`.large` detents) so the map is always visible behind it. It uses a `NavigationStack(path:)` internally for pack → course drill-down, with iOS 18 zoom transitions (`matchedTransitionSource` + `navigationTransition(.zoom(sourceID:in:))`). Two non-obvious details: (1) `showCourseSelect: Bool` is explicit state in `RootView` (not derived from `selectedCourseResource`) so the sheet view is fully recreated on each presentation — using a binding on the resource caused a blank second open. (2) `allCourses: [String: Course]` is loaded once in `RootView.task` and passed to `CourseSelectView`, so course data survives across sheet presentations and push/pop navigation. The sheet uses `.interactiveDismissDisabled()`.
+- **Course select sheet** — `CourseSelectView` is presented as a bottom sheet (`.medium`/`.large` detents) so the map is always visible behind it. It uses a `NavigationStack(path:)` internally for browse group → pack → course drill-down, with iOS 18 zoom transitions (`matchedTransitionSource` + `navigationTransition(.zoom(sourceID:in:))`). Top-level browse groups currently separate `World Geography` from `States & Counties`; packs remain the unit that groups playable courses. Two non-obvious details: (1) `showCourseSelect: Bool` is explicit state in `RootView` (not derived from `selectedCourseResource`) so the sheet view is fully recreated on each presentation — using a binding on the resource caused a blank second open. (2) `allCourses: [String: Course]` is loaded once in `RootView.task` and passed to `CourseSelectView`, so course data survives across sheet presentations and push/pop navigation. The sheet uses `.interactiveDismissDisabled()`.
+- **Playback modes** — `PlaybackMode` supports `.inOrder`, `.reverseOrder`, and `.random`. The course-picker ellipsis menu is shared by recent and pack rows via `CoursePlaybackMenu`; add new playback options there instead of duplicating menu items.
+- **Continue / Play Again** — leaving a course saves progress to `SavedCourseSession`; completing a course deletes saved progress and updates `CourseRecord`. `Continue` resumes the saved play order and current node. `Play Again` starts the most recently completed course with its last-used playback mode by default, while its ellipsis menu allows choosing another mode or editing the route.
 - **Completion screen sheet** — `CourseCompleteView` is a dismissable bottom sheet (`.medium`/`.large` detents). When dismissed, a score chip appears at the bottom of the map allowing the user to re-open results. Session data is captured into a `CompletionData` value-type struct (`RootView.CompletionData`) at the moment the game ends, so the sheet and chip keep rendering correctly after `session` is cleared. `showCompletionSheet` and `completionData` are separate state variables: setting `completionData = nil` removes the chip entirely (e.g. after replay or course change); setting `showCompletionSheet = false` dismisses the sheet but leaves the chip visible.
 
 ## Rendering performance (read before touching the map)
