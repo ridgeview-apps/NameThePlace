@@ -21,9 +21,11 @@ enum SessionState: Equatable {
 }
 
 /// How a course's resolved route is walked during a play session.
-/// `inOrder` follows the given route order; `random` shuffles it fresh at each start/restart.
-enum PlaybackMode: Sendable {
+/// `inOrder` follows the given route order; `reverseOrder` walks it backward; `random` shuffles it
+/// fresh at each start/restart.
+enum PlaybackMode: String, Codable, Sendable {
     case inOrder
+    case reverseOrder
     case random
 }
 
@@ -77,6 +79,33 @@ enum PlaybackMode: Sendable {
         self.places = places
         self.baseOrder = orderedNodes ?? course.nodes
         self.playback = playback
+    }
+
+    init(
+        course: Course,
+        places: [String: Place],
+        orderedNodes: [Node],
+        savedPlayOrderPlaceIds: [String],
+        currentNodeIndex: Int,
+        correctPlaceIds: Set<String>,
+        missedPlaceIds: Set<String>,
+        playback: PlaybackMode
+    ) {
+        self.course = course
+        self.places = places
+        self.baseOrder = orderedNodes
+        self.playback = playback
+
+        let nodesByPlaceId = Dictionary(uniqueKeysWithValues: orderedNodes.map { ($0.placeId, $0) })
+        let savedOrder = savedPlayOrderPlaceIds.compactMap { nodesByPlaceId[$0] }
+        playOrder = savedOrder.count == orderedNodes.count ? savedOrder : orderedNodes
+        sessionNodeIndex = min(max(currentNodeIndex, 0), max(playOrder.count - 1, 0))
+        self.correctPlaceIds = correctPlaceIds
+        self.missedPlaceIds = missedPlaceIds
+        rebuildContextProgress()
+        recentlyAnsweredPlaceId = sessionNodeIndex > 0 ? playOrder[sessionNodeIndex - 1].placeId : nil
+        setCurrentNode(at: sessionNodeIndex)
+        state = .framingNode
     }
 
     // MARK: - Public API
@@ -229,17 +258,44 @@ enum PlaybackMode: Sendable {
         state = .framingNode
     }
 
+    var playbackMode: PlaybackMode { playback }
+    var playOrderPlaceIds: [String] { playOrder.map(\.placeId) }
+
+    var savedProgressNodeIndex: Int? {
+        guard !playOrder.isEmpty else { return nil }
+        if case .answered = state {
+            let nextIndex = sessionNodeIndex + 1
+            return nextIndex < playOrder.count ? nextIndex : nil
+        }
+        if state == .finished { return nil }
+        return sessionNodeIndex
+    }
+
     // MARK: - Private helpers
 
     private func resolvedPlayOrder() -> [Node] {
         switch playback {
         case .inOrder: return baseOrder
+        case .reverseOrder: return baseOrder.reversed()
         case .random: return baseOrder.shuffled()
         }
     }
 
     private func setCurrentNode(at sessionIndex: Int) {
         currentNode = playOrder[sessionIndex]
+    }
+
+    private func rebuildContextProgress() {
+        contextCorrectPlaceIds = []
+        contextMissedPlaceIds = []
+        for node in playOrder {
+            if correctPlaceIds.contains(node.placeId) {
+                node.contextPlaceIds?.forEach { contextCorrectPlaceIds.insert($0) }
+            }
+            if missedPlaceIds.contains(node.placeId) {
+                node.contextPlaceIds?.forEach { contextMissedPlaceIds.insert($0) }
+            }
+        }
     }
 
     // MARK: - Question generation

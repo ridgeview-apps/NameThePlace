@@ -66,13 +66,13 @@ struct RootView: View {
                     }
             }
         }.overlay(alignment: .top) { progressHUD }
-            .overlay(alignment: .topLeading) { quitButton }
+            .overlay(alignment: .topLeading) { leaveButton }
             .overlay(alignment: .topTrailing) { returnToCurrentButton }
-            .alert("Quit course?", isPresented: $showQuitConfirmation) {
-                Button("Quit", role: .destructive) { returnToCourseSelect() }
+            .alert("Leave course?", isPresented: $showQuitConfirmation) {
+                Button("Leave") { leaveCourseAndSaveProgress() }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Your progress will be lost.")
+                Text("You can continue from this question later.")
             }.task {
                 camera.animationScale = fastPlay ? 0.15 : 1.0
                 await entitlements.prepare()
@@ -94,11 +94,20 @@ struct RootView: View {
                 camera.animationScale = new ? 0.15 : 1.0
             }
             .fullScreenCover(isPresented: $showCourseSelect) {
-                CourseSelectView(allCourses: allCourses, entitlements: entitlements) { resource, playback in
-                    showCourseSelect = false
-                    selectedCourseResource = resource
-                    Task { await loadAndStart(courseResource: resource, playback: playback) }
-                }
+                CourseSelectView(
+                    allCourses: allCourses,
+                    entitlements: entitlements,
+                    onSelect: { resource, playback in
+                        showCourseSelect = false
+                        selectedCourseResource = resource
+                        Task { await loadAndStart(courseResource: resource, playback: playback) }
+                    },
+                    onResume: { savedSession in
+                        showCourseSelect = false
+                        selectedCourseResource = savedSession.courseResource
+                        Task { await loadAndResume(savedSession) }
+                    }
+                )
             }
             .sheet(isPresented: $showCompletionSheet) {
                 if let data = completionData {
@@ -196,7 +205,7 @@ struct RootView: View {
         }
     }
 
-    @ViewBuilder private var quitButton: some View {
+    @ViewBuilder private var leaveButton: some View {
         if let session, session.state != .idle, session.state != .finished {
             Button {
                 showQuitConfirmation = true
@@ -245,6 +254,7 @@ struct RootView: View {
     private func handleStateChange(_ state: SessionState) {
         switch state {
         case .framingNode:
+            saveSessionProgress()
             guard let session, let bbox = session.currentFrameBBox else { return }
             let previousBBox = session.previousFrameBBox
             let paddingFraction = session.currentFramePaddingFraction
@@ -259,6 +269,7 @@ struct RootView: View {
                 session.showQuestion()
             }
         case .answered:
+            saveSessionProgress()
             Task {
                 try? await Task.sleep(for: feedbackPauseDuration)
                 // Zero the trail reveal only when another node is about to be added.
@@ -270,6 +281,7 @@ struct RootView: View {
                 session?.continueToNext()
             }
         case .finished:
+            deleteSavedSession()
             saveRecord()
             Task { await camera.animateTo(overviewBBox, paddingFraction: 0.05, duration: 1.5) }
             if let session {
@@ -302,15 +314,64 @@ struct RootView: View {
                 existing.bestTotal = total
             }
             existing.lastPlayedDate = .now
+            existing.lastPlaybackModeRawValue = session.playbackMode.rawValue
         } else {
             modelContext.insert(
                 CourseRecord(
                     courseResource: resource,
                     bestCorrect: correct,
                     bestTotal: total,
-                    lastPlayedDate: .now
+                    lastPlayedDate: .now,
+                    lastPlaybackMode: session.playbackMode
                 )
             )
+        }
+    }
+
+    private func saveSessionProgress() {
+        guard
+            let resource = selectedCourseResource,
+            let session,
+            let currentNodeIndex = session.savedProgressNodeIndex
+        else {
+            deleteSavedSession()
+            return
+        }
+
+        let correctIds = Array(session.correctPlaceIds).sorted()
+        let missedIds = Array(session.missedPlaceIds).sorted()
+        let descriptor = FetchDescriptor<SavedCourseSession>(
+            predicate: #Predicate<SavedCourseSession> { $0.courseResource == resource }
+        )
+        if let existing = try? modelContext.fetch(descriptor).first {
+            existing.playbackModeRawValue = session.playbackMode.rawValue
+            existing.playOrderPlaceIds = session.playOrderPlaceIds
+            existing.currentNodeIndex = currentNodeIndex
+            existing.correctPlaceIds = correctIds
+            existing.missedPlaceIds = missedIds
+            existing.updatedAt = .now
+        } else {
+            modelContext.insert(
+                SavedCourseSession(
+                    courseResource: resource,
+                    playbackMode: session.playbackMode,
+                    playOrderPlaceIds: session.playOrderPlaceIds,
+                    currentNodeIndex: currentNodeIndex,
+                    correctPlaceIds: correctIds,
+                    missedPlaceIds: missedIds,
+                    updatedAt: .now
+                )
+            )
+        }
+    }
+
+    private func deleteSavedSession() {
+        guard let resource = selectedCourseResource else { return }
+        let descriptor = FetchDescriptor<SavedCourseSession>(
+            predicate: #Predicate<SavedCourseSession> { $0.courseResource == resource }
+        )
+        if let savedSession = try? modelContext.fetch(descriptor).first {
+            modelContext.delete(savedSession)
         }
     }
 
@@ -337,6 +398,29 @@ struct RootView: View {
         }
     }
 
+    private func loadAndResume(_ savedSession: SavedCourseSession) async {
+        do {
+            let course = try PlaceLoader.course(fromResource: savedSession.courseResource)
+            let placesById = try PlaceLoader.places(fromResource: course.placesResource)
+            overviewBBox = computedOverviewBBox(for: placesById)
+            mapPlaces = Array(placesById.values)
+            camera.frame(overviewBBox, paddingFraction: 0.05)
+            session = CourseSession(
+                course: course,
+                places: placesById,
+                orderedNodes: resolvedOrder(for: course, resource: savedSession.courseResource),
+                savedPlayOrderPlaceIds: savedSession.playOrderPlaceIds,
+                currentNodeIndex: savedSession.currentNodeIndex,
+                correctPlaceIds: Set(savedSession.correctPlaceIds),
+                missedPlaceIds: Set(savedSession.missedPlaceIds),
+                playback: savedSession.playbackMode
+            )
+        } catch {
+            selectedCourseResource = nil
+            showCourseSelect = true
+        }
+    }
+
     /// The course's nodes in the player's saved order for its route group, or the authored order
     /// when no custom order exists.
     private func resolvedOrder(for course: Course, resource: String) -> [Node] {
@@ -354,7 +438,7 @@ struct RootView: View {
     }
 
     private func loadAllCourseMeta() {
-        for entry in CourseCollection.catalogue.flatMap(\.courses) {
+        for entry in CourseCollection.allCourseEntries {
             if let course = try? PlaceLoader.course(fromResource: entry.resource) {
                 allCourses[entry.resource] = course
             }
@@ -374,6 +458,16 @@ struct RootView: View {
     }
 
     private func returnToCourseSelect() {
+        deleteSavedSession()
+        session = nil
+        selectedCourseResource = nil
+        completionData = nil
+        showCompletionSheet = false
+        showCourseSelect = true
+    }
+
+    private func leaveCourseAndSaveProgress() {
+        saveSessionProgress()
         session = nil
         selectedCourseResource = nil
         completionData = nil

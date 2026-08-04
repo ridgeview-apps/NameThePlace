@@ -6,6 +6,6 @@ import SwiftUI
         WindowGroup {
             RootView()
         }
-        .modelContainer(for: [CourseRecord.self, RouteOrder.self])
+        .modelContainer(for: [CourseRecord.self, RouteOrder.self, SavedCourseSession.self])
     }
 }

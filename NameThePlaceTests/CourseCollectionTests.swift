@@ -3,7 +3,7 @@ import Testing
 
 struct CourseCollectionTests {
     @Test func allCountryCoursesAreFree() {
-        let countryResources = CourseCollection.catalogue.flatMap(\.courses).filter {
+        let countryResources = CourseCollection.allCourseEntries.filter {
             $0.resource.hasSuffix("-countries")
         }
 
@@ -13,7 +13,7 @@ struct CourseCollectionTests {
 
     @Test func onlyEuropeCapitalCourseIsFree() {
         let capitalResources = Dictionary(
-            uniqueKeysWithValues: CourseCollection.catalogue.flatMap(\.courses)
+            uniqueKeysWithValues: CourseCollection.allCourseEntries
                 .filter { $0.resource.hasSuffix("-capitals") }
                 .map { ($0.resource, $0.isPremium) }
         )
@@ -28,7 +28,7 @@ struct CourseCollectionTests {
 
     @Test func subnationalCoursesArePremium() {
         let premiumByResource = Dictionary(
-            uniqueKeysWithValues: CourseCollection.catalogue.flatMap(\.courses).map {
+            uniqueKeysWithValues: CourseCollection.allCourseEntries.map {
                 ($0.resource, $0.isPremium)
             }
         )
@@ -37,5 +37,14 @@ struct CourseCollectionTests {
         #expect(premiumByResource["us-state-capitals"] == true)
         #expect(premiumByResource["canada-provinces"] == true)
         #expect(premiumByResource["canada-province-capitals"] == true)
+    }
+
+    @Test func catalogueGroupsSeparateWorldAndSubnationalCourses() {
+        let groupsById = Dictionary(uniqueKeysWithValues: CourseCollection.catalogue.map { ($0.id, $0) })
+
+        #expect(groupsById["world-geography"]?.collections.map(\.id).contains("europe") == true)
+        #expect(groupsById["world-geography"]?.collections.map(\.id).contains("north-america") == true)
+        #expect(groupsById["states-counties"]?.collections.map(\.id).contains("united-states") == true)
+        #expect(groupsById["states-counties"]?.collections.map(\.id).contains("canada") == true)
     }
 }

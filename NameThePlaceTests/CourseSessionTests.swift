@@ -97,6 +97,20 @@ struct CourseSessionTests {
         #expect(s.state == .finished)
     }
 
+    @Test func reversePlaybackWalksNodesBackward() throws {
+        let s = try session(playback: .reverseOrder)
+        s.start()
+        var visited: [String] = []
+        for _ in 0..<5 {
+            visited.append(s.currentPlace?.id ?? "?")
+            s.showQuestion()
+            s.submitAnswer(s.currentPlace?.id ?? "")
+            s.continueToNext()
+        }
+        #expect(visited == ["E", "D", "C", "B", "A"])
+        #expect(s.state == .finished)
+    }
+
     @Test func restartResetsAllState() throws {
         let s = try session()
         s.start()
@@ -113,5 +127,26 @@ struct CourseSessionTests {
         #expect(s.contextCorrectPlaceIds.isEmpty)
         #expect(s.contextMissedPlaceIds.isEmpty)
         #expect(s.currentQuestion == nil)
+    }
+
+    @Test func restoredSessionStartsAtSavedNodeAndKeepsProgress() throws {
+        let orderedNodes = ["C", "A", "E", "B", "D"].map { makeNode(placeId: $0) }
+        let s = CourseSession(
+            course: try makeCourse(nodes: orderedNodes),
+            places: fivePlaces,
+            orderedNodes: orderedNodes,
+            savedPlayOrderPlaceIds: ["C", "A", "E", "B", "D"],
+            currentNodeIndex: 2,
+            correctPlaceIds: ["C"],
+            missedPlaceIds: ["A"],
+            playback: .inOrder
+        )
+
+        #expect(s.state == .framingNode)
+        #expect(s.currentPlace?.id == "E")
+        #expect(s.sessionNodeIndex == 2)
+        #expect(s.correctPlaceIds == ["C"])
+        #expect(s.missedPlaceIds == ["A"])
+        #expect(s.playOrderPlaceIds == ["C", "A", "E", "B", "D"])
     }
 }

@@ -7,16 +7,48 @@ struct CourseSelectView: View {
     let allCourses: [String: Course]
     let entitlements: EntitlementStore
     let onSelect: (String, PlaybackMode) -> Void
+    let onResume: (SavedCourseSession) -> Void
 
-    @State private var path: [CourseCollection] = []
+    @State private var path: [CourseSelectDestination] = []
     @State private var titleTapCount = 0
     @State private var showFeatureFlags = false
     @State private var editingRoute: EditingRoute?
     @State private var lockedCourse: LockedCourse?
     @Query private var records: [CourseRecord]
+    @Query private var savedSessions: [SavedCourseSession]
 
     private var recordsByResource: [String: CourseRecord] {
         Dictionary(uniqueKeysWithValues: records.map { ($0.courseResource, $0) })
+    }
+
+    private var latestSavedCourseSession:
+        (
+            entry: CourseEntry, course: Course, savedSession: SavedCourseSession
+        )?
+    {
+        savedSessions
+            .sorted { $0.updatedAt > $1.updatedAt }
+            .compactMap { savedSession -> (entry: CourseEntry, course: Course, savedSession: SavedCourseSession)? in
+                guard
+                    let entry = CourseCollection.entry(forResource: savedSession.courseResource),
+                    let course = allCourses[savedSession.courseResource]
+                else { return nil }
+                return (entry: entry, course: course, savedSession: savedSession)
+            }
+            .first
+    }
+
+    private var latestCourseRecord: (entry: CourseEntry, course: Course, record: CourseRecord)? {
+        records
+            .sorted { $0.lastPlayedDate > $1.lastPlayedDate }
+            .compactMap { record -> (entry: CourseEntry, course: Course, record: CourseRecord)? in
+                guard
+                    let entry = CourseCollection.entry(forResource: record.courseResource),
+                    let course = allCourses[record.courseResource]
+                else { return nil }
+                return (entry: entry, course: course, record: record)
+            }
+            .first
     }
 
     var body: some View {
@@ -24,12 +56,44 @@ struct CourseSelectView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     heroHeader
-                    LazyVStack(spacing: 10) {
-                        ForEach(CourseCollection.catalogue) { pack in
+                    LazyVStack(alignment: .leading, spacing: 10) {
+                        if let latestSavedCourseSession {
+                            sectionHeader("Continue")
                             Button {
-                                path.append(pack)
+                                if latestSavedCourseSession.entry.isPremium && !entitlements.hasUnlockedEverything {
+                                    lockedCourse = LockedCourse(course: latestSavedCourseSession.course)
+                                } else {
+                                    onResume(latestSavedCourseSession.savedSession)
+                                }
                             } label: {
-                                packRow(pack)
+                                continueRow(
+                                    course: latestSavedCourseSession.course,
+                                    savedSession: latestSavedCourseSession.savedSession
+                                )
+                            }
+                            .buttonStyle(.plain)
+                        }
+
+                        if let latestCourseRecord {
+                            sectionHeader("Play Again")
+                                .padding(.top, latestSavedCourseSession == nil ? 0 : 8)
+                            playAgainRow(
+                                entry: latestCourseRecord.entry,
+                                course: latestCourseRecord.course,
+                                record: latestCourseRecord.record
+                            )
+                        }
+
+                        sectionHeader("Browse")
+                            .padding(
+                                .top,
+                                latestSavedCourseSession == nil && latestCourseRecord == nil ? 0 : 8
+                            )
+                        ForEach(CourseCollection.catalogue) { group in
+                            Button {
+                                path.append(.group(group))
+                            } label: {
+                                groupRow(group)
                             }
                             .buttonStyle(.plain)
                         }
@@ -43,16 +107,21 @@ struct CourseSelectView: View {
             .scrollBottomFade()
             .toolbar(.hidden, for: .navigationBar)
             .pickerBackground()
-            .navigationDestination(for: CourseCollection.self) { pack in
-                PackDetailView(
-                    pack: pack,
-                    allCourses: allCourses,
-                    hasUnlockedEverything: entitlements.hasUnlockedEverything,
-                    records: recordsByResource,
-                    onSelect: onSelect,
-                    onLockedCourse: { course in lockedCourse = LockedCourse(course: course) },
-                    onEditRoute: { resource in editingRoute = EditingRoute(id: resource) }
-                )
+            .navigationDestination(for: CourseSelectDestination.self) { destination in
+                switch destination {
+                case .group(let group):
+                    GroupDetailView(group: group)
+                case .pack(let pack):
+                    PackDetailView(
+                        pack: pack,
+                        allCourses: allCourses,
+                        hasUnlockedEverything: entitlements.hasUnlockedEverything,
+                        records: recordsByResource,
+                        onSelect: onSelect,
+                        onLockedCourse: { course in lockedCourse = LockedCourse(course: course) },
+                        onEditRoute: { resource in editingRoute = EditingRoute(id: resource) }
+                    )
+                }
             }
         }
         .sheet(isPresented: $showFeatureFlags) { FeatureFlagsView() }
@@ -94,22 +163,114 @@ struct CourseSelectView: View {
         }
     }
 
-    private func packRow(_ pack: CourseCollection) -> some View {
-        HStack(spacing: 14) {
-            Image(systemName: pack.symbol).font(.title2).frame(width: 28)
+    private func sectionHeader(_ title: String) -> some View {
+        Text(title)
+            .font(.caption.weight(.semibold))
+            .textCase(.uppercase)
+            .foregroundStyle(.white.opacity(0.7))
+            .padding(.horizontal, 2)
+    }
+
+    private func groupRow(_ group: CourseCatalogueGroup) -> some View {
+        browseRow(title: group.title, subtitle: group.subtitle, symbol: group.symbol)
+    }
+
+    private func continueRow(course: Course, savedSession: SavedCourseSession) -> some View {
+        browseRow(
+            title: course.title,
+            subtitle: "Question \(savedSession.currentNodeIndex + 1) / \(course.nodes.count)",
+            symbol: "play.circle.fill",
+            reservesSubtitleSpace: false
+        )
+    }
+
+    @ViewBuilder
+    private func playAgainRow(entry: CourseEntry, course: Course, record: CourseRecord) -> some View {
+        if entry.isPremium && !entitlements.hasUnlockedEverything {
+            Button {
+                lockedCourse = LockedCourse(course: course)
+            } label: {
+                playAgainRowContent(course: course, record: record)
+            }
+            .buttonStyle(.plain)
+            .courseCardBackground()
+        } else {
+            HStack(spacing: 0) {
+                Button {
+                    onSelect(entry.resource, record.lastPlaybackMode)
+                } label: {
+                    playAgainRowContent(course: course, record: record)
+                }
+                .buttonStyle(.plain)
+
+                CoursePlaybackMenu(
+                    resource: entry.resource,
+                    onSelect: onSelect,
+                    onEditRoute: { resource in editingRoute = EditingRoute(id: resource) }
+                )
+            }
+            .courseCardBackground()
+        }
+    }
+
+    private func playAgainRowContent(course: Course, record: CourseRecord) -> some View {
+        browseRow(
+            title: course.title,
+            subtitle:
+                "Last: \(playbackModeLabel(record.lastPlaybackMode)) • Best: \(record.bestCorrect) / \(record.bestTotal)",
+            symbol: "play.circle.fill",
+            reservesSubtitleSpace: false,
+            showsChevron: false,
+            appliesBackground: false
+        )
+    }
+
+    @ViewBuilder
+    private func browseRow(
+        title: String,
+        subtitle: String,
+        symbol: String,
+        reservesSubtitleSpace: Bool = true,
+        showsChevron: Bool = true,
+        appliesBackground: Bool = true
+    ) -> some View {
+        let row = HStack(spacing: 14) {
+            Image(systemName: symbol).font(.title2).frame(width: 28)
                 .foregroundStyle(.correctGreen)
             VStack(alignment: .leading, spacing: 2) {
-                Text(pack.title).font(.headline).foregroundStyle(.primary)
-                Text(pack.subtitle).font(.subheadline).foregroundStyle(.secondary)
+                Text(title).font(.headline).foregroundStyle(.primary)
+                Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
                     .multilineTextAlignment(.leading)
-                    .lineLimit(2, reservesSpace: true)
+                    .lineLimit(2, reservesSpace: reservesSubtitleSpace)
             }
             Spacer()
-            Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+            if showsChevron {
+                Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+            }
         }
         .padding(16)
-        .courseCardBackground()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+
+        if appliesBackground {
+            row.courseCardBackground()
+        } else {
+            row
+        }
     }
+
+    private func playbackModeLabel(_ playbackMode: PlaybackMode) -> String {
+        switch playbackMode {
+        case .inOrder: "In Order"
+        case .reverseOrder: "Reverse"
+        case .random: "Shuffle"
+        }
+    }
+}
+
+enum CourseSelectDestination: Hashable {
+    case group(CourseCatalogueGroup)
+    case pack(CourseCollection)
 }
 
 /// Identifies the course whose route is being edited, for `sheet(item:)` presentation.
@@ -123,177 +284,5 @@ private struct LockedCourse: Identifiable {
     init(course: Course) {
         id = course.id
         title = course.title
-    }
-}
-
-// MARK: - Pack detail
-
-private struct PackDetailView: View {
-    let pack: CourseCollection
-    let allCourses: [String: Course]
-    let hasUnlockedEverything: Bool
-    let records: [String: CourseRecord]
-    let onSelect: (String, PlaybackMode) -> Void
-    let onLockedCourse: (Course) -> Void
-    let onEditRoute: (String) -> Void
-
-    var body: some View {
-        ScrollView {
-            LazyVStack(spacing: 10) {
-                ForEach(pack.courses, id: \.resource) { entry in
-                    if let course = allCourses[entry.resource] {
-                        courseRow(
-                            entry: entry,
-                            course: course,
-                            isLocked: entry.isPremium && !hasUnlockedEverything
-                        )
-                    }
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .frame(maxWidth: 640)
-            .frame(maxWidth: .infinity)
-        }
-        .navigationTitle(pack.title)
-        .navigationBarTitleDisplayMode(.inline)
-        // Let the gradient flow behind a transparent bar, with light bar content over it.
-        .toolbarBackground(.hidden, for: .navigationBar)
-        .toolbarColorScheme(.dark, for: .navigationBar)
-        .pickerBackground()
-    }
-
-    @ViewBuilder
-    private func courseRow(entry: CourseEntry, course: Course, isLocked: Bool) -> some View {
-        let record = records[entry.resource]
-        if isLocked {
-            lockedRow(course: course, record: record)
-        } else {
-            unlockedRow(entry: entry, course: course, record: record)
-        }
-    }
-
-    private func lockedRow(course: Course, record: CourseRecord?) -> some View {
-        Button {
-            onLockedCourse(course)
-        } label: {
-            courseRowContent(course: course, record: record, isLocked: true)
-        }
-        .buttonStyle(.plain)
-        .courseCardBackground()
-    }
-
-    private func unlockedRow(entry: CourseEntry, course: Course, record: CourseRecord?) -> some View {
-        HStack(spacing: 0) {
-            Button {
-                onSelect(entry.resource, .inOrder)
-            } label: {
-                courseRowContent(course: course, record: record, isLocked: false)
-            }
-            .buttonStyle(.plain)
-
-            Menu {
-                Button {
-                    onSelect(entry.resource, .inOrder)
-                } label: {
-                    Label("Play in order", systemImage: "play.fill")
-                }
-                Button {
-                    onSelect(entry.resource, .random)
-                } label: {
-                    Label("Shuffle", systemImage: "shuffle")
-                }
-                Divider()
-                Button {
-                    onEditRoute(entry.resource)
-                } label: {
-                    Label("Edit route…", systemImage: "arrow.up.arrow.down")
-                }
-            } label: {
-                Image(systemName: "ellipsis.circle")
-                    .foregroundStyle(.secondary)
-                    .padding(16)
-            }
-        }
-        .courseCardBackground()
-    }
-
-    private func courseRowContent(
-        course: Course,
-        record: CourseRecord?,
-        isLocked: Bool
-    ) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(course.title).font(.headline).foregroundStyle(.primary)
-                Text("\(course.nodes.count) questions")
-                    .font(.subheadline).foregroundStyle(.secondary)
-                if isLocked {
-                    Text("Included in Unlock Everything")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                if let record {
-                    Text("Best: \(record.bestCorrect) / \(record.bestTotal)")
-                        .font(.caption)
-                        .foregroundStyle(
-                            record.bestCorrect == record.bestTotal
-                                ? Color.correctGreen : .secondary
-                        )
-                }
-            }
-            Spacer()
-            if isLocked {
-                Image(systemName: "lock.fill")
-                    .foregroundStyle(.tertiary)
-            }
-        }
-        .padding(.vertical, 16)
-        .padding(.horizontal, 16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-    }
-}
-
-// MARK: - Shared styling
-
-extension View {
-    /// The shared atmospheric backdrop for the course picker: a fixed ocean-to-teal gradient,
-    /// applied to both the pack list and the pack detail so they match. The gradient is a
-    /// branded, appearance-independent surface, so it looks the same in Light and Dark mode.
-    fileprivate func pickerBackground() -> some View {
-        modifier(PickerBackground())
-    }
-
-    /// Frosted, elevated card used for pack and course rows over the gradient backdrop.
-    /// Uses `.thickMaterial` (rather than `.regularMaterial`) so the light frosted surface is
-    /// near-opaque: the dark gradient barely bleeds through, keeping secondary text and the
-    /// chevron legible instead of washed out by vibrancy over a translucent base.
-    fileprivate func courseCardBackground() -> some View {
-        self
-            .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 14))
-            .shadow(color: .black.opacity(0.25), radius: 10, x: 0, y: 4)
-    }
-}
-
-private struct PickerBackground: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            // Force the light scheme so `.regularMaterial` cards render as bright frosted glass
-            // that pops against the dark gradient, with dark `.primary`/`.secondary` text legible
-            // on them. The hero and nav-bar text are set to white explicitly, so they stay light.
-            .environment(\.colorScheme, .light)
-            .background {
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.04, green: 0.12, blue: 0.28),
-                        Color(red: 0.06, green: 0.30, blue: 0.42),
-                        Color(red: 0.10, green: 0.44, blue: 0.45)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .ignoresSafeArea()
-            }
     }
 }
