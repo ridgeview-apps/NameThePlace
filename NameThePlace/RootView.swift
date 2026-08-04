@@ -495,7 +495,10 @@ struct RootView: View {
     }
 
     private func computedOverviewBBox(for places: [String: Place]) -> BoundingBox {
-        let bboxes = places.values.map(\.bbox)
+        // Frame the interactive places only; backdrop context land (e.g. Scotland)
+        // shouldn't widen the course's opening overview.
+        let framed = places.values.filter { $0.kind != .backdrop }
+        let bboxes = (framed.isEmpty ? Array(places.values) : framed).map(\.bbox)
         guard let first = bboxes.first else {
             return BoundingBox(minLatitude: 0, maxLatitude: 0, minLongitude: 0, maxLongitude: 0)
         }

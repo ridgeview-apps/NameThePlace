@@ -55,6 +55,21 @@ ENGLAND_REGIONS = {
     "South East", "South West", "West Midlands", "Yorkshire and the Humber",
 }
 
+# Land around the English counties, emitted as neutral `backdrop` features so
+# Scotland, Wales and the island of Ireland still render as context (the coarse
+# 110m `GBR`/`IRL` world-land shapes are excluded by the course so they don't
+# bleed past the detailed county coastlines). Backdrops are dissolved from the
+# same admin-1 layer as the counties, so they share exact border vertices with
+# England — no gap along the England–Wales / England–Scotland borders. Scotland
+# is "every remaining GBR region", so a new Natural Earth region name can't
+# silently drop Scottish territory.
+#
+# Ireland is deliberately a single backdrop dissolved from BOTH Northern Ireland
+# (GBR) and the Republic (IRL): unioning them removes the internal border, so the
+# detailed Northern Ireland can't mismatch a coarser Republic underneath it.
+WALES_REGIONS = {"East Wales", "West Wales and the Valleys"}
+NI_REGIONS = {"Northern Ireland"}
+
 # The 48 ceremonial counties of England → member districts by ISO 3166-2:GB code.
 # Every English district appears in exactly one county (validated below).
 #
@@ -250,21 +265,36 @@ def main():
     except Exception as e:
         sys.exit(f"Download failed: {e}")
 
-    # Index English district geometries by ISO 3166-2 code.
+    # Index English district geometries by ISO 3166-2 code, and gather the
+    # non-English GB regions into backdrop groups (Scotland = the remainder).
     by_iso = {}
     english_isos = set()
+    backdrop_geoms = {"GB-SCT": [], "GB-WLS": [], "IE-ISL": []}
     for feat in ne["features"]:
         props = feat.get("properties", {})
-        if props.get("adm0_a3") != "GBR":
-            continue
-        if props.get("region") not in ENGLAND_REGIONS:
-            continue
-        code = props.get("iso_3166_2")
+        a3 = props.get("adm0_a3")
         geom = feat.get("geometry")
-        if not code or not geom:
+        if not geom:
             continue
-        english_isos.add(code)
-        by_iso[code] = shape(geom)
+        if a3 == "IRL":
+            backdrop_geoms["IE-ISL"].append(shape(geom))
+            continue
+        if a3 != "GBR":
+            continue
+        region = props.get("region")
+        if region in ENGLAND_REGIONS:
+            code = props.get("iso_3166_2")
+            if not code:
+                continue
+            english_isos.add(code)
+            by_iso[code] = shape(geom)
+        elif region in WALES_REGIONS:
+            backdrop_geoms["GB-WLS"].append(shape(geom))
+        elif region in NI_REGIONS:
+            # Northern Ireland folds into the single island-of-Ireland backdrop.
+            backdrop_geoms["IE-ISL"].append(shape(geom))
+        else:
+            backdrop_geoms["GB-SCT"].append(shape(geom))
 
     # Coverage assertion: every English district is mapped exactly once, and no
     # county references a code Natural Earth didn't provide.
@@ -302,10 +332,33 @@ def main():
         })
         print(f"  + {info['name']} ({cid}) — {len(info['iso'])} district(s)")
 
+    # Neutral backdrop land (not quizzed, not labelled, not a distractor).
+    backdrop_names = {"GB-SCT": "Scotland", "GB-WLS": "Wales", "IE-ISL": "Ireland"}
+    for bid, name in backdrop_names.items():
+        parts = backdrop_geoms[bid]
+        if not parts:
+            sys.exit(f"backdrop {bid} ({name}) has no source geometry")
+        merged = unary_union(parts)
+        cg = clean_geom(mapping(merged))
+        bb = bbox_of(cg)
+        cen = shape(cg).centroid
+        features.append({
+            "type": "Feature",
+            "properties": {
+                "id": bid,
+                "name": name,
+                "kind": "backdrop",
+                "centroid": [round(cen.x, 4), round(cen.y, 4)],
+                "bbox": [round(v, 6) for v in bb],
+            },
+            "geometry": cg,
+        })
+        print(f"  · {name} ({bid}) — backdrop")
+
     coll = {"type": "FeatureCollection", "features": features}
     os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
     write_geojson(coll, os.path.abspath(OUTPUT))
-    print(f"\nWrote {len(features)} ceremonial counties to {OUTPUT}")
+    print(f"\nWrote {len(COUNTIES)} ceremonial counties + {len(backdrop_names)} backdrops to {OUTPUT}")
 
 
 if __name__ == "__main__":

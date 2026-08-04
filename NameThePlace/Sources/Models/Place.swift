@@ -5,6 +5,10 @@ enum PlaceKind: String, Codable, Sendable {
     case capital
     case city
     case lake
+    /// Non-interactive context land (e.g. Scotland/Wales around the English
+    /// counties): rendered as neutral fill, never questioned, labelled, or used
+    /// as a distractor.
+    case backdrop
 }
 
 enum LabelDirection: String, Codable, Sendable {
