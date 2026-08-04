@@ -179,6 +179,19 @@ struct CourseCollection: Identifiable, Hashable {
                     routeGroupId: "canada-provinces"
                 )
             ]
+        ),
+        CourseCollection(
+            id: "united-kingdom",
+            title: "United Kingdom",
+            symbol: "map.fill",
+            subtitle: "Counties",
+            courses: [
+                CourseEntry(
+                    resource: "english-counties",
+                    isPremium: true,
+                    routeGroupId: "english-counties"
+                )
+            ]
         )
     ]
 

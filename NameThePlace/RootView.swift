@@ -106,6 +106,20 @@ struct RootView: View {
                         showCourseSelect = false
                         selectedCourseResource = savedSession.courseResource
                         Task { await loadAndResume(savedSession) }
+                    },
+                    onStartOver: { savedSession in
+                        showCourseSelect = false
+                        selectedCourseResource = savedSession.courseResource
+                        deleteSavedSession(for: savedSession.courseResource)
+                        Task {
+                            await loadAndStart(
+                                courseResource: savedSession.courseResource,
+                                playback: savedSession.playbackMode
+                            )
+                        }
+                    },
+                    onDiscardProgress: { savedSession in
+                        deleteSavedSession(for: savedSession.courseResource)
                     }
                 )
             }
@@ -139,9 +153,10 @@ struct RootView: View {
         guard let session, isPanelVisible(session.state), let question = session.currentQuestion
         else { return .none }
         switch question.node.questionType {
-        case .mcqCountryName:
-            // For micro-states whose polygon is too small to pulse visibly at any useful
-            // geographic zoom, fall back to the pin ring used for capital questions.
+        case .mcqCountryName, .mcqCountyName:
+            // For micro-states (e.g. the City of London) whose polygon is too small to
+            // pulse visibly at any useful geographic zoom, fall back to the pin ring used
+            // for capital questions.
             if let place = session.currentPlace, place.isMicroState { return .capital }
             return .country
         case .mcqCapitalName: return .capital
@@ -367,6 +382,10 @@ struct RootView: View {
 
     private func deleteSavedSession() {
         guard let resource = selectedCourseResource else { return }
+        deleteSavedSession(for: resource)
+    }
+
+    private func deleteSavedSession(for resource: String) {
         let descriptor = FetchDescriptor<SavedCourseSession>(
             predicate: #Predicate<SavedCourseSession> { $0.courseResource == resource }
         )

@@ -8,12 +8,15 @@ struct CourseSelectView: View {
     let entitlements: EntitlementStore
     let onSelect: (String, PlaybackMode) -> Void
     let onResume: (SavedCourseSession) -> Void
+    let onStartOver: (SavedCourseSession) -> Void
+    let onDiscardProgress: (SavedCourseSession) -> Void
 
     @State private var path: [CourseSelectDestination] = []
     @State private var titleTapCount = 0
     @State private var showFeatureFlags = false
     @State private var editingRoute: EditingRoute?
     @State private var lockedCourse: LockedCourse?
+    @State private var savedSessionPendingDiscard: SavedCourseSession?
     @Query private var records: [CourseRecord]
     @Query private var savedSessions: [SavedCourseSession]
 
@@ -59,19 +62,11 @@ struct CourseSelectView: View {
                     LazyVStack(alignment: .leading, spacing: 10) {
                         if let latestSavedCourseSession {
                             sectionHeader("Continue")
-                            Button {
-                                if latestSavedCourseSession.entry.isPremium && !entitlements.hasUnlockedEverything {
-                                    lockedCourse = LockedCourse(course: latestSavedCourseSession.course)
-                                } else {
-                                    onResume(latestSavedCourseSession.savedSession)
-                                }
-                            } label: {
-                                continueRow(
-                                    course: latestSavedCourseSession.course,
-                                    savedSession: latestSavedCourseSession.savedSession
-                                )
-                            }
-                            .buttonStyle(.plain)
+                            continueRow(
+                                entry: latestSavedCourseSession.entry,
+                                course: latestSavedCourseSession.course,
+                                savedSession: latestSavedCourseSession.savedSession
+                            )
                         }
 
                         if let latestCourseRecord {
@@ -134,6 +129,29 @@ struct CourseSelectView: View {
                 .presentationBackgroundInteraction(.disabled)
                 .presentationDragIndicator(.visible)
         }
+        .alert(
+            "Discard progress?",
+            isPresented: Binding(
+                get: { savedSessionPendingDiscard != nil },
+                set: { isPresented in
+                    if !isPresented {
+                        savedSessionPendingDiscard = nil
+                    }
+                }
+            )
+        ) {
+            Button("Discard", role: .destructive) {
+                if let savedSessionPendingDiscard {
+                    onDiscardProgress(savedSessionPendingDiscard)
+                }
+                savedSessionPendingDiscard = nil
+            }
+            Button("Cancel", role: .cancel) {
+                savedSessionPendingDiscard = nil
+            }
+        } message: {
+            Text("This saved course cannot be resumed.")
+        }
     }
 
     private var heroHeader: some View {
@@ -175,12 +193,54 @@ struct CourseSelectView: View {
         browseRow(title: group.title, subtitle: group.subtitle, symbol: group.symbol)
     }
 
-    private func continueRow(course: Course, savedSession: SavedCourseSession) -> some View {
+    private func continueRow(
+        entry: CourseEntry,
+        course: Course,
+        savedSession: SavedCourseSession
+    ) -> some View {
+        HStack(spacing: 0) {
+            Button {
+                resumeSavedSession(entry: entry, course: course, savedSession: savedSession)
+            } label: {
+                continueRowContent(course: course, savedSession: savedSession)
+            }
+            .buttonStyle(.plain)
+
+            Menu {
+                Button {
+                    resumeSavedSession(entry: entry, course: course, savedSession: savedSession)
+                } label: {
+                    Label("Continue", systemImage: "play.fill")
+                }
+                Button {
+                    startOverSavedSession(entry: entry, course: course, savedSession: savedSession)
+                } label: {
+                    Label("Start over", systemImage: "arrow.counterclockwise")
+                }
+                Divider()
+                Button(role: .destructive) {
+                    savedSessionPendingDiscard = savedSession
+                } label: {
+                    Label("Discard progress", systemImage: "trash")
+                }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+                    .foregroundStyle(.secondary)
+                    .padding(16)
+            }
+        }
+        .courseCardBackground()
+    }
+
+    private func continueRowContent(course: Course, savedSession: SavedCourseSession) -> some View {
         browseRow(
             title: course.title,
-            subtitle: "Question \(savedSession.currentNodeIndex + 1) / \(course.nodes.count)",
+            subtitle:
+                "Question \(savedSession.currentNodeIndex + 1) / \(course.nodes.count) • \(playbackModeLabel(savedSession.playbackMode))",
             symbol: "play.circle.fill",
-            reservesSubtitleSpace: false
+            reservesSubtitleSpace: false,
+            showsChevron: false,
+            appliesBackground: false
         )
     }
 
@@ -264,6 +324,30 @@ struct CourseSelectView: View {
         case .inOrder: "In Order"
         case .reverseOrder: "Reverse"
         case .random: "Shuffle"
+        }
+    }
+
+    private func resumeSavedSession(
+        entry: CourseEntry,
+        course: Course,
+        savedSession: SavedCourseSession
+    ) {
+        if entry.isPremium && !entitlements.hasUnlockedEverything {
+            lockedCourse = LockedCourse(course: course)
+        } else {
+            onResume(savedSession)
+        }
+    }
+
+    private func startOverSavedSession(
+        entry: CourseEntry,
+        course: Course,
+        savedSession: SavedCourseSession
+    ) {
+        if entry.isPremium && !entitlements.hasUnlockedEverything {
+            lockedCourse = LockedCourse(course: course)
+        } else {
+            onStartOver(savedSession)
         }
     }
 }

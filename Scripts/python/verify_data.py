@@ -109,6 +109,18 @@ def _targets():
         regen_canada,
     )
 
+    uk_counties = _load("gen_uk_counties", "generate-uk-counties.py")
+
+    def regen_uk_counties(tmp):
+        uk_counties.OUTPUT = tmp
+        _run_quiet(uk_counties.main)
+
+    yield (
+        os.path.basename(os.path.abspath(uk_counties.OUTPUT)),
+        os.path.abspath(uk_counties.OUTPUT),
+        regen_uk_counties,
+    )
+
     world = _load("gen_world", "generate-world-land.py")
 
     def regen_world(tmp):

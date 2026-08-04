@@ -37,6 +37,7 @@ struct CourseCollectionTests {
         #expect(premiumByResource["us-state-capitals"] == true)
         #expect(premiumByResource["canada-provinces"] == true)
         #expect(premiumByResource["canada-province-capitals"] == true)
+        #expect(premiumByResource["english-counties"] == true)
     }
 
     @Test func catalogueGroupsSeparateWorldAndSubnationalCourses() {
@@ -46,5 +47,6 @@ struct CourseCollectionTests {
         #expect(groupsById["world-geography"]?.collections.map(\.id).contains("north-america") == true)
         #expect(groupsById["states-counties"]?.collections.map(\.id).contains("united-states") == true)
         #expect(groupsById["states-counties"]?.collections.map(\.id).contains("canada") == true)
+        #expect(groupsById["states-counties"]?.collections.map(\.id).contains("united-kingdom") == true)
     }
 }

@@ -1,0 +1,212 @@
+{
+  "id": "english-counties-v1",
+  "title": "English Counties",
+  "region": "england",
+  "placesResource": "english-counties-places",
+  "nodes": [
+    {
+      "placeId": "CON",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "DEV",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "SOM",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "DOR",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "IOW",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "HAM",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "WIL",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "BRI",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "GLS",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "HEF",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "WOR",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "SHR",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "STS",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "WMD",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "WAR",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "CHS",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "MSY",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "GTM",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "LAN",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "CMA",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "NBL",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "TWR",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "DUR",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "NYK",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "ERY",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "WYK",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "SYK",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "DBY",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "NTT",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "LIN",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "LEI",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "RUT",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "NTH",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "CAM",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "NFK",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "SFK",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "ESS",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "HRT",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "BED",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "BKM",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "OXF",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "BRK",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "SRY",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "LDN",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "LOC",
+      "questionType": "mcqCountyName",
+      "cameraOverride": {
+        "bbox": {
+          "minLatitude": 51.46,
+          "maxLatitude": 51.57,
+          "minLongitude": -0.18,
+          "maxLongitude": 0.0
+        },
+        "paddingFraction": 0.08
+      }
+    },
+    {
+      "placeId": "KEN",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "ESX",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "WSX",
+      "questionType": "mcqCountyName"
+    }
+  ],
+  "backgroundExcludeIds": [
+    "GBR"
+  ]
+}
