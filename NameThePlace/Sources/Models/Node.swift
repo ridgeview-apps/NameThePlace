@@ -8,6 +8,7 @@ enum QuestionType: String, Codable, Sendable {
     case mcqRegionName
     case mcqRegionCapitalName
     case mcqCountyName
+    case mcqCouncilAreaName
 }
 
 /// Explicit camera framing for a node, overriding the default bbox-derived frame.

@@ -14,6 +14,7 @@ struct Question: Sendable {
         case .mcqRegionName: "Name the province or territory"
         case .mcqRegionCapitalName: "Name the capital"
         case .mcqCountyName: "Name the county"
+        case .mcqCouncilAreaName: "Name the council area"
         }
     }
 

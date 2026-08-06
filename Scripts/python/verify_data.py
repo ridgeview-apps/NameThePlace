@@ -18,9 +18,9 @@ hand. If this check fails, it's one of:
 
 Covers: generate-country-places.py (all regions), generate-us-states.py,
 generate-canada-provinces.py, generate-uk-counties.py,
-generate-welsh-counties.py, generate-world-land.py, generate-lakes.py,
-pretty-printing for top-level Resources/*.json, and paired course route
-alignment.
+generate-welsh-counties.py, generate-scotland-councils.py,
+generate-world-land.py, generate-lakes.py, pretty-printing for top-level
+Resources/*.json, and paired course route alignment.
 
 Usage (from project root):
     uv run --project Scripts/python python Scripts/python/verify_data.py
@@ -133,6 +133,18 @@ def _targets():
         os.path.basename(os.path.abspath(welsh_counties.OUTPUT)),
         os.path.abspath(welsh_counties.OUTPUT),
         regen_welsh_counties,
+    )
+
+    scotland_councils = _load("gen_scotland_councils", "generate-scotland-councils.py")
+
+    def regen_scotland_councils(tmp):
+        scotland_councils.OUTPUT = tmp
+        _run_quiet(scotland_councils.main)
+
+    yield (
+        os.path.basename(os.path.abspath(scotland_councils.OUTPUT)),
+        os.path.abspath(scotland_councils.OUTPUT),
+        regen_scotland_councils,
     )
 
     world = _load("gen_world", "generate-world-land.py")

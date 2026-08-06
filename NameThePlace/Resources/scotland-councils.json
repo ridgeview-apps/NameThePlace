@@ -1,0 +1,140 @@
+{
+  "id": "scotland-councils-v1",
+  "title": "Scottish Council Areas",
+  "region": "scotland",
+  "placesResource": "scotland-councils-places",
+  "nodes": [
+    {
+      "placeId": "DGY",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "SCB",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "SAY",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "EAY",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "NAY",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "IVC",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "RFW",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "ERW",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "GLG",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "WDU",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "EDU",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "NLK",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "SLK",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "FAL",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "WLN",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "MLN",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "EDH",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "ELN",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "CLK",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "STG",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "FIF",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "PKN",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "DND",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "ANS",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "ABE",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "ABD",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "MRY",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "HLD",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "AGB",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "ELS",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "ORK",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "ZET",
+      "questionType": "mcqCouncilAreaName"
+    }
+  ],
+  "backgroundExcludeIds": [
+    "GBR",
+    "IRL"
+  ]
+}
