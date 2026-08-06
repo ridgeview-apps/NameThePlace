@@ -7,6 +7,12 @@ struct RootView: View {
     @State private var entitlements = EntitlementStore()
     @State private var session: CourseSession?
     @State private var mapPlaces: [Place] = []
+    /// World-land feature IDs the active course hides so its higher-resolution
+    /// polygons render cleanly. Kept in step with `mapPlaces` (set when a course
+    /// loads) rather than read from `session`, so tearing down the session on
+    /// quit doesn't briefly re-reveal the coarse background behind the still-
+    /// present course polygons.
+    @State private var backgroundExcludeIds: [String] = []
     @State private var backgroundPlaces: [Place] = []
     @State private var lakePlaces: [Place] = []
     @State private var overviewBBox = BoundingBox(
@@ -168,7 +174,7 @@ struct RootView: View {
     /// Background layer with course countries removed so their higher-resolution
     /// course polygons render cleanly without the 110m background shape showing through.
     private var filteredBackgroundPlaces: [Place] {
-        let excludedIds = Set(mapPlaces.map(\.id)).union(session?.backgroundExcludeIds ?? [])
+        let excludedIds = Set(mapPlaces.map(\.id)).union(backgroundExcludeIds)
         return backgroundPlaces.filter { !excludedIds.contains($0.id) }
     }
 
@@ -402,6 +408,7 @@ struct RootView: View {
             let placesById = try PlaceLoader.places(fromResource: course.placesResource)
             overviewBBox = computedOverviewBBox(for: placesById)
             mapPlaces = Array(placesById.values)
+            backgroundExcludeIds = course.backgroundExcludeIds
             camera.maxContentZoom = contentZoomCeiling(for: course, places: placesById)
             camera.frame(overviewBBox, paddingFraction: 0.05)
             let newSession = CourseSession(
@@ -424,6 +431,7 @@ struct RootView: View {
             let placesById = try PlaceLoader.places(fromResource: course.placesResource)
             overviewBBox = computedOverviewBBox(for: placesById)
             mapPlaces = Array(placesById.values)
+            backgroundExcludeIds = course.backgroundExcludeIds
             camera.maxContentZoom = contentZoomCeiling(for: course, places: placesById)
             camera.frame(overviewBBox, paddingFraction: 0.05)
             session = CourseSession(
