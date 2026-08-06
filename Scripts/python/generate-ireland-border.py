@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generates Resources/ireland-border.geojson: the Republic of Ireland / Northern
+Generates Resources/Subnational/ireland-border.geojson: the Republic of Ireland / Northern
 Ireland land border, as a single MultiLineString drawn as a dashed overlay on
 the "Counties of Ireland" course.
 
@@ -26,7 +26,7 @@ from shapely.ops import unary_union, linemerge
 from geojson_format import write_geojson
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/ireland-border.geojson")
+OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/Subnational/ireland-border.geojson")
 
 
 def _counties_module():

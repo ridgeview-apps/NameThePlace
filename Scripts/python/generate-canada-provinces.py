@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generates Resources/canada-provinces-places.geojson from Natural Earth 10m admin-1 data.
+Generates Resources/Subnational/canada-provinces-places.geojson from Natural Earth 10m admin-1 data.
 
 No polygon simplification is applied - shared province/territory borders stay
 topologically identical between adjacent regions, so polygons fit together
@@ -15,7 +15,7 @@ from urllib.request import urlopen
 from geojson_format import write_geojson
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/canada-provinces-places.geojson")
+OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/Subnational/canada-provinces-places.geojson")
 
 # Pinned Natural Earth release. Do NOT use a moving ref (e.g. "master"): the
 # generated GeoJSON is committed, and verify_data.py regenerates and byte-compares

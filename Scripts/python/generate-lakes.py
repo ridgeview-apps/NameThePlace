@@ -6,7 +6,7 @@ Downloads Natural Earth 50m lakes, keeps only water bodies whose largest
 exterior ring exceeds MIN_AREA_DEG2 (dropping the hundreds of small reservoirs
 and ponds that would clutter the map at course zoom levels), strips all
 properties except those PlaceLoader needs (id, name, kind, centroid, bbox), and
-writes the result to NameThePlace/Resources/lakes.geojson.
+writes the result to NameThePlace/Resources/Basemap/lakes.geojson.
 
 The layer is rendered as an ocean-coloured overlay on top of both the land
 background and the highlighted course fills, so a lake straddling borders (the
@@ -25,7 +25,7 @@ from geojson_format import write_geojson
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT = os.path.abspath(
-    os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/lakes.geojson")
+    os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/Basemap/lakes.geojson")
 )
 
 # Pinned Natural Earth release. Do NOT use a moving ref (e.g. "master"): the

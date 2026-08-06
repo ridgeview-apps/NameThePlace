@@ -4,7 +4,7 @@ Generates world-land.geojson — the 110m-resolution background land layer.
 
 Downloads Natural Earth 110m admin-0 country polygons, strips all properties
 except those needed by PlaceLoader (id, name, kind, centroid, bbox), and
-writes the result to NameThePlace/Resources/world-land.geojson.
+writes the result to NameThePlace/Resources/Basemap/world-land.geojson.
 
 No polygon simplification is applied and no countries are filtered — the layer
 keeps global context while splitting French Guiana from France so the South
@@ -27,7 +27,7 @@ from geojson_format import write_geojson
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT = os.path.abspath(
-    os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/world-land.geojson")
+    os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/Basemap/world-land.geojson")
 )
 
 # Pinned Natural Earth release. Do NOT use a moving ref (e.g. "master"): the

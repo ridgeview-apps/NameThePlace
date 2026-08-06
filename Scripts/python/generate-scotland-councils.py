@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generates Resources/scotland-councils-places.geojson from Natural Earth 10m
+Generates Resources/Subnational/scotland-councils-places.geojson from Natural Earth 10m
 admin-1 data: Scotland's 32 council areas, plus neutral backdrop land.
 
 Natural Earth ships Scotland as exactly its 32 council areas (the current
@@ -28,7 +28,7 @@ from shapely.ops import unary_union
 from geojson_format import write_geojson
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/scotland-councils-places.geojson")
+OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/Subnational/scotland-councils-places.geojson")
 
 # Pinned Natural Earth release. Do NOT use a moving ref (e.g. "master"): the
 # generated GeoJSON is committed, and verify_data.py regenerates and byte-compares

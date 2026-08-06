@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generates Resources/welsh-counties-places.geojson from Natural Earth 10m
+Generates Resources/Subnational/welsh-counties-places.geojson from Natural Earth 10m
 admin-1 data by dissolving principal areas into the 8 preserved counties.
 
 Natural Earth ships Wales as 22 principal areas (unitary authorities — the
@@ -39,7 +39,7 @@ from shapely.ops import unary_union
 from geojson_format import write_geojson
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/welsh-counties-places.geojson")
+OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/Subnational/welsh-counties-places.geojson")
 
 # Pinned Natural Earth release. Do NOT use a moving ref (e.g. "master"): the
 # generated GeoJSON is committed, and verify_data.py regenerates and byte-compares

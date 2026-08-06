@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generates Resources/us-states-places.geojson from Natural Earth 10m admin-1 data.
+Generates Resources/Subnational/us-states-places.geojson from Natural Earth 10m admin-1 data.
 
 No polygon simplification is applied — shared state borders stay topologically
 identical between adjacent states, so polygons fit together without gaps or
@@ -15,7 +15,7 @@ from urllib.request import urlopen
 from geojson_format import write_geojson
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/us-states-places.geojson")
+OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/Subnational/us-states-places.geojson")
 
 # Pinned Natural Earth release. Do NOT use a moving ref (e.g. "master"): the
 # generated GeoJSON is committed, and verify_data.py regenerates and byte-compares

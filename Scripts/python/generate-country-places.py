@@ -98,7 +98,7 @@ NE_PLACES_URL = f"{_NE_BASE}/ne_10m_populated_places.geojson"
 
 REGIONS = {
     "europe": {
-        "output": "../../NameThePlace/Resources/europe-places.geojson",
+        "output": "../../NameThePlace/Resources/World/europe-places.geojson",
         "adm0_ids": [
             # Atlantic / British Isles
             "ISL", "IRL", "GBR",
@@ -163,7 +163,7 @@ REGIONS = {
         ],
     },
     "north-america": {
-        "output": "../../NameThePlace/Resources/north-america-places.geojson",
+        "output": "../../NameThePlace/Resources/World/north-america-places.geojson",
         "adm0_ids": [
             # Mainland (north → south)
             "CAN", "USA", "MEX",
@@ -216,7 +216,7 @@ REGIONS = {
         ],
     },
     "asia": {
-        "output": "../../NameThePlace/Resources/asia-places.geojson",
+        "output": "../../NameThePlace/Resources/World/asia-places.geojson",
         "adm0_ids": [
             # Middle East / West Asia
             "TUR", "GEO", "ARM", "AZE",
@@ -250,7 +250,7 @@ REGIONS = {
         ],
     },
     "africa": {
-        "output": "../../NameThePlace/Resources/africa-places.geojson",
+        "output": "../../NameThePlace/Resources/World/africa-places.geojson",
         "adm0_ids": [
             # North Africa
             "MAR", "DZA", "TUN", "LBY", "EGY",
@@ -310,7 +310,7 @@ REGIONS = {
         ],
     },
     "south-america": {
-        "output": "../../NameThePlace/Resources/south-america-places.geojson",
+        "output": "../../NameThePlace/Resources/World/south-america-places.geojson",
         "adm0_ids": [
             "ARG", "BOL", "BRA", "CHL", "COL", "ECU",
             "FRA", "GUY", "PER", "PRY", "SUR", "URY", "VEN",
@@ -335,7 +335,7 @@ REGIONS = {
         ],
     },
     "oceania": {
-        "output": "../../NameThePlace/Resources/oceania-places.geojson",
+        "output": "../../NameThePlace/Resources/World/oceania-places.geojson",
         "adm0_ids": [
             # Australasia / Melanesia
             "AUS", "NZL", "PNG", "SLB", "VUT", "FJI",

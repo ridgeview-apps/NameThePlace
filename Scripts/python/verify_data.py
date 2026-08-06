@@ -193,14 +193,25 @@ def _formatted_json(data):
     return json.dumps(data, ensure_ascii=False, indent=2).encode() + b"\n"
 
 
+def _resource_json_paths():
+    """Every hand-authored course JSON under Resources/ (recursing subfolders),
+    excluding the asset catalog's own Contents.json files."""
+    return [
+        p for p in RESOURCES_DIR.rglob("*.json") if "Assets.xcassets" not in p.parts
+    ]
+
+
 def _load_resource_json(resource_name):
-    return json.loads((RESOURCES_DIR / f"{resource_name}.json").read_bytes())
+    matches = [p for p in _resource_json_paths() if p.stem == resource_name]
+    if not matches:
+        raise FileNotFoundError(f"{resource_name}.json not found under {RESOURCES_DIR}")
+    return json.loads(matches[0].read_bytes())
 
 
 def _verify_json_format():
     """Return top-level Resource JSON files that are not canonically formatted."""
     failures = []
-    for path in sorted(RESOURCES_DIR.glob("*.json")):
+    for path in sorted(_resource_json_paths()):
         label = path.name
         try:
             committed = path.read_bytes()

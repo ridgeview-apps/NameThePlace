@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generates Resources/ireland-counties-places.geojson: the 32 traditional counties
+Generates Resources/Subnational/ireland-counties-places.geojson: the 32 traditional counties
 of the island of Ireland (26 in the Republic + 6 in Northern Ireland), dissolved
 from Natural Earth 10m admin-1 data, plus Great Britain as neutral backdrop.
 
@@ -42,7 +42,7 @@ from shapely.ops import unary_union
 from geojson_format import write_geojson
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/ireland-counties-places.geojson")
+OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/Subnational/ireland-counties-places.geojson")
 
 # Pinned Natural Earth release. Do NOT use a moving ref (e.g. "master"): the
 # generated GeoJSON is committed, and verify_data.py regenerates and byte-compares
