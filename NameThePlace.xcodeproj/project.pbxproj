@@ -22,6 +22,7 @@
 		31195FAB300F858D00058090 /* .swift-format */ = {isa = PBXFileReference; lastKnownFileType = text; path = ".swift-format"; sourceTree = "<group>"; };
 		31196A953012558200058090 /* Scripts */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Scripts; sourceTree = "<group>"; };
 		312DF31E3012749000731923 /* NameThePlaceTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NameThePlaceTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		31FA70263024DBBA002AFD31 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -82,6 +83,7 @@
 		31195F57300E57D300058090 = {
 			isa = PBXGroup;
 			children = (
+				31FA70263024DBBA002AFD31 /* README.md */,
 				310370203020D95100DAA124 /* AGENTS.md */,
 				31195FAB300F858D00058090 /* .swift-format */,
 				3103714B3020E26F00DAA124 /* Config */,
