@@ -1,0 +1,44 @@
+{
+  "id": "welsh-counties-v1",
+  "title": "Welsh Counties",
+  "region": "wales",
+  "placesResource": "welsh-counties-places",
+  "nodes": [
+    {
+      "placeId": "GWY",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "CWD",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "PWS",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "DYF",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "WGL",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "MGL",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "SGL",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "GWT",
+      "questionType": "mcqCountyName"
+    }
+  ],
+  "backgroundExcludeIds": [
+    "GBR",
+    "IRL"
+  ]
+}

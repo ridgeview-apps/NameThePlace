@@ -38,6 +38,7 @@ struct CourseCollectionTests {
         #expect(premiumByResource["canada-provinces"] == true)
         #expect(premiumByResource["canada-province-capitals"] == true)
         #expect(premiumByResource["english-counties"] == true)
+        #expect(premiumByResource["welsh-counties"] == true)
     }
 
     @Test func catalogueGroupsSeparateWorldAndSubnationalCourses() {

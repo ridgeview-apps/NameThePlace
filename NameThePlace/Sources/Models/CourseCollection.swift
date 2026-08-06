@@ -190,6 +190,11 @@ struct CourseCollection: Identifiable, Hashable {
                     resource: "english-counties",
                     isPremium: true,
                     routeGroupId: "english-counties"
+                ),
+                CourseEntry(
+                    resource: "welsh-counties",
+                    isPremium: true,
+                    routeGroupId: "welsh-counties"
                 )
             ]
         )

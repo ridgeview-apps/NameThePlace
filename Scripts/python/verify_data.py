@@ -17,8 +17,10 @@ hand. If this check fails, it's one of:
   • NE_REF was bumped                      → regenerate and commit the new data.
 
 Covers: generate-country-places.py (all regions), generate-us-states.py,
-generate-world-land.py, pretty-printing for top-level Resources/*.json, and
-paired course route alignment.
+generate-canada-provinces.py, generate-uk-counties.py,
+generate-welsh-counties.py, generate-world-land.py, generate-lakes.py,
+pretty-printing for top-level Resources/*.json, and paired course route
+alignment.
 
 Usage (from project root):
     uv run --project Scripts/python python Scripts/python/verify_data.py
@@ -119,6 +121,18 @@ def _targets():
         os.path.basename(os.path.abspath(uk_counties.OUTPUT)),
         os.path.abspath(uk_counties.OUTPUT),
         regen_uk_counties,
+    )
+
+    welsh_counties = _load("gen_welsh_counties", "generate-welsh-counties.py")
+
+    def regen_welsh_counties(tmp):
+        welsh_counties.OUTPUT = tmp
+        _run_quiet(welsh_counties.main)
+
+    yield (
+        os.path.basename(os.path.abspath(welsh_counties.OUTPUT)),
+        os.path.abspath(welsh_counties.OUTPUT),
+        regen_welsh_counties,
     )
 
     world = _load("gen_world", "generate-world-land.py")
