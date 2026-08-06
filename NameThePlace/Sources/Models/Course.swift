@@ -11,6 +11,9 @@ struct Course: Identifiable, Codable, Sendable {
     let showContextLabels: Bool
     /// Extra world-land feature IDs to remove from the background when this course is active.
     let backgroundExcludeIds: [String]
+    /// Optional GeoJSON resource of line geometry drawn as a dashed internal border
+    /// over the course fills (e.g. the Republic of Ireland / Northern Ireland border).
+    let borderOverlayResource: String?
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -22,5 +25,9 @@ struct Course: Identifiable, Codable, Sendable {
         showContextLabels = try c.decodeIfPresent(Bool.self, forKey: .showContextLabels) ?? false
         backgroundExcludeIds =
             try c.decodeIfPresent([String].self, forKey: .backgroundExcludeIds) ?? []
+        borderOverlayResource = try c.decodeIfPresent(
+            String.self,
+            forKey: .borderOverlayResource
+        )
     }
 }

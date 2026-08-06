@@ -15,6 +15,8 @@ struct RootView: View {
     @State private var backgroundExcludeIds: [String] = []
     @State private var backgroundPlaces: [Place] = []
     @State private var lakePlaces: [Place] = []
+    /// Internal border lines (e.g. ROI/NI) for the active course, or empty when it has none.
+    @State private var borderPaths: [[Coordinate]] = []
     @State private var overviewBBox = BoundingBox(
         minLatitude: -60,
         maxLatitude: 75,
@@ -46,6 +48,7 @@ struct RootView: View {
                 trailCentroids: session?.trailCentroids ?? [],
                 backgroundPlaces: filteredBackgroundPlaces,
                 lakePlaces: lakePlaces,
+                borderPaths: borderPaths,
                 camera: camera,
                 pulseStyle: mapPulseStyle,
                 showContextLabels: session?.showContextLabels ?? false,
@@ -409,6 +412,9 @@ struct RootView: View {
             overviewBBox = computedOverviewBBox(for: placesById)
             mapPlaces = Array(placesById.values)
             backgroundExcludeIds = course.backgroundExcludeIds
+            borderPaths =
+                course.borderOverlayResource
+                .flatMap { try? PlaceLoader.borderPaths(fromResource: $0) } ?? []
             camera.maxContentZoom = contentZoomCeiling(for: course, places: placesById)
             camera.frame(overviewBBox, paddingFraction: 0.05)
             let newSession = CourseSession(
@@ -432,6 +438,9 @@ struct RootView: View {
             overviewBBox = computedOverviewBBox(for: placesById)
             mapPlaces = Array(placesById.values)
             backgroundExcludeIds = course.backgroundExcludeIds
+            borderPaths =
+                course.borderOverlayResource
+                .flatMap { try? PlaceLoader.borderPaths(fromResource: $0) } ?? []
             camera.maxContentZoom = contentZoomCeiling(for: course, places: placesById)
             camera.frame(overviewBBox, paddingFraction: 0.05)
             session = CourseSession(

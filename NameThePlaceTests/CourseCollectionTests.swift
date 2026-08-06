@@ -40,6 +40,7 @@ struct CourseCollectionTests {
         #expect(premiumByResource["english-counties"] == true)
         #expect(premiumByResource["welsh-counties"] == true)
         #expect(premiumByResource["scotland-councils"] == true)
+        #expect(premiumByResource["ireland-counties"] == true)
     }
 
     @Test func catalogueGroupsSeparateWorldAndSubnationalCourses() {

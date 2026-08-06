@@ -202,6 +202,19 @@ struct CourseCollection: Identifiable, Hashable {
                     routeGroupId: "scotland-councils"
                 )
             ]
+        ),
+        CourseCollection(
+            id: "ireland",
+            title: "Ireland",
+            symbol: "map.fill",
+            subtitle: "Counties",
+            courses: [
+                CourseEntry(
+                    resource: "ireland-counties",
+                    isPremium: true,
+                    routeGroupId: "ireland-counties"
+                )
+            ]
         )
     ]
 

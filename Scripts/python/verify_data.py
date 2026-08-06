@@ -19,6 +19,7 @@ hand. If this check fails, it's one of:
 Covers: generate-country-places.py (all regions), generate-us-states.py,
 generate-canada-provinces.py, generate-uk-counties.py,
 generate-welsh-counties.py, generate-scotland-councils.py,
+generate-ireland-counties.py, generate-ireland-border.py,
 generate-world-land.py, generate-lakes.py, pretty-printing for top-level
 Resources/*.json, and paired course route alignment.
 
@@ -145,6 +146,30 @@ def _targets():
         os.path.basename(os.path.abspath(scotland_councils.OUTPUT)),
         os.path.abspath(scotland_councils.OUTPUT),
         regen_scotland_councils,
+    )
+
+    ireland_counties = _load("gen_ireland_counties", "generate-ireland-counties.py")
+
+    def regen_ireland_counties(tmp):
+        ireland_counties.OUTPUT = tmp
+        _run_quiet(ireland_counties.main)
+
+    yield (
+        os.path.basename(os.path.abspath(ireland_counties.OUTPUT)),
+        os.path.abspath(ireland_counties.OUTPUT),
+        regen_ireland_counties,
+    )
+
+    ireland_border = _load("gen_ireland_border", "generate-ireland-border.py")
+
+    def regen_ireland_border(tmp):
+        ireland_border.OUTPUT = tmp
+        _run_quiet(ireland_border.main)
+
+    yield (
+        os.path.basename(os.path.abspath(ireland_border.OUTPUT)),
+        os.path.abspath(ireland_border.OUTPUT),
+        regen_ireland_border,
     )
 
     world = _load("gen_world", "generate-world-land.py")

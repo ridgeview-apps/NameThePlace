@@ -32,6 +32,21 @@ struct PlaceLoader {
         return result
     }
 
+    /// Loads line geometry (LineString / MultiLineString features) from a GeoJSON
+    /// FeatureCollection as arrays of coordinates — used for the dashed border overlay.
+    /// Polygon features, if any, are ignored.
+    static func borderPaths(
+        fromResource resource: String,
+        withExtension ext: String = "geojson"
+    ) throws -> [[Coordinate]] {
+        guard let url = Bundle.main.url(forResource: resource, withExtension: ext) else {
+            throw LoaderError.resourceNotFound("\(resource).\(ext)")
+        }
+        let data = try Data(contentsOf: url)
+        let collection = try JSONDecoder().decode(GeoJSONLineCollection.self, from: data)
+        return collection.features.flatMap { $0.geometry?.lines ?? [] }
+    }
+
     /// Loads and parses a Course JSON file from the app bundle.
     static func course(fromResource resource: String) throws -> Course {
         guard let url = Bundle.main.url(forResource: resource, withExtension: "json") else {
@@ -105,6 +120,37 @@ private struct GeoJSONFeature: Decodable {
         let isoAlpha2: String?
         let subtitle: String?
         let labelDirection: LabelDirection?
+    }
+}
+
+// MARK: - GeoJSON line decoding (border overlay)
+
+private struct GeoJSONLineCollection: Decodable { let features: [GeoJSONLineFeature] }
+
+private struct GeoJSONLineFeature: Decodable { let geometry: GeoJSONLineGeometry? }
+
+private struct GeoJSONLineGeometry: Decodable {
+    /// One entry per line; each is an ordered list of coordinates (not closed).
+    let lines: [[Coordinate]]
+
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let type = try container.decode(String.self, forKey: .type)
+        let toCoord = { (pair: [Double]) in Coordinate(latitude: pair[1], longitude: pair[0]) }
+        switch type {
+        case "LineString":
+            let line = try container.decode([[Double]].self, forKey: .coordinates)
+            lines = [line.map(toCoord)]
+        case "MultiLineString":
+            let all = try container.decode([[[Double]]].self, forKey: .coordinates)
+            lines = all.map { $0.map(toCoord) }
+        default: throw PlaceLoader.LoaderError.unsupportedGeometryType(type)
+        }
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case type
+        case coordinates
     }
 }
 

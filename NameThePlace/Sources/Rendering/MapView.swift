@@ -23,6 +23,9 @@ struct MapView: View {
     let backgroundPlaces: [Place]
     /// Inland-water polygons drawn over land and course fills so lakes read as water.
     let lakePlaces: [Place]
+    /// Optional internal border lines (each an ordered coordinate path), drawn as a
+    /// dashed line over the course fills. Empty for courses without a border overlay.
+    var borderPaths: [[Coordinate]] = []
     var camera: CameraState
     var pulseStyle: MapPulseStyle
     var showContextLabels: Bool
@@ -62,6 +65,7 @@ struct MapView: View {
                 drawBackground(context: context, paths: backgroundPaths)
                 drawPlaces(context: context, prepared: coursePaths)
                 drawLakes(context: context, size: size)
+                drawBorder(context: context, routeProjection: routeProjection)
                 drawTrail(context: context, routeProjection: routeProjection)
                 drawVisitedIcons(context: context, routeProjection: routeProjection)
                 drawVisitedLabels(context: context, routeProjection: routeProjection)
@@ -422,6 +426,26 @@ struct MapView: View {
             longitudes.append(longitude)
         }
         return longitudes
+    }
+
+    /// Draws the internal border overlay (e.g. ROI/NI) as a dashed line over the course
+    /// fills, projected in the same route context as the counties so it sits on their
+    /// shared edge. Static geometry — no LOD tiers or culling (the course keeps it on screen).
+    private func drawBorder(context: GraphicsContext, routeProjection: RouteProjectionContext?) {
+        guard !borderPaths.isEmpty else { return }
+        var path = Path()
+        for line in borderPaths {
+            guard let first = line.first else { continue }
+            path.move(to: projectRouteCopy(first, routeProjection: routeProjection))
+            for coord in line.dropFirst() {
+                path.addLine(to: projectRouteCopy(coord, routeProjection: routeProjection))
+            }
+        }
+        context.stroke(
+            path,
+            with: .color(theme.border),
+            style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round, dash: [4, 3])
+        )
     }
 
     private func drawTrail(context: GraphicsContext, routeProjection: RouteProjectionContext?) {

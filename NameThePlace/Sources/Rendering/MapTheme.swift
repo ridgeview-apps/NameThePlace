@@ -51,6 +51,9 @@ struct MapTheme: Equatable {
 
     // Overlays
     let trail: Color
+    /// Dashed line for an internal international/administrative border drawn over
+    /// course fills (e.g. the Republic of Ireland / Northern Ireland border).
+    let border: Color
     let labelPill: Color
     let labelText: Color
 
@@ -132,6 +135,7 @@ extension MapTheme {
         missedStroke: Color(red: 0.72, green: 0.28, blue: 0.23, opacity: 0.82),
         missedBadge: .missedRed,
         trail: .white.opacity(0.7),
+        border: Color(red: 0.28, green: 0.26, blue: 0.32, opacity: 0.85),
         labelPill: .black.opacity(0.45),
         labelText: .white
     )
@@ -162,6 +166,7 @@ extension MapTheme {
         missedStroke: Color(red: 0.58, green: 0.30, blue: 0.22, opacity: 0.85),
         missedBadge: Color(red: 0.66, green: 0.34, blue: 0.26),
         trail: Color(red: 0.42, green: 0.33, blue: 0.24, opacity: 0.8),
+        border: Color(red: 0.34, green: 0.25, blue: 0.17, opacity: 0.9),
         labelPill: Color(red: 0.28, green: 0.22, blue: 0.16, opacity: 0.60),
         labelText: Color(red: 0.98, green: 0.96, blue: 0.90)
     )

@@ -1,0 +1,141 @@
+{
+  "id": "ireland-counties-v1",
+  "title": "Counties of Ireland",
+  "region": "ireland",
+  "placesResource": "ireland-counties-places",
+  "nodes": [
+    {
+      "placeId": "DUB",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "WIC",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "WEX",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "WAT",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "COR",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "KER",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "LIM",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "CLA",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "GAL",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "MAY",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "SLI",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "LEI",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "DON",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "LDY",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "TYR",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "FER",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "ARM",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "DOW",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "ANT",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "MON",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "CAV",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "LOU",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "MEA",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "KID",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "CAR",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "KIL",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "TIP",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "LAO",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "OFF",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "WME",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "LGF",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "ROS",
+      "questionType": "mcqCountyName"
+    }
+  ],
+  "backgroundExcludeIds": [
+    "GBR",
+    "IRL"
+  ],
+  "borderOverlayResource": "ireland-border"
+}
