@@ -9,15 +9,51 @@
       "questionType": "mcqCouncilAreaName"
     },
     {
-      "placeId": "SCB",
-      "questionType": "mcqCouncilAreaName"
-    },
-    {
       "placeId": "SAY",
       "questionType": "mcqCouncilAreaName"
     },
     {
       "placeId": "EAY",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "SLK",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "SCB",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "ELN",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "MLN",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "EDH",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "WLN",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "FAL",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "NLK",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "GLG",
+      "questionType": "mcqCouncilAreaName"
+    },
+    {
+      "placeId": "ERW",
       "questionType": "mcqCouncilAreaName"
     },
     {
@@ -33,14 +69,6 @@
       "questionType": "mcqCouncilAreaName"
     },
     {
-      "placeId": "ERW",
-      "questionType": "mcqCouncilAreaName"
-    },
-    {
-      "placeId": "GLG",
-      "questionType": "mcqCouncilAreaName"
-    },
-    {
       "placeId": "WDU",
       "questionType": "mcqCouncilAreaName"
     },
@@ -49,39 +77,11 @@
       "questionType": "mcqCouncilAreaName"
     },
     {
-      "placeId": "NLK",
-      "questionType": "mcqCouncilAreaName"
-    },
-    {
-      "placeId": "SLK",
-      "questionType": "mcqCouncilAreaName"
-    },
-    {
-      "placeId": "FAL",
-      "questionType": "mcqCouncilAreaName"
-    },
-    {
-      "placeId": "WLN",
-      "questionType": "mcqCouncilAreaName"
-    },
-    {
-      "placeId": "MLN",
-      "questionType": "mcqCouncilAreaName"
-    },
-    {
-      "placeId": "EDH",
-      "questionType": "mcqCouncilAreaName"
-    },
-    {
-      "placeId": "ELN",
+      "placeId": "STG",
       "questionType": "mcqCouncilAreaName"
     },
     {
       "placeId": "CLK",
-      "questionType": "mcqCouncilAreaName"
-    },
-    {
-      "placeId": "STG",
       "questionType": "mcqCouncilAreaName"
     },
     {
