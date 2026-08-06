@@ -5,19 +5,7 @@
   "placesResource": "ireland-counties-places",
   "nodes": [
     {
-      "placeId": "DUB",
-      "questionType": "mcqCountyName"
-    },
-    {
-      "placeId": "WIC",
-      "questionType": "mcqCountyName"
-    },
-    {
-      "placeId": "WEX",
-      "questionType": "mcqCountyName"
-    },
-    {
-      "placeId": "WAT",
+      "placeId": "KER",
       "questionType": "mcqCountyName"
     },
     {
@@ -25,7 +13,43 @@
       "questionType": "mcqCountyName"
     },
     {
-      "placeId": "KER",
+      "placeId": "WAT",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "KIL",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "WEX",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "CAR",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "WIC",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "DUB",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "KID",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "OFF",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "LAO",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "TIP",
       "questionType": "mcqCountyName"
     },
     {
@@ -49,7 +73,39 @@
       "questionType": "mcqCountyName"
     },
     {
+      "placeId": "ROS",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "LGF",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "WME",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "MEA",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "LOU",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "MON",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "CAV",
+      "questionType": "mcqCountyName"
+    },
+    {
       "placeId": "LEI",
+      "questionType": "mcqCountyName"
+    },
+    {
+      "placeId": "FER",
       "questionType": "mcqCountyName"
     },
     {
@@ -65,10 +121,6 @@
       "questionType": "mcqCountyName"
     },
     {
-      "placeId": "FER",
-      "questionType": "mcqCountyName"
-    },
-    {
       "placeId": "ARM",
       "questionType": "mcqCountyName"
     },
@@ -78,58 +130,6 @@
     },
     {
       "placeId": "ANT",
-      "questionType": "mcqCountyName"
-    },
-    {
-      "placeId": "MON",
-      "questionType": "mcqCountyName"
-    },
-    {
-      "placeId": "CAV",
-      "questionType": "mcqCountyName"
-    },
-    {
-      "placeId": "LOU",
-      "questionType": "mcqCountyName"
-    },
-    {
-      "placeId": "MEA",
-      "questionType": "mcqCountyName"
-    },
-    {
-      "placeId": "KID",
-      "questionType": "mcqCountyName"
-    },
-    {
-      "placeId": "CAR",
-      "questionType": "mcqCountyName"
-    },
-    {
-      "placeId": "KIL",
-      "questionType": "mcqCountyName"
-    },
-    {
-      "placeId": "TIP",
-      "questionType": "mcqCountyName"
-    },
-    {
-      "placeId": "LAO",
-      "questionType": "mcqCountyName"
-    },
-    {
-      "placeId": "OFF",
-      "questionType": "mcqCountyName"
-    },
-    {
-      "placeId": "WME",
-      "questionType": "mcqCountyName"
-    },
-    {
-      "placeId": "LGF",
-      "questionType": "mcqCountyName"
-    },
-    {
-      "placeId": "ROS",
       "questionType": "mcqCountyName"
     }
   ],
