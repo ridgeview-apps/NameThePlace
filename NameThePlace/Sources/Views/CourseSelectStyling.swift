@@ -35,7 +35,6 @@ struct CourseSectionHeader: View {
 struct CoursePlaybackMenu: View {
     let resource: String
     let onSelect: (String, PlaybackMode) -> Void
-    let onEditRoute: (String) -> Void
 
     var body: some View {
         Menu {
@@ -53,12 +52,6 @@ struct CoursePlaybackMenu: View {
                 onSelect(resource, .random)
             } label: {
                 Label("Shuffle", systemImage: "shuffle")
-            }
-            Divider()
-            Button {
-                onEditRoute(resource)
-            } label: {
-                Label("Edit route…", systemImage: "arrow.up.arrow.down")
             }
         } label: {
             Image(systemName: "ellipsis.circle")

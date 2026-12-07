@@ -14,7 +14,6 @@ struct CourseSelectView: View {
     @State private var path: [CourseSelectDestination] = []
     @State private var titleTapCount = 0
     @State private var showFeatureFlags = false
-    @State private var editingRoute: EditingRoute?
     @State private var lockedCourse: LockedCourse?
     @State private var savedSessionPendingDiscard: SavedCourseSession?
     @Query private var records: [CourseRecord]
@@ -111,16 +110,12 @@ struct CourseSelectView: View {
                         hasUnlockedEverything: entitlements.hasUnlockedEverything,
                         records: recordsByResource,
                         onSelect: onSelect,
-                        onLockedCourse: { course in lockedCourse = LockedCourse(course: course) },
-                        onEditRoute: { resource in editingRoute = EditingRoute(id: resource) }
+                        onLockedCourse: { course in lockedCourse = LockedCourse(course: course) }
                     )
                 }
             }
         }
         .sheet(isPresented: $showFeatureFlags) { FeatureFlagsView() }
-        .sheet(item: $editingRoute) { route in
-            RouteEditorView(resource: route.id)
-        }
         .sheet(item: $lockedCourse) { lockedCourse in
             UnlockEverythingPaywallView(entitlements: entitlements, courseTitle: lockedCourse.title)
                 .presentationDetents([.large])
@@ -274,8 +269,7 @@ struct CourseSelectView: View {
 
                 CoursePlaybackMenu(
                     resource: entry.resource,
-                    onSelect: onSelect,
-                    onEditRoute: { resource in editingRoute = EditingRoute(id: resource) }
+                    onSelect: onSelect
                 )
             }
             .courseCardBackground()
@@ -366,9 +360,6 @@ struct CourseSelectView: View {
 enum CourseSelectDestination: Hashable {
     case category(CourseCategory)
 }
-
-/// Identifies the course whose route is being edited, for `sheet(item:)` presentation.
-private struct EditingRoute: Identifiable { let id: String }
 
 /// Captures paywall context without retaining a full `Course` value in sheet state.
 private struct LockedCourse: Identifiable {

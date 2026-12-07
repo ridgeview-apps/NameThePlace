@@ -424,7 +424,6 @@ struct RootView: View {
             let newSession = CourseSession(
                 course: course,
                 places: placesById,
-                orderedNodes: resolvedOrder(for: course, resource: courseResource),
                 playback: playback
             )
             session = newSession
@@ -450,7 +449,7 @@ struct RootView: View {
             session = CourseSession(
                 course: course,
                 places: placesById,
-                orderedNodes: resolvedOrder(for: course, resource: savedSession.courseResource),
+                orderedNodes: course.nodes,
                 savedPlayOrderPlaceIds: savedSession.playOrderPlaceIds,
                 currentNodeIndex: savedSession.currentNodeIndex,
                 correctPlaceIds: Set(savedSession.correctPlaceIds),
@@ -461,22 +460,6 @@ struct RootView: View {
             selectedCourseResource = nil
             showCourseSelect = true
         }
-    }
-
-    /// The course's nodes in the player's saved order for its route group, or the authored order
-    /// when no custom order exists.
-    private func resolvedOrder(for course: Course, resource: String) -> [Node] {
-        guard let groupId = CourseCatalogue.routeGroupId(forResource: resource) else {
-            return course.nodes
-        }
-        let descriptor = FetchDescriptor<RouteOrder>(
-            predicate: #Predicate<RouteOrder> { $0.groupId == groupId }
-        )
-        guard let saved = try? modelContext.fetch(descriptor).first, !saved.orderedKeys.isEmpty
-        else {
-            return course.nodes
-        }
-        return RouteResolver.ordered(course.nodes, by: saved.orderedKeys)
     }
 
     private func loadAllCourseMeta() {

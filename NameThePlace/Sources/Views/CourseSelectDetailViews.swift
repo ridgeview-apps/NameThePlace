@@ -8,7 +8,6 @@ struct CategoryDetailView: View {
     let records: [String: CourseRecord]
     let onSelect: (String, PlaybackMode) -> Void
     let onLockedCourse: (Course) -> Void
-    let onEditRoute: (String) -> Void
 
     var body: some View {
         ScrollView {
@@ -72,8 +71,7 @@ struct CategoryDetailView: View {
 
             CoursePlaybackMenu(
                 resource: entry.resource,
-                onSelect: onSelect,
-                onEditRoute: onEditRoute
+                onSelect: onSelect
             )
         }
         .courseCardBackground()

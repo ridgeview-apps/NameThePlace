@@ -10,10 +10,6 @@ struct CourseEntry: Hashable {
     let symbol: String
     /// True if this course requires the IAP to play.
     let isPremium: Bool
-    /// Route group this course shares its custom order with. Paired courses
-    /// (e.g. a country course and its capital course) use the same value so a
-    /// reorder of one reorders the other; standalone courses get a unique value.
-    let routeGroupId: String
 }
 
 /// A run of courses within a category, optionally under a header.
@@ -58,43 +54,37 @@ enum CourseCatalogue {
                         resource: "europe-countries",
                         title: "Europe",
                         symbol: "globe.europe.africa.fill",
-                        isPremium: false,
-                        routeGroupId: "europe-cc"
+                        isPremium: false
                     ),
                     CourseEntry(
                         resource: "north-america-countries",
                         title: "North America",
                         symbol: "globe.americas.fill",
-                        isPremium: false,
-                        routeGroupId: "na-cc"
+                        isPremium: false
                     ),
                     CourseEntry(
                         resource: "asia-countries",
                         title: "Asia",
                         symbol: "globe.asia.australia.fill",
-                        isPremium: false,
-                        routeGroupId: "asia-cc"
+                        isPremium: false
                     ),
                     CourseEntry(
                         resource: "africa-countries",
                         title: "Africa",
                         symbol: "globe.europe.africa.fill",
-                        isPremium: false,
-                        routeGroupId: "africa-cc"
+                        isPremium: false
                     ),
                     CourseEntry(
                         resource: "south-america-countries",
                         title: "South America",
                         symbol: "globe.americas.fill",
-                        isPremium: false,
-                        routeGroupId: "sa-cc"
+                        isPremium: false
                     ),
                     CourseEntry(
                         resource: "oceania-countries",
                         title: "Australia & Oceania",
                         symbol: "globe.asia.australia.fill",
-                        isPremium: false,
-                        routeGroupId: "oceania-cc"
+                        isPremium: false
                     )
                 ]
             )
@@ -115,43 +105,37 @@ enum CourseCatalogue {
                         resource: "europe-capitals",
                         title: "Europe",
                         symbol: "globe.europe.africa.fill",
-                        isPremium: false,
-                        routeGroupId: "europe-cc"
+                        isPremium: false
                     ),
                     CourseEntry(
                         resource: "north-america-capitals",
                         title: "North America",
                         symbol: "globe.americas.fill",
-                        isPremium: true,
-                        routeGroupId: "na-cc"
+                        isPremium: true
                     ),
                     CourseEntry(
                         resource: "asia-capitals",
                         title: "Asia",
                         symbol: "globe.asia.australia.fill",
-                        isPremium: true,
-                        routeGroupId: "asia-cc"
+                        isPremium: true
                     ),
                     CourseEntry(
                         resource: "africa-capitals",
                         title: "Africa",
                         symbol: "globe.europe.africa.fill",
-                        isPremium: true,
-                        routeGroupId: "africa-cc"
+                        isPremium: true
                     ),
                     CourseEntry(
                         resource: "south-america-capitals",
                         title: "South America",
                         symbol: "globe.americas.fill",
-                        isPremium: true,
-                        routeGroupId: "sa-cc"
+                        isPremium: true
                     ),
                     CourseEntry(
                         resource: "oceania-capitals",
                         title: "Australia & Oceania",
                         symbol: "globe.asia.australia.fill",
-                        isPremium: true,
-                        routeGroupId: "oceania-cc"
+                        isPremium: true
                     )
                 ]
             ),
@@ -163,15 +147,13 @@ enum CourseCatalogue {
                         resource: "us-state-capitals",
                         title: "United States",
                         symbol: "map.fill",
-                        isPremium: true,
-                        routeGroupId: "us-states"
+                        isPremium: true
                     ),
                     CourseEntry(
                         resource: "canada-province-capitals",
                         title: "Canada",
                         symbol: "map.fill",
-                        isPremium: true,
-                        routeGroupId: "canada-provinces"
+                        isPremium: true
                     )
                 ]
             )
@@ -192,53 +174,42 @@ enum CourseCatalogue {
                         resource: "us-states",
                         title: "US States",
                         symbol: "map.fill",
-                        isPremium: true,
-                        routeGroupId: "us-states"
+                        isPremium: true
                     ),
                     CourseEntry(
                         resource: "canada-provinces",
                         title: "Canadian Provinces",
                         symbol: "map.fill",
-                        isPremium: true,
-                        routeGroupId: "canada-provinces"
+                        isPremium: true
                     ),
                     CourseEntry(
                         resource: "english-counties",
                         title: "English Counties",
                         symbol: "map.fill",
-                        isPremium: true,
-                        routeGroupId: "english-counties"
+                        isPremium: true
                     ),
                     CourseEntry(
                         resource: "welsh-counties",
                         title: "Welsh Counties",
                         symbol: "map.fill",
-                        isPremium: true,
-                        routeGroupId: "welsh-counties"
+                        isPremium: true
                     ),
                     CourseEntry(
                         resource: "scotland-councils",
                         title: "Scottish Council Areas",
                         symbol: "map.fill",
-                        isPremium: true,
-                        routeGroupId: "scotland-councils"
+                        isPremium: true
                     ),
                     CourseEntry(
                         resource: "ireland-counties",
                         title: "Irish Counties",
                         symbol: "map.fill",
-                        isPremium: true,
-                        routeGroupId: "ireland-counties"
+                        isPremium: true
                     )
                 ]
             )
         ]
     )
-
-    /// The route group a course belongs to, or nil if the resource isn't in the catalogue.
-    static func routeGroupId(forResource resource: String) -> String? {
-        entry(forResource: resource)?.routeGroupId
-    }
 
     static func entry(forResource resource: String) -> CourseEntry? {
         allCourseEntries.first { $0.resource == resource }

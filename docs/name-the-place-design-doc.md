@@ -86,7 +86,7 @@ LabelDirection: above | below | left | right
 
 Courses are plain JSON, editable without a rebuild — matches the requirement that routes be tweakable. A future in-app or external course editor is a natural extension of this format.
 
-**Courses built so far:** (registered in `CourseCollection.catalogue`)
+**Courses built so far:** (registered in `CourseCatalogue.categories`)
 - `europe-countries` — 46 European countries, `mcqCountryName`. Complete. Route: Iceland → British Isles → Iberia → France/Monaco → Italy/micro-states → Malta/Greece/Cyprus → Balkans → Central Europe → Benelux/Germany → Eastern Europe (incl. Russia with cameraOverride framing European Russia) → Baltics → Scandinavia.
 - `europe-capitals` — 45 European capitals (all 46 countries except Vatican, whose capital is itself), `mcqCapitalName`, each node has `contextPlaceIds` pointing to the parent country polygon. Complete.
 - `south-america-countries` / `south-america-capitals` — 13 South American countries (incl. French Guiana), `mcqCountryName` / `mcqCapitalName`. Complete.
@@ -186,7 +186,7 @@ The engine/renderer split (§3) is designed so a "Name the king/queen" (chronolo
 
 ## 15. Initial MVP Scope (Historical)
 
-The initial MVP target was one hardcoded Europe route, a custom `Canvas` renderer, four-option MCQ, and scripted camera transitions. That scope validated the rendering/gesture/performance stack before the project grew into generated course data, route editing, SwiftData persistence, and purchasable content.
+The initial MVP target was one hardcoded Europe route, a custom `Canvas` renderer, four-option MCQ, and scripted camera transitions. That scope validated the rendering/gesture/performance stack before the project grew into generated course data, SwiftData persistence, and purchasable content.
 
 ## 16. Implementation Notes
 
@@ -248,15 +248,15 @@ The game UI has not been localized. Outstanding decisions before starting:
 
 ## 20. Course Organisation & Monetization
 
-### Course packs
+### Course categories
 
-As content grows, a flat list of courses becomes unmanageable. Courses are organised into top-level browse groups, then **packs**. Browse groups are broad shelves such as `World Geography` and `States & Counties`; packs cover a single subject geography within that shelf. Some packs are continent-scale (Europe, South America); others are country-scale (United States, Canada, future United Kingdom). The pack is *what you're learning about*, not a strict geographic tier.
+Courses are organised by *what the player is asked to name*, in three top-level categories: **Countries** (every continent), **Capitals** (country capitals, then state & province capitals), and **Regions** (states, provinces & counties). Grouping by question type rather than by place keeps the free/paid line visible from the home screen, and new subnational content (e.g. Regions of France) slots into Regions — plus Capitals where it has capitals.
 
-A `CourseCatalogueGroup` model groups related `CourseCollection` packs. A `CourseCollection` has fields: `id`, `title`, `symbol`, `subtitle`, `courses[]`. Each course within a pack is a `CourseEntry` with `resource` (bundle JSON name), `isPremium`, and `routeGroupId`. Paired courses share a `routeGroupId` so a custom route order applies to both the base and capital course. The catalogue is hardcoded in `CourseCollection.swift`; new packs are added there without structural changes to the engine or views.
+A `CourseCategory` has `id`, `title`, `symbol`, `subtitle`, and `sections[]`; each `CourseSection` has an optional header `title` and `courses[]`. Each course is a `CourseEntry` with `resource` (bundle JSON name), a short list `title` (e.g. "Europe" — the category already says what is being named), `symbol`, and `isPremium`. The catalogue is hardcoded in `CourseCatalogue.swift`; new courses are added there without structural changes to the engine or views.
 
-**Select screen structure (`CourseSelectView`):** the first screen shows recent actions (`Continue` for an unfinished saved session and `Play Again` for the latest completed course) plus browse groups. Selecting a group pushes a list of packs; selecting a pack pushes the courses within it. Group/pack cards show an SF Symbol, title, subtitle, and a chevron; there is no lock at the group or pack level — all packs are always browseable. Individual course rows within a pack show a lock icon if `entry.isPremium && !entitlements.hasUnlockedEverything`. Navigation uses a `NavigationStack` with iOS 18 zoom transitions.
+**Select screen structure (`CourseSelectView`):** the first screen shows recent actions (`Continue` for an unfinished saved session and `Play Again` for the latest completed course) plus the three category cards. Selecting a category pushes `CategoryDetailView`, which lists its courses directly under any section headers. Until everything is unlocked, a category card with locked courses shows a lock, and one that mixes free and locked courses names its free courses up front ("Europe free · 7 more"). Individual course rows show a lock icon if `entry.isPremium && !entitlements.hasUnlockedEverything`.
 
-**Playback modes:** `PlaybackMode` supports in-order, reverse-order, and shuffled playback over the resolved route. Course rows default to in-order. The `Play Again` row defaults to the last-used playback mode stored in `CourseRecord`, and the shared ellipsis menu (`CoursePlaybackMenu`) allows explicitly choosing another mode or opening `RouteEditorView`.
+**Playback modes:** `PlaybackMode` supports in-order, reverse-order, and shuffled playback over the authored route. Course rows default to in-order. The `Play Again` row defaults to the last-used playback mode stored in `CourseRecord`, and the shared ellipsis menu (`CoursePlaybackMenu`) allows explicitly choosing another mode. Player-editable route order was removed before launch as low-demand; routes are authored with `Scripts/python/reorder-course.py`.
 
 ### Continent as the natural route boundary
 
@@ -272,7 +272,7 @@ Note: "North America" may need to split into sub-continental courses (e.g. Count
 
 The split has a clear user-facing logic: *world geography at the country level is free; capitals beyond Europe and all deeper sub-national content are premium.* Per-region pricing can be introduced later if warranted, but a single unlock is the right starting point — simpler to communicate, simpler to maintain.
 
-**`isPremium` lives on `CourseEntry`** (per-course), not on `CourseCollection` (per-pack) — free and premium courses can coexist inside the same pack. The Europe pack has both `europe-countries` (free) and `europe-capitals` (free), while other continent packs have countries free and capitals premium. Lock state is `entry.isPremium && !entitlements.hasUnlockedEverything`.
+**`isPremium` lives on `CourseEntry`** (per-course), not on `CourseCategory` — free and premium courses can coexist inside the same category. Capitals has `europe-capitals` free and every other capital course premium. Whole courses are either free or locked; partial previews were rejected because a mid-course paywall feels like a bait-and-switch. Lock state is `entry.isPremium && !entitlements.hasUnlockedEverything`.
 
 **StoreKit entitlement:** premium access is a single non-consumable IAP, `unlock_everything`, managed by `EntitlementStore`. Launch price target: USD $4.99, with Apple's localized equivalents configured in App Store Connect. Locked course rows remain browseable and present the "Unlock Everything" sheet when tapped. The sheet must include purchase and restore actions.
 
@@ -282,17 +282,16 @@ Planned but not yet built. Each requires data pipeline work (GeoJSON + course JS
 
 - **US states** — all 50 states and capitals complete (`us-states`, `us-state-capitals`). Add new states by extending `STATES` in `Scripts/python/generate-us-states.py` and re-running.
 - **Canada provinces** — provinces and capitals complete (`canada-provinces`, `canada-province-capitals`). Add changes through `Scripts/python/generate-canada-provinces.py`.
-- **English counties** — planned first course in a future premium UK pack under `States & Counties`. Use ceremonial counties for recognizability. Do not label the pack/course "UK Counties" until Scotland/Wales/Northern Ireland content exists. Polygon complexity is higher than US/Canada; may need an additional zoom tier.
+- **English counties** — planned first course in a future premium UK pack under `Regions`. Use ceremonial counties for recognizability. Do not label the pack/course "UK Counties" until Scotland/Wales/Northern Ireland content exists. Polygon complexity is higher than US/Canada; may need an additional zoom tier.
 - **Cities of a country** — "Name the city" where `subtitle` is left nil (no parent country label reveal). Distractors must be filtered by country to avoid cross-country confusion.
 - **Additional UK courses** — Scotland, Wales, and Northern Ireland can be added later once the place definition is explicit (e.g. council areas vs historic counties vs ceremonial/traditional counties).
 
 ## 22. Persistence
 
-SwiftData persistence is implemented for course records, custom route order, and unfinished sessions.
+SwiftData persistence is implemented for course records and unfinished sessions.
 
 **Built:**
 - `CourseRecord`, keyed by course resource name, stores best score, last-played date, and last playback mode. `CourseCompleteView` / `RootView` update it when a session finishes; `CourseSelectView` uses it for course rows and `Play Again`.
-- `RouteOrder`, keyed by route group, stores the user's custom order so paired courses share the same route edits.
 - `SavedCourseSession`, keyed by course resource name, stores unfinished progress: playback mode, resolved play order, current node index, correct IDs, missed IDs, and update date. Leaving a course saves progress; finishing deletes the saved session. `Continue` resumes from the saved play order and node.
 
 **Open questions before implementing:**

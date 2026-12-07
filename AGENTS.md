@@ -18,7 +18,7 @@ this repo. `docs/CLAUDE.md` is a pointer to this file.
 
 ## Current milestone
 
-Core gameplay loop is complete and validated. Courses shipped (see `CourseCollection.catalogue`):
+Core gameplay loop is complete and validated. Courses shipped (see `CourseCatalogue.categories`):
 - **Europe**: Countries (46) + Capitals (45). Russia clipped to 100°E (offscreen seam) with a `cameraOverride` framing European Russia.
 - **Asia**: Countries + Capitals
 - **Africa**: Countries + Capitals
@@ -34,7 +34,7 @@ Active areas of development: flag rendering on visited labels (data model ready,
 
 ## Upcoming course content
 
-- **UK pack** — planned premium pack under `States & Counties`. Initial course should be **English Counties**, using **ceremonial counties** for recognizability. Do not label it "UK Counties" until Scotland/Wales/Northern Ireland content exists. Add it through the generated-data pipeline: create a deterministic generator script (likely `Scripts/python/generate-uk-counties.py`), emit bundled resources, add the course config, wire it into `CourseCollection`, update verification as needed, then run `verify_data.py`, build, and tests.
+- **UK pack** — planned premium pack under `Regions`. Initial course should be **English Counties**, using **ceremonial counties** for recognizability. Do not label it "UK Counties" until Scotland/Wales/Northern Ireland content exists. Add it through the generated-data pipeline: create a deterministic generator script (likely `Scripts/python/generate-uk-counties.py`), emit bundled resources, add the course config, wire it into `CourseCatalogue`, update verification as needed, then run `verify_data.py`, build, and tests.
 - Future UK pack expansion can include Scotland, Wales, and Northern Ireland as separate courses once their place definitions are decided. Make the place-type decision explicit before generating data (e.g. council areas vs historic counties vs ceremonial/traditional counties).
 
 ## Pending tasks (priority order)

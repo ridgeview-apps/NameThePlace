@@ -67,8 +67,7 @@ enum PlaybackMode: String, Codable, Sendable {
 
     // MARK: Init
 
-    /// - Parameter orderedNodes: the route in play order (custom or authored default);
-    ///   the caller resolves any saved reordering before constructing the session.
+    /// - Parameter orderedNodes: the route in play order; defaults to the course's authored order.
     init(
         course: Course,
         places: [String: Place],
