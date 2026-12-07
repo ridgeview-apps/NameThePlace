@@ -57,6 +57,11 @@ struct MapTheme: Equatable {
     let labelPill: Color
     let labelText: Color
 
+    // App chrome
+    /// Tint for interactive controls. Separate from `accent` because a colour that pops on
+    /// the map isn't always legible as text on frosted chrome.
+    let controlTint: Color
+
     static func resolve(_ id: MapThemeID) -> MapTheme {
         switch id {
         case .classic: .classic
@@ -137,7 +142,8 @@ extension MapTheme {
         trail: .white.opacity(0.7),
         border: Color(red: 0.28, green: 0.26, blue: 0.32, opacity: 0.85),
         labelPill: .black.opacity(0.45),
-        labelText: .white
+        labelText: .white,
+        controlTint: .orange
     )
 
     /// A parchment/sepia atlas look: paper-toned ocean, tan land, ink-brown coastlines,
@@ -168,6 +174,7 @@ extension MapTheme {
         trail: Color(red: 0.42, green: 0.33, blue: 0.24, opacity: 0.8),
         border: Color(red: 0.34, green: 0.25, blue: 0.17, opacity: 0.9),
         labelPill: Color(red: 0.28, green: 0.22, blue: 0.16, opacity: 0.60),
-        labelText: Color(red: 0.98, green: 0.96, blue: 0.90)
+        labelText: Color(red: 0.98, green: 0.96, blue: 0.90),
+        controlTint: Color(red: 0.62, green: 0.38, blue: 0.18)
     )
 }

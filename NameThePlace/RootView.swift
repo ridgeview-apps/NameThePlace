@@ -154,6 +154,9 @@ struct RootView: View {
                     .presentationDragIndicator(.visible)
                 }
             }
+            // Tint every control (including the presented course-select and completion screens
+            // and alerts) to match the map theme, so no system blue leaks in.
+            .tint(mapTheme.controlTint)
     }
 
     // MARK: - Derived state
