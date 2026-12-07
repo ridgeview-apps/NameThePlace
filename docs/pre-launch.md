@@ -30,7 +30,7 @@ Everything still to do before the first App Store release. Tick items off as the
 
 - [x] xcconfigs: Base / Debug / Release + CI Beta / Prod, with `MAIN_TARGET_*` overrides
 - [x] Beta app: `.beta` bundle ID and `AppIconBeta` (the icon artwork is tracked under Content)
-- [ ] fastlane (Beta, App Store, release lanes) ported from Tube Service
+- [x] fastlane (Beta, App Store, release lanes) ported from Tube Service
 - [ ] GitHub workflows: branch checks, Beta, App Store, start release, check secret
 - [ ] Add the repo to the org-level App Store Connect and match secrets
 - [ ] First Beta build on TestFlight
@@ -49,7 +49,7 @@ Everything still to do before the first App Store release. Tick items off as the
 
 ## Content and metadata
 
-- [ ] Name, subtitle, keywords, description, promo text
+- [ ] Name, subtitle, keywords, description, promo text in `fastlane/metadata/en-GB/` (it doesn't exist yet). The `upload_metadata` and submit lanes need it, plus `fastlane/metadata/rating_config.json`
 - [ ] Release notes for 1.0 (`•` bullets, full stops, no "What's new" heading)
 - [ ] App icon: the `AppIcon` set is empty. This blocks the first TestFlight upload, as App Store Connect rejects builds without an icon. Design it in Icon Composer (Liquid Glass layers, with default, dark and tinted appearances) to fit the Vintage Atlas look, and keep a fallback set if the minimum iOS version stays at 18.6
 - [ ] Beta app icon: the `AppIconBeta` set exists but is empty. It needs artwork, a variant of the main icon
