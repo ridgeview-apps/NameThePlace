@@ -51,7 +51,8 @@ Everything still to do before the first App Store release. Tick items off as the
 
 - [ ] Name, subtitle, keywords, description, promo text
 - [ ] Release notes for 1.0 (`•` bullets, full stops, no "What's new" heading)
-- [ ] App icon final check
+- [ ] App icon: the `AppIcon` set is empty. This blocks the first TestFlight upload, as App Store Connect rejects builds without an icon. Design it in Icon Composer (Liquid Glass layers, with default, dark and tinted appearances) to fit the Vintage Atlas look, and keep a fallback set if the minimum iOS version stays at 18.6
+- [ ] Beta app icon (`AppIconBeta`), a variant of the main icon, ready for the CI chunk
 
 ## QA
 
