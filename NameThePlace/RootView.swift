@@ -134,9 +134,17 @@ struct RootView: View {
                         correctCount: data.correctCount,
                         totalCount: data.totalCount,
                         missedEntries: data.missedEntries,
+                        playbackMode: data.playbackMode,
                         onReplay: {
                             completionData = nil
                             session?.restart()
+                        },
+                        onShuffle: {
+                            // A session's playback is fixed at creation, so start a new one
+                            // the same way the course picker's Shuffle option does.
+                            completionData = nil
+                            guard let resource = selectedCourseResource else { return }
+                            Task { await loadAndStart(courseResource: resource, playback: .random) }
                         },
                         onChooseCourse: {
                             completionData = nil
@@ -320,7 +328,8 @@ struct RootView: View {
                     courseTitle: session.courseTitle,
                     correctCount: session.correctPlaceIds.count,
                     totalCount: session.totalNodeCount,
-                    missedEntries: session.missedPlaceEntries
+                    missedEntries: session.missedPlaceEntries,
+                    playbackMode: session.playbackMode
                 )
                 completionData = data
             }
@@ -552,6 +561,7 @@ struct RootView: View {
         let correctCount: Int
         let totalCount: Int
         let missedEntries: [(name: String, flagEmoji: String?)]
+        let playbackMode: PlaybackMode
     }
 
     /// The sheet can't be swiped away (it collapses instead), so it only closes when

@@ -5,7 +5,10 @@ struct CourseCompleteView: View {
     let correctCount: Int
     let totalCount: Int
     let missedEntries: [(name: String, flagEmoji: String?)]
+    /// The mode just played; the Shuffle suggestion only follows an in-order run.
+    let playbackMode: PlaybackMode
     let onReplay: () -> Void
+    let onShuffle: () -> Void
     let onChooseCourse: () -> Void
 
     /// Swiping the sheet down collapses it to this strip instead of dismissing it, so the
@@ -115,6 +118,14 @@ struct CourseCompleteView: View {
         VStack(spacing: 10) {
             playAgainButton
             chooseCourseButton
+            if playbackMode == .inOrder {
+                Button(action: onShuffle) {
+                    Label("Know the route? Try Shuffle", systemImage: "shuffle")
+                        .font(.subheadline)
+                }
+                .buttonStyle(.borderless)
+                .padding(.top, 2)
+            }
         }
         .padding(.horizontal, 24)
         .padding(.top, 12)
