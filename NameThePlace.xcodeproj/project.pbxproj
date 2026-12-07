@@ -17,36 +17,38 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		04325CD2B6F277277F6775F2 /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitignore; sourceTree = "<group>"; };
+		2EB3AE9E831B7A6772BA53FF /* verify_data.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = verify_data.py; sourceTree = "<group>"; };
 		310370203020D95100DAA124 /* AGENTS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = AGENTS.md; sourceTree = "<group>"; };
 		31195F60300E57D300058090 /* NameThePlace.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NameThePlace.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		31195FAB300F858D00058090 /* .swift-format */ = {isa = PBXFileReference; lastKnownFileType = text; path = ".swift-format"; sourceTree = "<group>"; };
 		312DF31E3012749000731923 /* NameThePlaceTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NameThePlaceTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		316F952E30C710FD00D2C81D /* .xcode-version */ = {isa = PBXFileReference; lastKnownFileType = text; path = ".xcode-version"; sourceTree = "<group>"; };
+		316F952F30C7111800D2C81D /* fingerprint-secret.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "fingerprint-secret.sh"; sourceTree = "<group>"; };
 		31FA70263024DBBA002AFD31 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
-		04325CD2B6F277277F6775F2 /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitignore; sourceTree = "<group>"; };
-		72982447F2CCA42462B27497 /* .ruby-version */ = {isa = PBXFileReference; lastKnownFileType = text; path = ".ruby-version"; sourceTree = "<group>"; };
-		3CA44DA0F6F1E48C7ADE54A1 /* Gemfile */ = {isa = PBXFileReference; lastKnownFileType = text; path = Gemfile; sourceTree = "<group>"; };
-		75F4B2F9BF35AAB0B39BDD93 /* Appfile */ = {isa = PBXFileReference; lastKnownFileType = text; path = Appfile; sourceTree = "<group>"; };
-		99FB6F47D2328335ECB470DE /* Deliverfile */ = {isa = PBXFileReference; lastKnownFileType = text; path = Deliverfile; sourceTree = "<group>"; };
-		540EBFCB1A64C5878E28C9F6 /* Fastfile */ = {isa = PBXFileReference; lastKnownFileType = text; path = Fastfile; sourceTree = "<group>"; };
-		BBB6179FD7C9696AA5EA8892 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
-		92AB9D1D8774E879A84005DD /* .python-version */ = {isa = PBXFileReference; lastKnownFileType = text; path = ".python-version"; sourceTree = "<group>"; };
-		78AB20B5B245487413C8F8A3 /* generate-canada-provinces.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-canada-provinces.py"; sourceTree = "<group>"; };
-		7F7FBD03B5FCBFB7F010BB93 /* generate-country-places.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-country-places.py"; sourceTree = "<group>"; };
 		394582B17815D62D063D5E02 /* generate-ireland-border.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-ireland-border.py"; sourceTree = "<group>"; };
-		D1064411FECE101170A687F1 /* generate-ireland-counties.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-ireland-counties.py"; sourceTree = "<group>"; };
-		F6E7336E5CF6CB3D2CE01E58 /* generate-lakes.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-lakes.py"; sourceTree = "<group>"; };
-		9A047E8DEAA606ACA1A9D4C5 /* generate-scotland-councils.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-scotland-councils.py"; sourceTree = "<group>"; };
-		86EB2B139E8A8EC51888FD14 /* generate-uk-counties.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-uk-counties.py"; sourceTree = "<group>"; };
-		845700A24274C01916249678 /* generate-us-states.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-us-states.py"; sourceTree = "<group>"; };
-		6A3D78E044D0BFB316443A73 /* generate-welsh-counties.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-welsh-counties.py"; sourceTree = "<group>"; };
-		7B991945F2A00FD5C8056552 /* generate-world-land.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-world-land.py"; sourceTree = "<group>"; };
-		C99F46679C5C9A081E41AA08 /* geojson_format.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = geojson_format.py; sourceTree = "<group>"; };
-		7E21296B9617CCCBE16151B2 /* pretty-print-geojson.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "pretty-print-geojson.py"; sourceTree = "<group>"; };
-		D87F007EA6E378E10BF0D01F /* pyproject.toml */ = {isa = PBXFileReference; lastKnownFileType = text; path = pyproject.toml; sourceTree = "<group>"; };
+		3CA44DA0F6F1E48C7ADE54A1 /* Gemfile */ = {isa = PBXFileReference; lastKnownFileType = text; path = Gemfile; sourceTree = "<group>"; };
+		540EBFCB1A64C5878E28C9F6 /* Fastfile */ = {isa = PBXFileReference; lastKnownFileType = text; path = Fastfile; sourceTree = "<group>"; };
 		627C6746403BB3E1B38DBB34 /* reorder-course.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "reorder-course.py"; sourceTree = "<group>"; };
+		6A3D78E044D0BFB316443A73 /* generate-welsh-counties.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-welsh-counties.py"; sourceTree = "<group>"; };
+		72982447F2CCA42462B27497 /* .ruby-version */ = {isa = PBXFileReference; lastKnownFileType = text; path = ".ruby-version"; sourceTree = "<group>"; };
 		72C1B40642479EB070A0C231 /* uv.lock */ = {isa = PBXFileReference; lastKnownFileType = text; path = uv.lock; sourceTree = "<group>"; };
-		2EB3AE9E831B7A6772BA53FF /* verify_data.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = verify_data.py; sourceTree = "<group>"; };
+		75F4B2F9BF35AAB0B39BDD93 /* Appfile */ = {isa = PBXFileReference; lastKnownFileType = text; path = Appfile; sourceTree = "<group>"; };
+		78AB20B5B245487413C8F8A3 /* generate-canada-provinces.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-canada-provinces.py"; sourceTree = "<group>"; };
+		7B991945F2A00FD5C8056552 /* generate-world-land.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-world-land.py"; sourceTree = "<group>"; };
+		7E21296B9617CCCBE16151B2 /* pretty-print-geojson.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "pretty-print-geojson.py"; sourceTree = "<group>"; };
+		7F7FBD03B5FCBFB7F010BB93 /* generate-country-places.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-country-places.py"; sourceTree = "<group>"; };
 		826EA0C6E5D52473DA05DB6A /* swift-format-lint.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "swift-format-lint.sh"; sourceTree = "<group>"; };
+		845700A24274C01916249678 /* generate-us-states.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-us-states.py"; sourceTree = "<group>"; };
+		86EB2B139E8A8EC51888FD14 /* generate-uk-counties.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-uk-counties.py"; sourceTree = "<group>"; };
+		92AB9D1D8774E879A84005DD /* .python-version */ = {isa = PBXFileReference; lastKnownFileType = text; path = ".python-version"; sourceTree = "<group>"; };
+		99FB6F47D2328335ECB470DE /* Deliverfile */ = {isa = PBXFileReference; lastKnownFileType = text; path = Deliverfile; sourceTree = "<group>"; };
+		9A047E8DEAA606ACA1A9D4C5 /* generate-scotland-councils.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-scotland-councils.py"; sourceTree = "<group>"; };
+		BBB6179FD7C9696AA5EA8892 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		C99F46679C5C9A081E41AA08 /* geojson_format.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = geojson_format.py; sourceTree = "<group>"; };
+		D1064411FECE101170A687F1 /* generate-ireland-counties.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-ireland-counties.py"; sourceTree = "<group>"; };
+		D87F007EA6E378E10BF0D01F /* pyproject.toml */ = {isa = PBXFileReference; lastKnownFileType = text; path = pyproject.toml; sourceTree = "<group>"; };
+		F6E7336E5CF6CB3D2CE01E58 /* generate-lakes.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-lakes.py"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -83,6 +85,11 @@
 			path = NameThePlace;
 			sourceTree = "<group>";
 		};
+		316F952D30C710CB00D2C81D /* .github */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = .github;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -103,6 +110,22 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		06688F51FD30ECDC52FE0013 /* Tooling */ = {
+			isa = PBXGroup;
+			children = (
+				316F952D30C710CB00D2C81D /* .github */,
+				582A35728BA10524E0424564 /* fastlane */,
+				31196A953012558200058090 /* Scripts */,
+				04325CD2B6F277277F6775F2 /* .gitignore */,
+				72982447F2CCA42462B27497 /* .ruby-version */,
+				31195FAB300F858D00058090 /* .swift-format */,
+				316F952E30C710FD00D2C81D /* .xcode-version */,
+				310370203020D95100DAA124 /* AGENTS.md */,
+				3CA44DA0F6F1E48C7ADE54A1 /* Gemfile */,
+			);
+			name = Tooling;
+			sourceTree = "<group>";
+		};
 		31195F57300E57D300058090 = {
 			isa = PBXGroup;
 			children = (
@@ -116,20 +139,6 @@
 			);
 			sourceTree = "<group>";
 		};
-		06688F51FD30ECDC52FE0013 /* Tooling */ = {
-			isa = PBXGroup;
-			children = (
-				582A35728BA10524E0424564 /* fastlane */,
-				31196A953012558200058090 /* Scripts */,
-				04325CD2B6F277277F6775F2 /* .gitignore */,
-				72982447F2CCA42462B27497 /* .ruby-version */,
-				31195FAB300F858D00058090 /* .swift-format */,
-				310370203020D95100DAA124 /* AGENTS.md */,
-				3CA44DA0F6F1E48C7ADE54A1 /* Gemfile */,
-			);
-			name = Tooling;
-			sourceTree = "<group>";
-		};
 		31195F61300E57D300058090 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -137,6 +146,16 @@
 				312DF31E3012749000731923 /* NameThePlaceTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		31196A953012558200058090 /* Scripts */ = {
+			isa = PBXGroup;
+			children = (
+				F63F53ACF25A2762B7C24FCF /* python */,
+				316F952F30C7111800D2C81D /* fingerprint-secret.sh */,
+				826EA0C6E5D52473DA05DB6A /* swift-format-lint.sh */,
+			);
+			path = Scripts;
 			sourceTree = "<group>";
 		};
 		582A35728BA10524E0424564 /* fastlane */ = {
@@ -148,15 +167,6 @@
 				BBB6179FD7C9696AA5EA8892 /* README.md */,
 			);
 			path = fastlane;
-			sourceTree = "<group>";
-		};
-		31196A953012558200058090 /* Scripts */ = {
-			isa = PBXGroup;
-			children = (
-				F63F53ACF25A2762B7C24FCF /* python */,
-				826EA0C6E5D52473DA05DB6A /* swift-format-lint.sh */,
-			);
-			path = Scripts;
 			sourceTree = "<group>";
 		};
 		F63F53ACF25A2762B7C24FCF /* python */ = {
