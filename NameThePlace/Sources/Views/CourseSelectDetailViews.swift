@@ -34,7 +34,7 @@ struct GroupDetailView: View {
                 Text(pack.title).font(.headline).foregroundStyle(.primary)
                 Text(pack.subtitle).font(.subheadline).foregroundStyle(.secondary)
                     .multilineTextAlignment(.leading)
-                    .lineLimit(2, reservesSpace: true)
+                    .lineLimit(2)
             }
             Spacer()
             Image(systemName: "chevron.right").foregroundStyle(.tertiary)

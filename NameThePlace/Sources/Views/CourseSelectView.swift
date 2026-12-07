@@ -238,7 +238,6 @@ struct CourseSelectView: View {
             subtitle:
                 "Question \(savedSession.currentNodeIndex + 1) / \(course.nodes.count) • \(playbackModeLabel(savedSession.playbackMode))",
             symbol: "play.circle.fill",
-            reservesSubtitleSpace: false,
             showsChevron: false,
             appliesBackground: false
         )
@@ -279,7 +278,6 @@ struct CourseSelectView: View {
             subtitle:
                 "Last: \(playbackModeLabel(record.lastPlaybackMode)) • Best: \(record.bestCorrect) / \(record.bestTotal)",
             symbol: "play.circle.fill",
-            reservesSubtitleSpace: false,
             showsChevron: false,
             appliesBackground: false
         )
@@ -290,7 +288,6 @@ struct CourseSelectView: View {
         title: String,
         subtitle: String,
         symbol: String,
-        reservesSubtitleSpace: Bool = true,
         showsChevron: Bool = true,
         appliesBackground: Bool = true
     ) -> some View {
@@ -301,7 +298,7 @@ struct CourseSelectView: View {
                 Text(title).font(.headline).foregroundStyle(.primary)
                 Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
                     .multilineTextAlignment(.leading)
-                    .lineLimit(2, reservesSpace: reservesSubtitleSpace)
+                    .lineLimit(2)
             }
             Spacer()
             if showsChevron {
