@@ -1,0 +1,8 @@
+#include "../Release.xcconfig"
+
+// Build/archive settings
+MAIN_TARGET_BUNDLE_ID = com.ridgeviewapps.name-the-place.beta
+MAIN_TARGET_APP_ICON_NAME = AppIconBeta
+
+// App config / Info.plist values
+UNLOCK_EVERYTHING_PRODUCT_ID = com.ridgeviewapps.nametheplace.unlockeverything

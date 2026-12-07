@@ -15,7 +15,7 @@
           "locale" : "en_US"
         }
       ],
-      "productID" : "unlock_everything",
+      "productID" : "com.ridgeviewapps.nametheplace.unlockeverything",
       "referenceName" : "Unlock All Courses",
       "type" : "NonConsumable"
     }

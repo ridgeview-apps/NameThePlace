@@ -5,7 +5,16 @@ import StoreKit
 @MainActor
 @Observable
 final class EntitlementStore {
-    static let unlockEverythingProductID = "unlock_everything"
+    /// Set per build configuration in `Config/*.xcconfig`, because each App Store
+    /// Connect app (main and Beta) needs its own product ID.
+    static let unlockEverythingProductID: String = {
+        guard let id = Bundle.main.object(forInfoDictionaryKey: "unlockEverythingProductID") as? String,
+            !id.isEmpty
+        else {
+            fatalError("unlockEverythingProductID missing from Info.plist")
+        }
+        return id
+    }()
 
     private(set) var hasUnlockedEverything = false
     private(set) var isRestoringPurchases = false

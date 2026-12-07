@@ -28,8 +28,8 @@ Everything still to do before the first App Store release. Tick items off as the
 
 ## CI and builds
 
-- [ ] xcconfigs: Base / Debug / Release + CI Beta / Prod, with `MAIN_TARGET_*` overrides
-- [ ] Beta app: `.beta` bundle ID and `AppIconBeta`
+- [x] xcconfigs: Base / Debug / Release + CI Beta / Prod, with `MAIN_TARGET_*` overrides
+- [x] Beta app: `.beta` bundle ID and `AppIconBeta` (the icon artwork is tracked under Content)
 - [ ] fastlane (Beta, App Store, release lanes) ported from Tube Service
 - [ ] GitHub workflows: branch checks, Beta, App Store, start release, check secret
 - [ ] Add the repo to the org-level App Store Connect and match secrets
@@ -39,7 +39,7 @@ Everything still to do before the first App Store release. Tick items off as the
 ## App Store Connect
 
 - [ ] Create the app records: main and Beta
-- [ ] In-app purchase `unlock_everything` in both apps (the Beta app needs its own product ID, as products belong to one app)
+- [ ] Unlock Everything in-app purchase in both apps, with the product IDs from `Config/*.xcconfig`: `com.ridgeviewapps.nametheplace.appstore.unlockeverything` (main) and `com.ridgeviewapps.nametheplace.unlockeverything` (Beta)
 - [ ] Price, plus localised display name and description for English (UK) as well as English (US)
 - [ ] Join the App Store Small Business Program
 - [ ] StoreKit config: fill in `policyURL`
@@ -52,7 +52,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [ ] Name, subtitle, keywords, description, promo text
 - [ ] Release notes for 1.0 (`•` bullets, full stops, no "What's new" heading)
 - [ ] App icon: the `AppIcon` set is empty. This blocks the first TestFlight upload, as App Store Connect rejects builds without an icon. Design it in Icon Composer (Liquid Glass layers, with default, dark and tinted appearances) to fit the Vintage Atlas look, and keep a fallback set if the minimum iOS version stays at 18.6
-- [ ] Beta app icon (`AppIconBeta`), a variant of the main icon, ready for the CI chunk
+- [ ] Beta app icon: the `AppIconBeta` set exists but is empty. It needs artwork, a variant of the main icon
 
 ## QA
 

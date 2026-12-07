@@ -1,0 +1,3 @@
+// Default build/archive settings
+APP_VERSION_NUMBER = 1.0.0
+MAIN_TARGET_APP_ICON_NAME = AppIcon
