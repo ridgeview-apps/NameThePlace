@@ -5,6 +5,7 @@ struct QuestionPanelView: View {
     let question: Question
     let onAnswer: (String) -> Void
 
+    @Environment(\.mapTheme) private var theme
     @State private var selectedId: String?
 
     var body: some View {
@@ -25,7 +26,7 @@ struct QuestionPanelView: View {
         }
         // Cap the text size so the panel never grows tall enough to bury the map.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .padding(20).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20)).shadow(
+        .padding(20).background(theme.panelBackground, in: RoundedRectangle(cornerRadius: 20)).shadow(
             color: .black.opacity(0.12),
             radius: 16,
             x: 0,
@@ -75,20 +76,28 @@ private struct AnswerButton: View {
 
     var body: some View {
         Button(action: onTap) {
-            Text(name)
-                .font(.callout.weight(.medium))
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-                .padding(.horizontal, 8)
-                // In a Grid cell, .infinity fills only the row's natural max height, not the
-                // screen. Background applied after so it fills the full equalised height.
-                .frame(minHeight: minButtonHeight, maxHeight: .infinity)
-                .background(fillColor, in: RoundedRectangle(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(strokeColor, lineWidth: 1.5))
+            HStack(spacing: 6) {
+                if let resultSymbol {
+                    Image(systemName: resultSymbol)
+                }
+                Text(name)
+            }
+            .font(.callout.weight(state == .correct || state == .wrong ? .semibold : .medium))
+            .foregroundStyle(textColor)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .padding(.horizontal, 8)
+            // In a Grid cell, .infinity fills only the row's natural max height, not the
+            // screen. Background applied after so it fills the full equalised height.
+            .frame(minHeight: minButtonHeight, maxHeight: .infinity)
+            .background(fillColor, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(strokeColor, lineWidth: strokeWidth))
         }
         .buttonStyle(.plain)
-        .disabled(state != .unanswered)
+        // Block taps after answering without `.disabled`, which would grey out the text of
+        // the very answers the player needs to read.
+        .allowsHitTesting(state == .unanswered)
         .animation(.easeInOut(duration: 0.2), value: state)
         .keyframeAnimator(initialValue: CGFloat(0), trigger: isShaking) { view, offset in
             view.offset(x: offset)
@@ -105,21 +114,44 @@ private struct AnswerButton: View {
         }
     }
 
+    // Right/wrong get a light tint, a strong border and dark text plus a ✓/✗, so the result
+    // reads at a glance without heavy solid blocks; untouched options recede.
     private var fillColor: Color {
         switch state {
-        case .unanswered: .secondary.opacity(0.12)
-        case .correct: .green.opacity(0.25)
-        case .wrong: .red.opacity(0.25)
-        case .unselected: .secondary.opacity(0.05)
+        case .unanswered: .primary.opacity(0.06)
+        case .correct: .answerCorrect.opacity(0.16)
+        case .wrong: .answerWrong.opacity(0.14)
+        case .unselected: .primary.opacity(0.03)
         }
     }
 
     private var strokeColor: Color {
         switch state {
-        case .unanswered: .secondary.opacity(0.25)
-        case .correct: .green.opacity(0.8)
-        case .wrong: .red.opacity(0.75)
-        case .unselected: .secondary.opacity(0.10)
+        case .unanswered: .primary.opacity(0.14)
+        case .correct: .answerCorrect
+        case .wrong: .answerWrong
+        case .unselected: .primary.opacity(0.06)
+        }
+    }
+
+    private var strokeWidth: CGFloat {
+        state == .correct || state == .wrong ? 2 : 1.5
+    }
+
+    private var textColor: Color {
+        switch state {
+        case .unanswered: .primary
+        case .correct: .answerCorrectText
+        case .wrong: .answerWrongText
+        case .unselected: .secondary
+        }
+    }
+
+    private var resultSymbol: String? {
+        switch state {
+        case .correct: "checkmark.circle.fill"
+        case .wrong: "xmark.circle.fill"
+        case .unanswered, .unselected: nil
         }
     }
 }

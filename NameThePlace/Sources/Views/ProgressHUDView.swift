@@ -9,23 +9,25 @@ struct ProgressHUDView: View {
     let correctCount: Int
     let missedCount: Int
 
+    @Environment(\.mapTheme) private var theme
+
     var body: some View {
         VStack(spacing: 5) {
             HStack(spacing: 8) {
                 if correctCount > 0 || missedCount > 0 {
-                    scoreChip(count: correctCount, icon: "checkmark", color: .correctGreen)
-                    scoreChip(count: missedCount, icon: "xmark", color: .red)
+                    scoreChip(count: correctCount, icon: "checkmark", color: theme.correctBadge)
+                    scoreChip(count: missedCount, icon: "xmark", color: theme.missedBadge)
                 }
                 Text("\(questionNumber) / \(totalCount)")
                     .font(.caption.weight(.semibold))
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
             }
             // Always size the row to its content: when a count gains a digit mid-animation,
             // SwiftUI can otherwise lay the text out at its old width and truncate it to "…".
             .fixedSize()
             ProgressView(value: Double(correctCount + missedCount), total: Double(totalCount))
-                .tint(.correctGreen)
+                .tint(theme.correctBadge)
                 .frame(width: 130)
                 .animation(.spring(duration: 0.4), value: correctCount + missedCount)
         }
@@ -47,10 +49,11 @@ struct ProgressHUDView: View {
             Image(systemName: icon).font(.caption2.weight(.bold))
             Text("\(count)").font(.caption.weight(.semibold))
         }
-        .foregroundStyle(color)
+        // Solid chip with white text: a tinted-on-tint chip washes out over the frosted HUD.
+        .foregroundStyle(.white)
         .padding(.horizontal, 7)
         .padding(.vertical, 3)
-        .background(color.opacity(0.12), in: Capsule())
+        .background(color, in: Capsule())
     }
 }
 

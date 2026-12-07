@@ -15,6 +15,7 @@ struct CourseCompleteView: View {
     /// finished map never sits on screen without a visible way to play on.
     private static let collapsedDetent = PresentationDetent.height(150)
 
+    @Environment(\.mapTheme) private var theme
     @State private var detent: PresentationDetent = .medium
 
     private var isPerfect: Bool { correctCount == totalCount }
@@ -29,6 +30,8 @@ struct CourseCompleteView: View {
         }
         .presentationDetents([Self.collapsedDetent, .medium, .large], selection: $detent)
         .presentationDragIndicator(.visible)
+        // Opaque so map fills don't bleed through behind the text.
+        .presentationBackground(theme.panelBackground)
         .presentationBackgroundInteraction(.enabled(upThrough: Self.collapsedDetent))
         .interactiveDismissDisabled()
     }
@@ -38,7 +41,7 @@ struct CourseCompleteView: View {
         VStack(spacing: 12) {
             Text(isPerfect ? "Perfect Score!" : "\(correctCount) / \(totalCount) correct")
                 .font(.system(.headline, design: .rounded))
-                .foregroundStyle(isPerfect ? Color.green : Color.primary)
+                .foregroundStyle(isPerfect ? theme.correctBadge : Color.primary)
             HStack(spacing: 12) {
                 playAgainButton
                 chooseCourseButton
@@ -65,7 +68,7 @@ struct CourseCompleteView: View {
                 } icon: {
                     // Matches the missed-place badge on the map (PlaceVisualState.visitedIcon).
                     Image(systemName: "exclamationmark.circle.fill")
-                        .foregroundStyle(.red)
+                        .foregroundStyle(theme.missedBadge)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 24)
@@ -90,7 +93,7 @@ struct CourseCompleteView: View {
 
             Text("\(correctCount) / \(totalCount) correct")
                 .font(.system(.title2, design: .rounded).weight(.semibold))
-                .foregroundStyle(isPerfect ? Color.green : Color.primary)
+                .foregroundStyle(isPerfect ? theme.correctBadge : Color.primary)
                 .padding(.top, 2)
         }
         .frame(maxWidth: .infinity)
@@ -130,23 +133,39 @@ struct CourseCompleteView: View {
         .padding(.horizontal, 24)
         .padding(.top, 12)
         .padding(.bottom, 24)
-        .background(.bar)
+        .background(theme.panelBackground)
         .overlay(alignment: .top) { Divider() }
     }
 
     private var playAgainButton: some View {
-        Button(action: onReplay) {
-            Text("Play Again").frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.borderedProminent)
-        .controlSize(.large)
+        Button("Play Again", action: onReplay)
+            .buttonStyle(InkButtonStyle(ink: theme.ink, paper: theme.panelBackground, isFilled: true))
     }
 
     private var chooseCourseButton: some View {
-        Button(action: onChooseCourse) {
-            Text("Choose Course").frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.bordered)
-        .controlSize(.large)
+        Button("Choose Course", action: onChooseCourse)
+            .buttonStyle(InkButtonStyle(ink: theme.ink, paper: theme.panelBackground, isFilled: false))
+    }
+}
+
+/// Full-width capsule CTA drawn in the theme's ink: solid ink with paper-coloured text when
+/// filled, or an ink outline otherwise. Reads like print on the paper sheet, where tinted
+/// system bordered styles came out muddy.
+private struct InkButtonStyle: ButtonStyle {
+    let ink: Color
+    let paper: Color
+    let isFilled: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline)
+            .foregroundStyle(isFilled ? paper : ink)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(isFilled ? ink : .clear, in: Capsule())
+            .overlay(Capsule().stroke(ink.opacity(isFilled ? 0 : 0.55), lineWidth: 1.5))
+            .contentShape(Capsule())
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
     }
 }

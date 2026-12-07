@@ -92,6 +92,11 @@ struct MapTheme: Equatable {
     /// Tint for interactive controls. Separate from `accent` because a colour that pops on
     /// the map isn't always legible as text on frosted chrome.
     let controlTint: Color
+    /// Opaque background for sheets over the map, so map colours don't bleed through.
+    let panelBackground: Color
+    /// Primary text-on-panel colour, also used for the completion sheet's call-to-action
+    /// buttons (solid ink with `panelBackground` text, or an ink outline).
+    let ink: Color
 
     static func resolve(_ id: MapThemeID) -> MapTheme {
         switch id {
@@ -188,11 +193,13 @@ extension MapTheme {
         border: Color(red: 0.28, green: 0.26, blue: 0.32, opacity: 0.85),
         labelPill: .black.opacity(0.45),
         labelText: .white,
-        controlTint: .orange
+        controlTint: .orange,
+        panelBackground: Color(uiColor: .systemBackground),
+        ink: .primary
     )
 
     /// A parchment/sepia atlas look: paper-toned ocean, tan land, ink-brown coastlines,
-    /// an amber accent, and muted olive/brick feedback colours.
+    /// a Prussian blue accent, and muted olive/brick-red feedback colours.
     static let atlas = MapTheme(
         id: .atlas,
         ocean: Color(red: 0.79, green: 0.83, blue: 0.84),
@@ -205,21 +212,42 @@ extension MapTheme {
         landFill: Color(red: 0.86, green: 0.78, blue: 0.63, opacity: 0.95),
         landStroke: Color(red: 0.45, green: 0.36, blue: 0.27, opacity: 0.65),
         landStrokeWidth: 0.7,
-        currentFill: Color(red: 0.82, green: 0.55, blue: 0.28, opacity: 0.70),
-        currentStroke: Color(red: 0.62, green: 0.38, blue: 0.18),
-        accent: Color(red: 0.78, green: 0.48, blue: 0.22),
-        contextFill: Color(red: 0.82, green: 0.55, blue: 0.28, opacity: 0.42),
-        contextStroke: Color(red: 0.62, green: 0.38, blue: 0.18, opacity: 0.9),
+        // Prussian blue, the engraver's ink of old atlases: stands apart from the tan land and
+        // the olive/red feedback, where the earlier amber read as a muddy brown.
+        currentFill: Color(red: 0.18, green: 0.33, blue: 0.52, opacity: 0.70),
+        currentStroke: Color(red: 0.18, green: 0.33, blue: 0.52),
+        accent: Color(red: 0.18, green: 0.33, blue: 0.52),
+        contextFill: Color(red: 0.18, green: 0.33, blue: 0.52, opacity: 0.48),
+        contextStroke: Color(red: 0.18, green: 0.33, blue: 0.52, opacity: 0.95),
         correctFill: Color(red: 0.52, green: 0.60, blue: 0.36, opacity: 0.68),
         correctStroke: Color(red: 0.40, green: 0.48, blue: 0.26, opacity: 0.85),
         correctBadge: Color(red: 0.42, green: 0.50, blue: 0.28),
-        missedFill: Color(red: 0.74, green: 0.42, blue: 0.32, opacity: 0.72),
-        missedStroke: Color(red: 0.58, green: 0.30, blue: 0.22, opacity: 0.85),
-        missedBadge: Color(red: 0.66, green: 0.34, blue: 0.26),
+        missedFill: Color(red: 0.76, green: 0.30, blue: 0.27, opacity: 0.72),
+        missedStroke: Color(red: 0.58, green: 0.18, blue: 0.16, opacity: 0.85),
+        missedBadge: Color(red: 0.68, green: 0.22, blue: 0.20),
         trail: Color(red: 0.42, green: 0.33, blue: 0.24, opacity: 0.8),
         border: Color(red: 0.34, green: 0.25, blue: 0.17, opacity: 0.9),
         labelPill: Color(red: 0.28, green: 0.22, blue: 0.16, opacity: 0.60),
         labelText: Color(red: 0.98, green: 0.96, blue: 0.90),
-        controlTint: Color(red: 0.62, green: 0.38, blue: 0.18)
+        // Same sepia ink as `ink`: the old caramel tint looked muddy on switches and alerts.
+        controlTint: atlasInk,
+        // Warm paper, with a dark-brown counterpart so primary text stays legible in Dark Mode.
+        panelBackground: Color(
+            light: Color(red: 0.97, green: 0.95, blue: 0.90),
+            dark: Color(red: 0.17, green: 0.14, blue: 0.11)
+        ),
+        ink: atlasInk
     )
+
+    /// Sepia-black ink, inverted to paper in Dark Mode.
+    private static let atlasInk = Color(
+        light: Color(red: 0.24, green: 0.19, blue: 0.15),
+        dark: Color(red: 0.93, green: 0.89, blue: 0.80)
+    )
+}
+
+extension EnvironmentValues {
+    /// The active map theme, so chrome views (question panel, HUD, completion sheet) can
+    /// draw right/wrong colours that match the map.
+    @Entry var mapTheme: MapTheme = .classic
 }
