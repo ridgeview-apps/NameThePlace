@@ -342,15 +342,13 @@ struct RootView: View {
                 existing.bestTotal = total
             }
             existing.lastPlayedDate = .now
-            existing.lastPlaybackModeRawValue = session.playbackMode.rawValue
         } else {
             modelContext.insert(
                 CourseRecord(
                     courseResource: resource,
                     bestCorrect: correct,
                     bestTotal: total,
-                    lastPlayedDate: .now,
-                    lastPlaybackMode: session.playbackMode
+                    lastPlayedDate: .now
                 )
             )
         }

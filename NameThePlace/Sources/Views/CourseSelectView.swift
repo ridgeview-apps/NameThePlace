@@ -42,19 +42,6 @@ struct CourseSelectView: View {
             .first
     }
 
-    private var latestCourseRecord: (entry: CourseEntry, course: Course, record: CourseRecord)? {
-        records
-            .sorted { $0.lastPlayedDate > $1.lastPlayedDate }
-            .compactMap { record -> (entry: CourseEntry, course: Course, record: CourseRecord)? in
-                guard
-                    let entry = CourseCatalogue.entry(forResource: record.courseResource),
-                    let course = allCourses[record.courseResource]
-                else { return nil }
-                return (entry: entry, course: course, record: record)
-            }
-            .first
-    }
-
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
@@ -70,20 +57,10 @@ struct CourseSelectView: View {
                             )
                         }
 
-                        if let latestCourseRecord {
-                            sectionHeader("Play Again")
-                                .padding(.top, latestSavedCourseSession == nil ? 0 : 8)
-                            playAgainRow(
-                                entry: latestCourseRecord.entry,
-                                course: latestCourseRecord.course,
-                                record: latestCourseRecord.record
-                            )
-                        }
-
                         sectionHeader("Browse")
                             .padding(
                                 .top,
-                                latestSavedCourseSession == nil && latestCourseRecord == nil ? 0 : 8
+                                latestSavedCourseSession == nil ? 0 : 8
                             )
                         ForEach(CourseCatalogue.categories) { category in
                             Button {
@@ -271,45 +248,6 @@ struct CourseSelectView: View {
             title: course.title,
             subtitle:
                 "Question \(savedSession.currentNodeIndex + 1) / \(course.nodes.count) • \(playbackModeLabel(savedSession.playbackMode))",
-            symbol: "play.circle.fill",
-            showsChevron: false,
-            appliesBackground: false
-        )
-    }
-
-    @ViewBuilder
-    private func playAgainRow(entry: CourseEntry, course: Course, record: CourseRecord) -> some View {
-        if entry.isPremium && !entitlements.hasUnlockedEverything {
-            Button {
-                lockedCourse = LockedCourse(course: course)
-            } label: {
-                playAgainRowContent(course: course, record: record)
-            }
-            .buttonStyle(.plain)
-            .courseCardBackground()
-        } else {
-            HStack(spacing: 0) {
-                Button {
-                    onSelect(entry.resource, record.lastPlaybackMode)
-                } label: {
-                    playAgainRowContent(course: course, record: record)
-                }
-                .buttonStyle(.plain)
-
-                CoursePlaybackMenu(
-                    resource: entry.resource,
-                    onSelect: onSelect
-                )
-            }
-            .courseCardBackground()
-        }
-    }
-
-    private func playAgainRowContent(course: Course, record: CourseRecord) -> some View {
-        browseRow(
-            title: course.title,
-            subtitle:
-                "Last: \(playbackModeLabel(record.lastPlaybackMode)) • Best: \(record.bestCorrect) / \(record.bestTotal)",
             symbol: "play.circle.fill",
             showsChevron: false,
             appliesBackground: false
