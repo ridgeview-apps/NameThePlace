@@ -249,5 +249,5 @@ extension MapTheme {
 extension EnvironmentValues {
     /// The active map theme, so chrome views (question panel, HUD, completion sheet) can
     /// draw right/wrong colours that match the map.
-    @Entry var mapTheme: MapTheme = .classic
+    @Entry var mapTheme: MapTheme = .atlas
 }

@@ -2,7 +2,7 @@ import SwiftUI
 
 struct FeatureFlagsView: View {
     @AppStorage("featureFlag.fastPlay") private var fastPlay = false
-    @AppStorage("featureFlag.mapTheme") private var mapThemeID: MapThemeID = .classic
+    @AppStorage("featureFlag.mapTheme") private var mapThemeID: MapThemeID = .atlas
     @AppStorage("featureFlag.mapAccent") private var mapAccentID: MapAccentID = .themeDefault
 
     var body: some View {

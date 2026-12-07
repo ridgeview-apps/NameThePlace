@@ -30,7 +30,7 @@ struct RootView: View {
     /// Set when a course finishes. The completion sheet is presented whenever this is non-nil.
     @State private var completionData: CompletionData? = nil
     @AppStorage("featureFlag.fastPlay") private var fastPlay = false
-    @AppStorage("featureFlag.mapTheme") private var mapThemeID: MapThemeID = .classic
+    @AppStorage("featureFlag.mapTheme") private var mapThemeID: MapThemeID = .atlas
     @AppStorage("featureFlag.mapAccent") private var mapAccentID: MapAccentID = .themeDefault
 
     private var feedbackPauseDuration: Duration {
