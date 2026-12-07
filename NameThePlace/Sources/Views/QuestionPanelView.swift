@@ -22,7 +22,10 @@ struct QuestionPanelView: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-        }.padding(20).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20)).shadow(
+        }
+        // Cap the text size so the panel never grows tall enough to bury the map.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(20).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20)).shadow(
             color: .black.opacity(0.12),
             radius: 16,
             x: 0,
