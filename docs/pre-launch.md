@@ -31,7 +31,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] xcconfigs: Base / Debug / Release + CI Beta / Prod, with `MAIN_TARGET_*` overrides
 - [x] Beta app: `.beta` bundle ID and `AppIconBeta` (the icon artwork is tracked under Content)
 - [x] fastlane (Beta, App Store, release lanes) ported from Tube Service
-- [ ] GitHub workflows: branch checks, Beta, App Store, start release, check secret
+- [x] GitHub workflows: branch checks, Beta, App Store, start release, check secret
 - [ ] Add the repo to the org-level App Store Connect and match secrets
 - [ ] Create the `app-store` GitHub environment with required reviewers (it gates Submit for review and Publish)
 - [ ] Create the "Beta Testers" external TestFlight group in the main app (the App Store workflow distributes release builds to it)
