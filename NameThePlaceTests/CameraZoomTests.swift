@@ -36,4 +36,30 @@ struct CameraZoomTests {
         #expect(zoom >= viewport.width * 1.25)
     }
 
+    @Test func doubleTapZoomDoublesAndKeepsTappedPointFixed() async {
+        let camera = CameraState(
+            center: Coordinate(latitude: 50, longitude: 10),
+            zoomScale: 2_000,
+            viewportSize: viewport
+        )
+        let tap = CGPoint(x: 300, y: 250)
+        let tapped = camera.unproject(tap)
+
+        await camera.zoomIn(at: tap, duration: 0.05)
+
+        #expect(abs(camera.zoomScale - 4_000) < 0.5)
+        let after = camera.project(tapped)
+        #expect(abs(after.x - tap.x) < 0.5)
+        #expect(abs(after.y - tap.y) < 0.5)
+    }
+
+    @Test func doubleTapZoomStopsAtZoomCeiling() async {
+        // With no framing yet, the ceiling is 1.5 × the initial 20 000 frame zoom.
+        let camera = CameraState(zoomScale: 20_000, viewportSize: viewport)
+
+        await camera.zoomIn(at: CGPoint(x: 200, y: 400), duration: 0.05)
+
+        #expect(abs(camera.zoomScale - 30_000) < 0.5)
+    }
+
 }

@@ -149,6 +149,8 @@ import Observation
         arrivingPaddingFraction: Double = 0.15,
         courseStartDuration: Double? = nil
     ) async {
+        scriptedMoveCount += 1
+        defer { scriptedMoveCount -= 1 }
         trailRevealProgress = 0.0
         travelPlaneProgress = nil
 
@@ -213,6 +215,8 @@ import Observation
     func animateTo(_ bbox: BoundingBox, paddingFraction: Double = 0.15, duration: Double = 1.0)
         async
     {
+        scriptedMoveCount += 1
+        defer { scriptedMoveCount -= 1 }
         let (targetCenter, targetZoom) = frameParameters(
             for: bbox,
             paddingFraction: paddingFraction
@@ -411,6 +415,35 @@ import Observation
         )
         center = MapProjection.coordinate(for: newCenterWorld)
     }
+
+    /// Animates a zoom-in by `factor` that keeps `anchor` fixed on screen (double-tap).
+    /// Each frame applies an incremental `applyZoom`, so it composes with a simultaneous
+    /// pan and respects the same zoom bounds. Ignored while a scripted move is running
+    /// (and abandoned if one starts) so two animation loops never fight over the camera.
+    func zoomIn(at anchor: CGPoint, factor: Double = 2.0, duration: Double = 0.3) async {
+        guard scriptedMoveCount == 0, !isTapZooming else { return }
+        isTapZooming = true
+        defer { isTapZooming = false }
+
+        let startLogZoom = log(zoomScale)
+        let targetLogZoom = log(zoomScale * factor)
+        var appliedZoom = zoomScale
+        let startDate = Date()
+
+        while scriptedMoveCount == 0 {
+            let elapsed = Date().timeIntervalSince(startDate)
+            let t = Self.easeInOut(min(elapsed / duration, 1.0))
+            let stepZoom = exp(startLogZoom + (targetLogZoom - startLogZoom) * t)
+            applyZoom(scale: stepZoom / appliedZoom, anchor: anchor)
+            appliedZoom = stepZoom
+            guard elapsed < duration else { break }
+            try? await Task.sleep(nanoseconds: 16_000_000)  // ~60 fps
+        }
+    }
+
+    /// Number of scripted camera moves (`travelTo` / `animateTo`) currently running.
+    @ObservationIgnored private var scriptedMoveCount = 0
+    @ObservationIgnored private var isTapZooming = false
 
     // MARK: - Zoom bounds
 

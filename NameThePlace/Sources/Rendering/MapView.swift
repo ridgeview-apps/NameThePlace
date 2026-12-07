@@ -103,7 +103,7 @@ struct MapView: View {
                 if showContextLabels {
                     drawContextLabels(context: context, routeProjection: routeProjection)
                 }
-            }.gesture(dragGesture).simultaneousGesture(magnifyGesture).onAppear {
+            }.gesture(dragGesture).simultaneousGesture(magnifyGesture).simultaneousGesture(doubleTapZoomGesture).onAppear {
                 camera.viewportSize = geo.size
             }
             .onChange(of: geo.size) { _, size in camera.viewportSize = size }
@@ -725,6 +725,13 @@ struct MapView: View {
             lastMagnification = value.magnification
             camera.applyZoom(scale: Double(delta), anchor: value.startLocation)
         }.onEnded { _ in lastMagnification = 1.0 }
+    }
+
+    /// Double-tap zooms in around the tapped point, matching Maps and Photos.
+    private var doubleTapZoomGesture: some Gesture {
+        SpatialTapGesture(count: 2).onEnded { value in
+            Task { await camera.zoomIn(at: value.location) }
+        }
     }
 }
 
