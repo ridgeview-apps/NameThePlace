@@ -31,12 +31,13 @@ struct RootView: View {
     @State private var completionData: CompletionData? = nil
     @AppStorage("featureFlag.fastPlay") private var fastPlay = false
     @AppStorage("featureFlag.mapTheme") private var mapThemeID: MapThemeID = .classic
+    @AppStorage("featureFlag.mapAccent") private var mapAccentID: MapAccentID = .themeDefault
 
     private var feedbackPauseDuration: Duration {
         fastPlay ? .milliseconds(150) : .seconds(1.5)
     }
 
-    private var mapTheme: MapTheme { .resolve(mapThemeID) }
+    private var mapTheme: MapTheme { MapTheme.resolve(mapThemeID).withAccent(mapAccentID) }
 
     // MARK: - Body
 
@@ -72,6 +73,7 @@ struct RootView: View {
         }.overlay(alignment: .top) { progressHUD }
             .overlay(alignment: .topLeading) { leaveButton }
             .overlay(alignment: .topTrailing) { returnToCurrentButton }
+            .overlay(alignment: .trailing) { debugAppearanceMenu }
             .alert("Leave course?", isPresented: $showQuitConfirmation) {
                 Button("Leave") { leaveCourseAndSaveProgress() }
                 Button("Cancel", role: .cancel) {}
@@ -260,6 +262,33 @@ struct RootView: View {
             .padding(.leading, 16)
             .transition(.scale.combined(with: .opacity))
         }
+    }
+
+    /// Debug-only quick switcher for map theme and accent, so colour candidates can be
+    /// compared mid-course without leaving the map. Mirrors the Feature Flags pickers.
+    @ViewBuilder private var debugAppearanceMenu: some View {
+        #if DEBUG
+            Menu {
+                Picker("Accent", selection: $mapAccentID) {
+                    ForEach(MapAccentID.allCases) { accent in
+                        Text(accent.displayName).tag(accent)
+                    }
+                }
+                Picker("Map Theme", selection: $mapThemeID) {
+                    ForEach(MapThemeID.allCases) { theme in
+                        Text(theme.displayName).tag(theme)
+                    }
+                }
+            } label: {
+                Image(systemName: "paintpalette.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(mapTheme.controlTint)
+                    .frame(width: 32, height: 32)
+            }
+            .mapOverlayButtonStyle()
+            .accessibilityLabel("Debug appearance")
+            .padding(.trailing, 16)
+        #endif
     }
 
     @ViewBuilder private var returnToCurrentButton: some View {

@@ -15,6 +15,37 @@ enum MapThemeID: String, CaseIterable, Identifiable {
     }
 }
 
+/// Debug override for the theme's map accent (current-place highlight, pin and pulse), used
+/// to compare candidates on device. `themeDefault` leaves the theme untouched.
+enum MapAccentID: String, CaseIterable, Identifiable {
+    case themeDefault
+    case violet
+    case marigold
+    case prussianBlue
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .themeDefault: "Theme Default"
+        case .violet: "Violet"
+        case .marigold: "Marigold"
+        case .prussianBlue: "Prussian Blue"
+        }
+    }
+
+    /// Pin, pulse ring and polygon highlight colour, or nil for the theme's own accent.
+    var accent: Color? {
+        switch self {
+        case .themeDefault: nil
+        case .violet: Color(red: 0.49, green: 0.38, blue: 0.84)
+        case .marigold: Color(red: 0.95, green: 0.73, blue: 0.22)
+        // The classic engraver's blue of old atlases; distinct from tan land, olive and brick.
+        case .prussianBlue: Color(red: 0.18, green: 0.33, blue: 0.52)
+        }
+    }
+}
+
 /// A complete colour palette for the map render layer. Centralises every colour that
 /// was previously scattered across `PlaceVisualState` and `MapView`, so the whole map
 /// can be re-skinned by swapping one value.
@@ -36,12 +67,12 @@ struct MapTheme: Equatable {
     let landStrokeWidth: CGFloat
 
     // Question / progression roles
-    let currentFill: Color
-    let currentStroke: Color
+    var currentFill: Color
+    var currentStroke: Color
     /// Highlight colour for the current-place marker (pin core and pulse ring).
-    let accent: Color
-    let contextFill: Color
-    let contextStroke: Color
+    var accent: Color
+    var contextFill: Color
+    var contextStroke: Color
     let correctFill: Color
     let correctStroke: Color
     let correctBadge: Color
@@ -67,6 +98,20 @@ struct MapTheme: Equatable {
         case .classic: .classic
         case .atlas: .atlas
         }
+    }
+
+    /// Returns a copy with every map-accent role swapped to `accentID`'s colour, using the
+    /// same opacities as the classic orange so candidates compare like-for-like. Control
+    /// tint is left alone so only the map highlight is being compared.
+    func withAccent(_ accentID: MapAccentID) -> MapTheme {
+        guard let color = accentID.accent else { return self }
+        var theme = self
+        theme.accent = color
+        theme.currentFill = color.opacity(0.7)
+        theme.currentStroke = color
+        theme.contextFill = color.opacity(0.48)
+        theme.contextStroke = color.opacity(0.95)
+        return theme
     }
 }
 
