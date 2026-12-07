@@ -1,9 +1,9 @@
 import Testing
 @testable import NameThePlace
 
-struct CourseCollectionTests {
+struct CourseCatalogueTests {
     @Test func allCountryCoursesAreFree() {
-        let countryResources = CourseCollection.allCourseEntries.filter {
+        let countryResources = CourseCatalogue.allCourseEntries.filter {
             $0.resource.hasSuffix("-countries")
         }
 
@@ -13,7 +13,7 @@ struct CourseCollectionTests {
 
     @Test func onlyEuropeCapitalCourseIsFree() {
         let capitalResources = Dictionary(
-            uniqueKeysWithValues: CourseCollection.allCourseEntries
+            uniqueKeysWithValues: CourseCatalogue.allCourseEntries
                 .filter { $0.resource.hasSuffix("-capitals") }
                 .map { ($0.resource, $0.isPremium) }
         )
@@ -28,7 +28,7 @@ struct CourseCollectionTests {
 
     @Test func subnationalCoursesArePremium() {
         let premiumByResource = Dictionary(
-            uniqueKeysWithValues: CourseCollection.allCourseEntries.map {
+            uniqueKeysWithValues: CourseCatalogue.allCourseEntries.map {
                 ($0.resource, $0.isPremium)
             }
         )
@@ -43,13 +43,23 @@ struct CourseCollectionTests {
         #expect(premiumByResource["ireland-counties"] == true)
     }
 
-    @Test func catalogueGroupsSeparateWorldAndSubnationalCourses() {
-        let groupsById = Dictionary(uniqueKeysWithValues: CourseCollection.catalogue.map { ($0.id, $0) })
+    @Test func categoriesGroupCoursesByWhatIsNamed() {
+        let resourcesByCategory = Dictionary(
+            uniqueKeysWithValues: CourseCatalogue.categories.map {
+                ($0.id, $0.courses.map(\.resource))
+            }
+        )
 
-        #expect(groupsById["world-geography"]?.collections.map(\.id).contains("europe") == true)
-        #expect(groupsById["world-geography"]?.collections.map(\.id).contains("north-america") == true)
-        #expect(groupsById["states-counties"]?.collections.map(\.id).contains("united-states") == true)
-        #expect(groupsById["states-counties"]?.collections.map(\.id).contains("canada") == true)
-        #expect(groupsById["states-counties"]?.collections.map(\.id).contains("united-kingdom") == true)
+        #expect(CourseCatalogue.categories.map(\.id) == ["countries", "capitals", "regions"])
+        #expect(resourcesByCategory["countries"]?.allSatisfy { $0.hasSuffix("-countries") } == true)
+        #expect(resourcesByCategory["capitals"]?.allSatisfy { $0.hasSuffix("-capitals") } == true)
+        #expect(resourcesByCategory["regions"]?.contains("us-states") == true)
+        #expect(resourcesByCategory["regions"]?.contains("ireland-counties") == true)
+    }
+
+    @Test func eachCourseAppearsOnce() {
+        let resources = CourseCatalogue.allCourseEntries.map(\.resource)
+
+        #expect(Set(resources).count == resources.count)
     }
 }

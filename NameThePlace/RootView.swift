@@ -466,7 +466,7 @@ struct RootView: View {
     /// The course's nodes in the player's saved order for its route group, or the authored order
     /// when no custom order exists.
     private func resolvedOrder(for course: Course, resource: String) -> [Node] {
-        guard let groupId = CourseCollection.routeGroupId(forResource: resource) else {
+        guard let groupId = CourseCatalogue.routeGroupId(forResource: resource) else {
             return course.nodes
         }
         let descriptor = FetchDescriptor<RouteOrder>(
@@ -480,7 +480,7 @@ struct RootView: View {
     }
 
     private func loadAllCourseMeta() {
-        for entry in CourseCollection.allCourseEntries {
+        for entry in CourseCatalogue.allCourseEntries {
             if let course = try? PlaceLoader.course(fromResource: entry.resource) {
                 allCourses[entry.resource] = course
             }

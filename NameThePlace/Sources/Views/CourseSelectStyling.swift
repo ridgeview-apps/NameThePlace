@@ -19,6 +19,19 @@ extension View {
     }
 }
 
+/// Uppercase caption heading a run of cards over the gradient backdrop.
+struct CourseSectionHeader: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .font(.caption.weight(.semibold))
+            .textCase(.uppercase)
+            .foregroundStyle(.white.opacity(0.7))
+            .padding(.horizontal, 2)
+    }
+}
+
 struct CoursePlaybackMenu: View {
     let resource: String
     let onSelect: (String, PlaybackMode) -> Void

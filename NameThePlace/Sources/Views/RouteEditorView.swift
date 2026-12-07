@@ -103,7 +103,7 @@ struct RouteEditorView: View {
         guard !loaded, let course = try? PlaceLoader.course(fromResource: resource) else { return }
         let places = (try? PlaceLoader.places(fromResource: course.placesResource)) ?? [:]
         courseTitle = course.title
-        groupId = CourseCollection.routeGroupId(forResource: resource)
+        groupId = CourseCatalogue.routeGroupId(forResource: resource)
 
         let authored = course.nodes.map { node in
             RouteItem(key: node.groupKey, name: places[node.placeId]?.name ?? node.placeId)

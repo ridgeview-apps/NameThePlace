@@ -33,7 +33,7 @@ struct CourseSelectView: View {
             .sorted { $0.updatedAt > $1.updatedAt }
             .compactMap { savedSession -> (entry: CourseEntry, course: Course, savedSession: SavedCourseSession)? in
                 guard
-                    let entry = CourseCollection.entry(forResource: savedSession.courseResource),
+                    let entry = CourseCatalogue.entry(forResource: savedSession.courseResource),
                     let course = allCourses[savedSession.courseResource]
                 else { return nil }
                 return (entry: entry, course: course, savedSession: savedSession)
@@ -46,7 +46,7 @@ struct CourseSelectView: View {
             .sorted { $0.lastPlayedDate > $1.lastPlayedDate }
             .compactMap { record -> (entry: CourseEntry, course: Course, record: CourseRecord)? in
                 guard
-                    let entry = CourseCollection.entry(forResource: record.courseResource),
+                    let entry = CourseCatalogue.entry(forResource: record.courseResource),
                     let course = allCourses[record.courseResource]
                 else { return nil }
                 return (entry: entry, course: course, record: record)
@@ -84,11 +84,11 @@ struct CourseSelectView: View {
                                 .top,
                                 latestSavedCourseSession == nil && latestCourseRecord == nil ? 0 : 8
                             )
-                        ForEach(CourseCollection.catalogue) { group in
+                        ForEach(CourseCatalogue.categories) { category in
                             Button {
-                                path.append(.group(group))
+                                path.append(.category(category))
                             } label: {
-                                groupRow(group)
+                                categoryRow(category)
                             }
                             .buttonStyle(.plain)
                         }
@@ -104,11 +104,9 @@ struct CourseSelectView: View {
             .pickerBackground()
             .navigationDestination(for: CourseSelectDestination.self) { destination in
                 switch destination {
-                case .group(let group):
-                    GroupDetailView(group: group)
-                case .pack(let pack):
-                    PackDetailView(
-                        pack: pack,
+                case .category(let category):
+                    CategoryDetailView(
+                        category: category,
                         allCourses: allCourses,
                         hasUnlockedEverything: entitlements.hasUnlockedEverything,
                         records: recordsByResource,
@@ -182,15 +180,27 @@ struct CourseSelectView: View {
     }
 
     private func sectionHeader(_ title: String) -> some View {
-        Text(title)
-            .font(.caption.weight(.semibold))
-            .textCase(.uppercase)
-            .foregroundStyle(.white.opacity(0.7))
-            .padding(.horizontal, 2)
+        CourseSectionHeader(title: title)
     }
 
-    private func groupRow(_ group: CourseCatalogueGroup) -> some View {
-        browseRow(title: group.title, subtitle: group.subtitle, symbol: group.symbol)
+    /// Category card. Until everything is unlocked, a category with locked courses shows a
+    /// lock, and one that mixes free and locked courses names its free courses up front so
+    /// the player knows what they can play before tapping in.
+    private func categoryRow(_ category: CourseCategory) -> some View {
+        let courses = category.courses
+        let lockedCount =
+            entitlements.hasUnlockedEverything ? 0 : courses.filter(\.isPremium).count
+        let freeTitles = courses.filter { !$0.isPremium }.map(\.title)
+        let subtitle =
+            lockedCount > 0 && !freeTitles.isEmpty
+            ? "\(freeTitles.formatted(.list(type: .and))) free · \(lockedCount) more"
+            : category.subtitle
+        return browseRow(
+            title: category.title,
+            subtitle: subtitle,
+            symbol: category.symbol,
+            showsLock: lockedCount > 0
+        )
     }
 
     private func continueRow(
@@ -288,6 +298,7 @@ struct CourseSelectView: View {
         title: String,
         subtitle: String,
         symbol: String,
+        showsLock: Bool = false,
         showsChevron: Bool = true,
         appliesBackground: Bool = true
     ) -> some View {
@@ -301,6 +312,9 @@ struct CourseSelectView: View {
                     .lineLimit(2)
             }
             Spacer()
+            if showsLock {
+                Image(systemName: "lock.fill").foregroundStyle(.tertiary)
+            }
             if showsChevron {
                 Image(systemName: "chevron.right").foregroundStyle(.tertiary)
             }
@@ -350,8 +364,7 @@ struct CourseSelectView: View {
 }
 
 enum CourseSelectDestination: Hashable {
-    case group(CourseCatalogueGroup)
-    case pack(CourseCollection)
+    case category(CourseCategory)
 }
 
 /// Identifies the course whose route is being edited, for `sheet(item:)` presentation.
