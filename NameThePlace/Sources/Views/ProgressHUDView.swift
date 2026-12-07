@@ -21,6 +21,9 @@ struct ProgressHUDView: View {
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
             }
+            // Always size the row to its content: when a count gains a digit mid-animation,
+            // SwiftUI can otherwise lay the text out at its old width and truncate it to "…".
+            .fixedSize()
             ProgressView(value: Double(correctCount + missedCount), total: Double(totalCount))
                 .tint(.correctGreen)
                 .frame(width: 130)
@@ -30,6 +33,13 @@ struct ProgressHUDView: View {
         .padding(.vertical, 8)
         .background(.regularMaterial, in: Capsule())
         .shadow(color: .black.opacity(0.12), radius: 10, x: 0, y: 3)
+        // The HUD shares the top edge with the close and location buttons, so cap its text
+        // size to keep the fixed-size row from overflowing between them. Long-pressing shows
+        // the readout at full size in the Large Content Viewer instead.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .accessibilityShowsLargeContentViewer {
+            Text("\(correctCount) correct, \(missedCount) missed, \(questionNumber) of \(totalCount)")
+        }
     }
 
     private func scoreChip(count: Int, icon: String, color: Color) -> some View {
@@ -42,4 +52,15 @@ struct ProgressHUDView: View {
         .padding(.vertical, 3)
         .background(color.opacity(0.12), in: Capsule())
     }
+}
+
+#Preview("Text sizes", traits: .sizeThatFitsLayout) {
+    VStack(spacing: 16) {
+        ForEach([DynamicTypeSize.large, .xxxLarge, .accessibility1, .accessibility5], id: \.self) { size in
+            // Widest realistic readout: the largest course (Africa) has 55 places.
+            ProgressHUDView(questionNumber: 55, totalCount: 55, correctCount: 28, missedCount: 27)
+                .dynamicTypeSize(size)
+        }
+    }
+    .padding()
 }
