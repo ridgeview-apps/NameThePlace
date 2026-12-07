@@ -80,3 +80,11 @@ Supported regions are `europe`, `north-america`, `asia`, `africa`, `south-americ
 - Avoid Combine; prefer Swift concurrency and `@Observable`.
 - Run `xcrun swift-format format --in-place <file>` on edited Swift files before committing.
 - See `AGENTS.md` and `docs/name-the-place-design-doc.md` before changing renderer behavior or data-generation logic.
+
+## Acknowledgements
+
+Map and place data is derived from [Natural Earth](https://www.naturalearthdata.com), which is in the public domain.
+
+## License
+
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).

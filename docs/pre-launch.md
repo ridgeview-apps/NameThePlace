@@ -64,11 +64,11 @@ Everything still to do before the first App Store release. Tick items off as the
 
 ## Before making the repo public
 
-- [ ] Add a LICENSE (Tube Service has one)
-- [ ] Natural Earth credit in the README (public domain, but credit is expected)
-- [ ] Re-scan history for secrets just before switching (clean as of 2026-12-07: no keys, certs or tokens; one author email)
-- [ ] CI secrets only via GitHub secrets (never in xcconfigs, workflows or fastlane files); no secrets exposed to workflows triggered by forks or PRs
-- [ ] Review AGENTS.md, docs/ and the design doc for anything that shouldn't be public (pricing ideas, internal notes)
+- [x] Add a LICENSE (Tube Service has one)
+- [x] Natural Earth credit in the README (public domain, but credit is expected)
+- [x] Re-scan history for secrets just before switching (clean on 2026-12-07: no keys, certs or tokens; the author email is already public on Tube Service)
+- [x] CI secrets only via GitHub secrets (never in xcconfigs, workflows or fastlane files); no secrets exposed to workflows triggered by forks or PRs
+- [x] Review AGENTS.md, docs/ and the design doc for anything that shouldn't be public (pricing ideas, internal notes)
 - [ ] App Store Connect review notes and any test account details stay out of the repo
 
 ## Docs
