@@ -1,0 +1,66 @@
+# Pre-launch checklist
+
+Everything still to do before the first App Store release. Tick items off as they're done and add new ones as they come up.
+
+## Code
+
+- [ ] Folder restructure to mirror Tube Service (App / Models / Engine / DataStores / Rendering / PresentationViews / Screens)
+- [ ] Data stores: `AppDataStore` owning `PurchaseStore`, `ProgressStore`, feature flags and `GameStore`
+- [ ] Break up `RootView` into `GameScreen` + `GameStore` + small presentation views
+- [ ] "Bypass Paywall" feature flag, only honoured on TestFlight / Xcode installs
+- [ ] Decide the minimum iOS version: the app targets 18.6 (with iOS 26 fallbacks), the project and tests 26.5
+- [ ] Natural Earth credit in an acknowledgements / about screen
+- [ ] Decide whether flag rendering on visited labels (design doc §18) blocks launch
+- [ ] Decide whether localization (design doc §19) blocks launch
+- [ ] ±180° pan gap on the map
+- [ ] Confirm the debug-only palette menu and the 10-tap Feature Flags screen behave as intended in Release
+- [ ] Zero build warnings (app and tests)
+
+## CI and builds
+
+- [ ] xcconfigs: Base / Debug / Release + CI Beta / Prod, with `MAIN_TARGET_*` overrides
+- [ ] Beta app: `.beta` bundle ID and `AppIconBeta`
+- [ ] fastlane (Beta, App Store, release lanes) ported from Tube Service
+- [ ] GitHub workflows: branch checks, Beta, App Store, start release, check secret
+- [ ] Add the repo to the org-level App Store Connect and match secrets
+- [ ] First Beta build on TestFlight
+- [ ] Screenshots workflow (needs UI tests), or capture v1 screenshots manually
+
+## App Store Connect
+
+- [ ] Create the app records: main and Beta
+- [ ] In-app purchase `unlock_everything` in both apps (the Beta app needs its own product ID, as products belong to one app)
+- [ ] Price, plus localised display name and description for English (UK) as well as English (US)
+- [ ] Join the App Store Small Business Program
+- [ ] StoreKit config: fill in `policyURL`
+- [ ] App Privacy nutrition label (likely "Data Not Collected")
+- [ ] Age rating (incl. the 2025 questions), uploaded via `rating_config.json`
+- [ ] Privacy policy URL and support URL
+
+## Content and metadata
+
+- [ ] Name, subtitle, keywords, description, promo text
+- [ ] Release notes for 1.0 (`•` bullets, full stops, no "What's new" heading)
+- [ ] App icon final check
+
+## QA
+
+- [ ] VoiceOver audit
+- [ ] Dynamic Type audit
+- [ ] Contrast check on the Vintage Atlas theme
+- [ ] Full play-through of every course on a device
+- [ ] Purchase, restore and bypass checked on TestFlight
+
+## Before making the repo public
+
+- [ ] Add a LICENSE (Tube Service has one)
+- [ ] Natural Earth credit in the README (public domain, but credit is expected)
+- [ ] Re-scan history for secrets just before switching (clean as of 2026-12-07: no keys, certs or tokens; one author email)
+- [ ] CI secrets only via GitHub secrets (never in xcconfigs, workflows or fastlane files); no secrets exposed to workflows triggered by forks or PRs
+- [ ] Review AGENTS.md, docs/ and the design doc for anything that shouldn't be public (pricing ideas, internal notes)
+- [ ] App Store Connect review notes and any test account details stay out of the repo
+
+## Docs
+
+- [ ] AGENTS.md architecture section updated after the restructure
+- [ ] README rewritten to the shared structure (Screenshots, Getting Started, Architecture, Tests, Config, fastlane, CI and releases)
