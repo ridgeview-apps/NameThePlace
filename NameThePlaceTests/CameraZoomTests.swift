@@ -3,6 +3,7 @@ import Testing
 
 @testable import NameThePlace
 
+@MainActor
 struct CameraZoomTests {
 
     private let viewport = CGSize(width: 400, height: 800)
