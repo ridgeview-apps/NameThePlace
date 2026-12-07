@@ -33,6 +33,8 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] fastlane (Beta, App Store, release lanes) ported from Tube Service
 - [ ] GitHub workflows: branch checks, Beta, App Store, start release, check secret
 - [ ] Add the repo to the org-level App Store Connect and match secrets
+- [ ] Create the `app-store` GitHub environment with required reviewers (it gates Submit for review and Publish)
+- [ ] Create the "Beta Testers" external TestFlight group in the main app (the App Store workflow distributes release builds to it)
 - [ ] First Beta build on TestFlight
 - [ ] Screenshots workflow (needs UI tests), or capture v1 screenshots manually
 
