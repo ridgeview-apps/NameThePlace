@@ -292,7 +292,7 @@ SwiftData persistence is implemented for course records and unfinished sessions.
 
 **Built:**
 - `CourseRecord`, keyed by course resource name, stores best score, last-played date, and last playback mode. `CourseCompleteView` / `RootView` update it when a session finishes; `CourseSelectView` uses it for course rows and `Play Again`.
-- `SavedCourseSession`, keyed by course resource name, stores unfinished progress: playback mode, resolved play order, current node index, correct IDs, missed IDs, and update date. Leaving a course saves progress; finishing deletes the saved session. `Continue` resumes from the saved play order and node.
+- `SavedCourseSession`, keyed by course resource name, stores unfinished progress: playback mode, resolved play order, current node index, correct IDs, missed IDs, and update date. Leaving a course saves progress; finishing deletes the saved session. Only one unfinished game is kept — saving progress in one course deletes any other course's saved session, so discarding `Continue` leaves nothing behind. `Continue` resumes from the saved play order and node; its menu can also start over in any playback mode.
 
 **Open questions before implementing:**
 - Best score only, or full history? Full history enables progress graphs but complicates the model; best-only is sufficient for now.

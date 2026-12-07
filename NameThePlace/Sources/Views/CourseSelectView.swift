@@ -8,7 +8,7 @@ struct CourseSelectView: View {
     let entitlements: EntitlementStore
     let onSelect: (String, PlaybackMode) -> Void
     let onResume: (SavedCourseSession) -> Void
-    let onStartOver: (SavedCourseSession) -> Void
+    let onStartOver: (SavedCourseSession, PlaybackMode) -> Void
     let onDiscardProgress: (SavedCourseSession) -> Void
 
     @State private var path: [CourseSelectDestination] = []
@@ -23,6 +23,8 @@ struct CourseSelectView: View {
         Dictionary(uniqueKeysWithValues: records.map { ($0.courseResource, $0) })
     }
 
+    /// The single unfinished game (see `RootView.saveSessionProgress`); sorting by recency
+    /// only guards against a stale extra row.
     private var latestSavedCourseSession:
         (
             entry: CourseEntry, course: Course, savedSession: SavedCourseSession
@@ -217,10 +219,37 @@ struct CourseSelectView: View {
                 } label: {
                     Label("Continue", systemImage: "play.fill")
                 }
-                Button {
-                    startOverSavedSession(entry: entry, course: course, savedSession: savedSession)
-                } label: {
-                    Label("Start over", systemImage: "arrow.counterclockwise")
+                Section("Start over") {
+                    Button {
+                        startOverSavedSession(
+                            entry: entry,
+                            course: course,
+                            savedSession: savedSession,
+                            playback: .inOrder
+                        )
+                    } label: {
+                        Label("Play in order", systemImage: "play.fill")
+                    }
+                    Button {
+                        startOverSavedSession(
+                            entry: entry,
+                            course: course,
+                            savedSession: savedSession,
+                            playback: .reverseOrder
+                        )
+                    } label: {
+                        Label("Play in reverse", systemImage: "backward.fill")
+                    }
+                    Button {
+                        startOverSavedSession(
+                            entry: entry,
+                            course: course,
+                            savedSession: savedSession,
+                            playback: .random
+                        )
+                    } label: {
+                        Label("Shuffle", systemImage: "shuffle")
+                    }
                 }
                 Divider()
                 Button(role: .destructive) {
@@ -347,12 +376,13 @@ struct CourseSelectView: View {
     private func startOverSavedSession(
         entry: CourseEntry,
         course: Course,
-        savedSession: SavedCourseSession
+        savedSession: SavedCourseSession,
+        playback: PlaybackMode
     ) {
         if entry.isPremium && !entitlements.hasUnlockedEverything {
             lockedCourse = LockedCourse(course: course)
         } else {
-            onStartOver(savedSession)
+            onStartOver(savedSession, playback)
         }
     }
 }

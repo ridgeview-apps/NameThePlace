@@ -116,14 +116,14 @@ struct RootView: View {
                         selectedCourseResource = savedSession.courseResource
                         Task { await loadAndResume(savedSession) }
                     },
-                    onStartOver: { savedSession in
+                    onStartOver: { savedSession, playback in
                         showCourseSelect = false
                         selectedCourseResource = savedSession.courseResource
                         deleteSavedSession(for: savedSession.courseResource)
                         Task {
                             await loadAndStart(
                                 courseResource: savedSession.courseResource,
-                                playback: savedSession.playbackMode
+                                playback: playback
                             )
                         }
                     },
@@ -390,6 +390,18 @@ struct RootView: View {
                     updatedAt: .now
                 )
             )
+        }
+        deleteSavedSessions(except: resource)
+    }
+
+    /// Only one unfinished game is kept: saving progress in one course drops any other
+    /// course's saved session, so discarding the Continue row never surfaces an older game.
+    private func deleteSavedSessions(except resource: String) {
+        let descriptor = FetchDescriptor<SavedCourseSession>(
+            predicate: #Predicate<SavedCourseSession> { $0.courseResource != resource }
+        )
+        for savedSession in (try? modelContext.fetch(descriptor)) ?? [] {
+            modelContext.delete(savedSession)
         }
     }
 
