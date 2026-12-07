@@ -63,7 +63,7 @@ Active areas of development: flag rendering on visited labels (data model ready,
 
 ## Rendering performance (read before touching the map)
 
-**Be extremely cautious with any change to `Sources/Rendering/` — map/drawing changes repeatedly introduce panning/flight jitter that is invisible in a static screenshot and only shows when you actually pan and zoom.** The renderer is a hand-rolled `Canvas`; there is no MapKit doing this work for you.
+**Be extremely cautious with any change to `Rendering/` — map/drawing changes repeatedly introduce panning/flight jitter that is invisible in a static screenshot and only shows when you actually pan and zoom.** The renderer is a hand-rolled `Canvas`; there is no MapKit doing this work for you.
 
 The core fact: `MapView.body` reads observable `camera` properties, and the flight/gesture loops in `CameraState` mutate them roughly per frame, so **the entire Canvas redraws every frame** during any camera motion. Every draw pass, every polygon, every vertex runs 60×/sec, and each vertex reprojection is a `log`/`tan` (Web Mercator). This makes the map uniquely sensitive: work that is trivial once becomes a hotspot when it runs per-frame-per-vertex.
 
@@ -130,11 +130,13 @@ When changing a `labelAnchor`, verify the point is **on-land** (point-in-polygon
 
 ## Project structure
 
-- `Sources/Engine/` — domain-agnostic game engine: course/node progression, question generation, distractor selection, scoring, state machine (design doc §8). Must not import anything Canvas/rendering-specific — this layer is meant to be reusable for future non-geography "Name the ___" games (design doc §3, §13).
-- `Sources/Rendering/` — the map renderer: Canvas drawing, projection math, camera model (design doc §6), hit-testing, map state/trail visualization (design doc §7).
-- `Sources/Models/` — `Place`, `Course`, `Node` and related data structures (design doc §5).
-- `Sources/Data/` — bundled place/course data and the loader that parses it into `Place`/`Course` at launch.
-- `Sources/Views/` — SwiftUI views, including the question panel (design doc §11).
+- `App/` — the app entry point.
+- `Models/` — `Place`, `Course`, `Node` and related data structures (design doc §5).
+- `Engine/` — domain-agnostic game engine: course/node progression, question generation, distractor selection, scoring, state machine (design doc §8). Must not import anything Canvas/rendering-specific — this layer is meant to be reusable for future non-geography "Name the ___" games (design doc §3, §13).
+- `DataStores/` — the loader that parses bundled place/course data into `Place`/`Course` at launch, and the purchase/entitlement store.
+- `Rendering/` — the map renderer: Canvas drawing, projection math, geometry simplification, camera model (design doc §6), hit-testing, map state/trail visualization (design doc §7).
+- `PresentationViews/` — "dumb", previewable SwiftUI views, including the question panel (design doc §11) and shared styling.
+- `Screens/` — stateful top-level SwiftUI screens that compose the presentation views.
 - `Resources/` — bundled Natural Earth-derived assets, course JSON files.
 - `Tests/` — unit tests.
 

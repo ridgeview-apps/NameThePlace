@@ -23,11 +23,13 @@ The current game focuses on countries, capitals, and selected subnational course
 
 ## Project Structure
 
-- `NameThePlace/Sources/Engine/` - domain-agnostic game flow, scoring, questions, and route progression
-- `NameThePlace/Sources/Rendering/` - custom map renderer, projection, camera, and visual states
-- `NameThePlace/Sources/Models/` - course, node, place, route, and persistence models
-- `NameThePlace/Sources/Data/` - bundled data loading
-- `NameThePlace/Sources/Views/` - SwiftUI screens and gameplay UI
+- `NameThePlace/App/` - app entry point
+- `NameThePlace/Models/` - course, node, place, route, and persistence models
+- `NameThePlace/Engine/` - domain-agnostic game flow, scoring, questions, and route progression
+- `NameThePlace/DataStores/` - bundled data loading and purchase state
+- `NameThePlace/Rendering/` - custom map renderer, projection, camera, and visual states
+- `NameThePlace/PresentationViews/` - reusable gameplay and course-select UI
+- `NameThePlace/Screens/` - top-level SwiftUI screens
 - `NameThePlace/Resources/` - bundled course JSON, GeoJSON, basemap data, and assets
 - `NameThePlaceTests/` - unit tests
 - `Scripts/python/` - deterministic data generators and verification tools
