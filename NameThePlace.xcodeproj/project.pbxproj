@@ -25,17 +25,6 @@
 		31FA70263024DBBA002AFD31 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		31195F7C300E591300058090 /* Exceptions for "docs" folder in "NameThePlace" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				CLAUDE.md,
-				"name-the-place-design-doc.md",
-			);
-			target = 31195F5F300E57D300058090 /* NameThePlace */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		3103714B3020E26F00DAA124 /* Config */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
@@ -44,9 +33,6 @@
 		};
 		31195F79300E58EF00058090 /* docs */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				31195F7C300E591300058090 /* Exceptions for "docs" folder in "NameThePlace" target */,
-			);
 			path = docs;
 			sourceTree = "<group>";
 		};
@@ -121,7 +107,6 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				31195F79300E58EF00058090 /* docs */,
 				312DF4F73013B71800731923 /* NameThePlace */,
 			);
 			name = NameThePlace;
