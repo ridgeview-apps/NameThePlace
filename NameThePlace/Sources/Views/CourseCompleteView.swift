@@ -8,9 +8,45 @@ struct CourseCompleteView: View {
     let onReplay: () -> Void
     let onChooseCourse: () -> Void
 
+    /// Swiping the sheet down collapses it to this strip instead of dismissing it, so the
+    /// finished map never sits on screen without a visible way to play on.
+    private static let collapsedDetent = PresentationDetent.height(150)
+
+    @State private var detent: PresentationDetent = .medium
+
     private var isPerfect: Bool { correctCount == totalCount }
 
     var body: some View {
+        Group {
+            if detent == Self.collapsedDetent {
+                collapsedContent
+            } else {
+                expandedContent
+            }
+        }
+        .presentationDetents([Self.collapsedDetent, .medium, .large], selection: $detent)
+        .presentationDragIndicator(.visible)
+        .presentationBackgroundInteraction(.enabled(upThrough: Self.collapsedDetent))
+        .interactiveDismissDisabled()
+    }
+
+    /// Score and both CTAs on their own, leaving the map behind free to pan and zoom.
+    private var collapsedContent: some View {
+        VStack(spacing: 12) {
+            Text(isPerfect ? "Perfect Score!" : "\(correctCount) / \(totalCount) correct")
+                .font(.system(.headline, design: .rounded))
+                .foregroundStyle(isPerfect ? Color.green : Color.primary)
+            HStack(spacing: 12) {
+                playAgainButton
+                chooseCourseButton
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 20)
+        .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    private var expandedContent: some View {
         // Fixed compact header + fixed footer, with only the review list scrolling
         // between them. This keeps the score and the CTAs visible at the .medium
         // detent no matter how many answers there are to review.
@@ -77,21 +113,29 @@ struct CourseCompleteView: View {
 
     private var footer: some View {
         VStack(spacing: 10) {
-            Button(action: onReplay) {
-                Text("Play Again").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            Button(action: onChooseCourse) {
-                Text("Choose Course").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
+            playAgainButton
+            chooseCourseButton
         }
         .padding(.horizontal, 24)
         .padding(.top, 12)
         .padding(.bottom, 24)
         .background(.bar)
         .overlay(alignment: .top) { Divider() }
+    }
+
+    private var playAgainButton: some View {
+        Button(action: onReplay) {
+            Text("Play Again").frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+    }
+
+    private var chooseCourseButton: some View {
+        Button(action: onChooseCourse) {
+            Text("Choose Course").frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.large)
     }
 }

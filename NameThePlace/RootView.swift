@@ -27,8 +27,8 @@ struct RootView: View {
     @State private var showCourseSelect = true
     @State private var allCourses: [String: Course] = [:]
     @State private var showQuitConfirmation = false
+    /// Set when a course finishes. The completion sheet is presented whenever this is non-nil.
     @State private var completionData: CompletionData? = nil
-    @State private var showCompletionSheet = false
     @AppStorage("featureFlag.fastPlay") private var fastPlay = false
     @AppStorage("featureFlag.mapTheme") private var mapThemeID: MapThemeID = .classic
 
@@ -57,12 +57,6 @@ struct RootView: View {
                 theme: mapTheme
             )
             .ignoresSafeArea()
-
-            if let data = completionData, !showCompletionSheet {
-                completionScoreChip(data: data)
-                    .padding(.bottom, 12)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
 
             if let session, isPanelVisible(session.state), let question = session.currentQuestion {
                 QuestionPanelView(question: question) { placeId in session.submitAnswer(placeId) }
@@ -133,7 +127,7 @@ struct RootView: View {
                     }
                 )
             }
-            .sheet(isPresented: $showCompletionSheet) {
+            .sheet(isPresented: isCompletionSheetPresented) {
                 if let data = completionData {
                     CourseCompleteView(
                         courseTitle: data.courseTitle,
@@ -141,18 +135,14 @@ struct RootView: View {
                         totalCount: data.totalCount,
                         missedEntries: data.missedEntries,
                         onReplay: {
-                            showCompletionSheet = false
                             completionData = nil
                             session?.restart()
                         },
                         onChooseCourse: {
-                            showCompletionSheet = false
                             completionData = nil
                             returnToCourseSelect()
                         }
                     )
-                    .presentationDetents([.medium, .large])
-                    .presentationDragIndicator(.visible)
                 }
             }
             // Tint every control (including the presented course-select and completion screens
@@ -333,8 +323,6 @@ struct RootView: View {
                     missedEntries: session.missedPlaceEntries
                 )
                 completionData = data
-                // Open expanded when there's a list to review so it's visible without scrolling.
-                showCompletionSheet = true
             }
         default: break
         }
@@ -510,7 +498,6 @@ struct RootView: View {
         session = nil
         selectedCourseResource = nil
         completionData = nil
-        showCompletionSheet = false
         showCourseSelect = true
     }
 
@@ -519,7 +506,6 @@ struct RootView: View {
         session = nil
         selectedCourseResource = nil
         completionData = nil
-        showCompletionSheet = false
         showCourseSelect = true
     }
 
@@ -566,34 +552,17 @@ struct RootView: View {
         let correctCount: Int
         let totalCount: Int
         let missedEntries: [(name: String, flagEmoji: String?)]
-        var isPerfect: Bool { correctCount == totalCount }
     }
 
-    @ViewBuilder private func completionScoreChip(data: CompletionData) -> some View {
-        Button {
-            showCompletionSheet = true
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: data.isPerfect ? "star.fill" : "checkmark.circle.fill")
-                    .foregroundStyle(data.isPerfect ? Color.yellow : Color.correctGreen)
-                Text(
-                    data.isPerfect
-                        ? "Perfect score!"
-                        : "\(data.correctCount) / \(data.totalCount) correct"
-                )
-                .font(.subheadline.bold())
-                .foregroundStyle(.primary)
-                Spacer()
-                Label("Results", systemImage: "chevron.up")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+    /// The sheet can't be swiped away (it collapses instead), so it only closes when
+    /// Play Again or Choose Course clears `completionData`.
+    private var isCompletionSheetPresented: Binding<Bool> {
+        Binding(
+            get: { completionData != nil },
+            set: { isPresented in
+                if !isPresented { completionData = nil }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 14)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
-            .padding(.horizontal, 16)
-        }
-        .buttonStyle(.plain)
+        )
     }
 }
 
