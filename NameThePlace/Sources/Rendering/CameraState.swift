@@ -116,7 +116,7 @@ import Observation
             height: visibleHeight * (1.0 - 2.0 * paddingFraction)
         )
         let frameScale = max(
-            minZoomScale,
+            worldWidthFloor,
             min(available.width / worldRect.width, available.height / worldRect.height)
         )
 
@@ -414,8 +414,18 @@ import Observation
 
     // MARK: - Zoom bounds
 
-    // At minZoomScale the world is half the viewport width — a loose continental overview.
-    private var minZoomScale: Double { viewportSize.width > 0 ? viewportSize.width * 0.5 : 200.0 }
+    /// Keeps one world width wider than the viewport. Course overlays draw at the longitude
+    /// copy nearest the camera center, and that copy switches when the center passes 180°
+    /// from a place; with the world wider than the screen, the switch always happens
+    /// off screen instead of making a country jump across the map.
+    private var worldWidthFloor: Double { viewportSize.width > 0 ? viewportSize.width * 1.25 : 500.0 }
+
+    /// Course-derived manual zoom-out floor, set at course load to a little below the
+    /// course overview so players can't pinch out into empty ocean. Applies to gestures
+    /// only, so a previous course's floor never clamps the next course's opening frame.
+    var minContentZoom: Double = 0
+
+    private var minZoomScale: Double { max(worldWidthFloor, minContentZoom) }
 
     // Tracks the zoom scale from the last programmatic framing so gesture zoom-in
     // can reach back to wherever the camera was scripted to go (e.g. Vatican at ~350 000).

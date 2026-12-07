@@ -441,6 +441,8 @@ struct RootView: View {
                 .flatMap { try? PlaceLoader.borderPaths(fromResource: $0) } ?? []
             camera.maxContentZoom = contentZoomCeiling(for: course, places: placesById)
             camera.frame(overviewBBox, paddingFraction: 0.05)
+            // Let players pinch out a little past the course overview, but no further.
+            camera.minContentZoom = camera.zoomScale * 0.75
             let newSession = CourseSession(
                 course: course,
                 places: placesById,
@@ -466,6 +468,7 @@ struct RootView: View {
                 .flatMap { try? PlaceLoader.borderPaths(fromResource: $0) } ?? []
             camera.maxContentZoom = contentZoomCeiling(for: course, places: placesById)
             camera.frame(overviewBBox, paddingFraction: 0.05)
+            camera.minContentZoom = camera.zoomScale * 0.75
             session = CourseSession(
                 course: course,
                 places: placesById,

@@ -117,4 +117,33 @@ struct AntimeridianTests {
         #expect(longitude < -178.0)
     }
 
+    @Test func tightenedLongitudesWrapAleutianStyleBox() {
+        // Naive min/max of Alaska: the Aleutians reach past 180° to 172.5°E.
+        let naive = BoundingBox(
+            minLatitude: 51.2,
+            maxLatitude: 71.4,
+            minLongitude: -179.1,
+            maxLongitude: 179.8
+        )
+
+        let tightened = naive.tightenedLongitudes(covering: [172.5, 179.8, -179.1, -165.0, -130.0])
+
+        #expect(tightened.crossesAntimeridian)
+        #expect(tightened.minLongitude == 172.5)
+        #expect(tightened.maxLongitude == -130.0)
+        #expect(tightened.longitudeSpan < 60)
+        #expect(tightened.minLatitude == naive.minLatitude)
+        #expect(tightened.maxLatitude == naive.maxLatitude)
+    }
+
+    @Test func tightenedLongitudesKeepPlainBoxWhenNarrowest() {
+        let box = BoundingBox(minLatitude: 0, maxLatitude: 10, minLongitude: -60, maxLongitude: 80)
+
+        let tightened = box.tightenedLongitudes(covering: [-60, -10, 30, 80])
+
+        #expect(!tightened.crossesAntimeridian)
+        #expect(tightened.minLongitude == -60)
+        #expect(tightened.maxLongitude == 80)
+    }
+
 }

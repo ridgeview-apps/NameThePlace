@@ -74,12 +74,18 @@ private struct GeoJSONFeature: Decodable {
             longitude: properties.centroid[0]
         )
         // GeoJSON bbox convention: [minLon, minLat, maxLon, maxLat]
-        let bbox = BoundingBox(
+        var bbox = BoundingBox(
             minLatitude: properties.bbox[1],
             maxLatitude: properties.bbox[3],
             minLongitude: properties.bbox[0],
             maxLongitude: properties.bbox[2]
         )
+        // A box over 180° wide is almost always a naive min/max of geometry that straddles
+        // the antimeridian (e.g. Alaska's Aleutians). Recompute it as a wrapped box so
+        // course overviews don't frame the whole world.
+        if bbox.longitudeSpan > 180, let polygons = geometry?.polygons {
+            bbox = bbox.tightenedLongitudes(covering: polygons.flatMap { $0.exterior.map(\.longitude) })
+        }
         let kind = PlaceKind(rawValue: properties.kind) ?? .country
         let tiered = TieredGeometry.tiered(from: geometry?.polygons)
         let labelAnchor: Coordinate?

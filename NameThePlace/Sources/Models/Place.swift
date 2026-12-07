@@ -70,6 +70,31 @@ struct BoundingBox: Hashable, Codable, Sendable {
         )
     }
 
+    /// Returns this box with its longitude range recomputed as the narrowest interval
+    /// covering `longitudes`, wrapping across the antimeridian when that is shorter.
+    /// Repairs naive min/max boxes such as Alaska's, whose Aleutian Islands straddle 180°
+    /// and otherwise produce a box spanning almost the whole globe.
+    func tightenedLongitudes(covering longitudes: [Double]) -> BoundingBox {
+        let sorted = longitudes.sorted()
+        guard let first = sorted.first, let last = sorted.last else { return self }
+        // The narrowest covering interval is the complement of the largest gap between
+        // neighbouring longitudes, counting the gap that wraps from `last` round to `first`.
+        var gapStart = last
+        var gapEnd = first + 360.0
+        for (west, east) in zip(sorted, sorted.dropFirst()) where east - west > gapEnd - gapStart {
+            gapStart = west
+            gapEnd = east
+        }
+        // The covering interval runs east from the gap's end to its start. If the largest
+        // gap is the wrap-around one, this is the plain (non-crossing) min/max box.
+        return BoundingBox(
+            minLatitude: minLatitude,
+            maxLatitude: maxLatitude,
+            minLongitude: gapEnd > 180.0 ? gapEnd - 360.0 : gapEnd,
+            maxLongitude: gapStart
+        )
+    }
+
     private var unwrappedLongitudeInterval: (start: Double, end: Double) {
         let start = Self.normalizeLongitude360(minLongitude)
         let end = Self.normalizeLongitude360(maxLongitude)
