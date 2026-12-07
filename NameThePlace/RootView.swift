@@ -51,6 +51,7 @@ struct RootView: View {
                 borderPaths: borderPaths,
                 camera: camera,
                 pulseStyle: mapPulseStyle,
+                travelMarker: mapTravelMarker,
                 showContextLabels: session?.showContextLabels ?? false,
                 answerFeedback: answerFeedback,
                 theme: mapTheme
@@ -174,6 +175,18 @@ struct RootView: View {
         case .mcqCapitalName: return .capital
         case .mcqStateName, .mcqRegionName: return .country
         case .mcqStateCapitalName, .mcqRegionCapitalName: return .capital
+        }
+    }
+
+    /// Not gated on the question panel like `mapPulseStyle`: travel happens while the panel is
+    /// hidden, and `currentNode` is already the destination by then.
+    private var mapTravelMarker: TravelMarkerStyle {
+        guard let questionType = session?.currentNode?.questionType else { return .airplane }
+        switch questionType {
+        case .mcqCountryName, .mcqCapitalName: return .airplane
+        case .mcqStateName, .mcqStateCapitalName, .mcqRegionName, .mcqRegionCapitalName,
+            .mcqCountyName, .mcqCouncilAreaName:
+            return .arrow
         }
     }
 

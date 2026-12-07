@@ -6,6 +6,36 @@ import SwiftUI
 /// - `none`: no pulse (during travel or when no question is active).
 enum MapPulseStyle { case country, capital, none }
 
+/// Controls which glyph rides the trail tip during node-to-node travel.
+/// Both glyphs are top-down silhouettes, so they stay correct when rotated to the heading.
+/// - `airplane`: country-scale courses, where hops cross continents.
+/// - `arrow`: subnational courses (states, provinces, counties), where a plane feels oversized.
+enum TravelMarkerStyle {
+    case airplane, arrow
+
+    var systemName: String {
+        switch self {
+        case .airplane: "airplane"
+        case .arrow: "location.north.fill"
+        }
+    }
+
+    /// Rotation that makes the glyph point east at a heading of zero, matching `atan2`.
+    var headingOffset: Angle {
+        switch self {
+        case .airplane: .zero
+        case .arrow: .degrees(90)
+        }
+    }
+
+    var pointSize: CGFloat {
+        switch self {
+        case .airplane: 20
+        case .arrow: 16
+        }
+    }
+}
+
 /// A committed answer surfaced to the map for the duration of the feedback window,
 /// used to drive the animated tick badge at the answered place.
 struct AnswerFeedback: Equatable {
@@ -28,6 +58,7 @@ struct MapView: View {
     var borderPaths: [[Coordinate]] = []
     var camera: CameraState
     var pulseStyle: MapPulseStyle
+    var travelMarker: TravelMarkerStyle
     var showContextLabels: Bool
     /// The just-committed answer, present only during the `.answered` feedback window.
     /// Drives the animated tick badge and suppresses the static current-place marker.
@@ -94,7 +125,8 @@ struct MapView: View {
                     camera: camera,
                     trailCentroids: trailCentroids,
                     progress: camera.travelPlaneProgress,
-                    routeProjection: routeProjection
+                    routeProjection: routeProjection,
+                    marker: travelMarker
                 )
                 .allowsHitTesting(false)
             }.overlay {
@@ -696,13 +728,15 @@ struct MapView: View {
     }
 }
 
-/// Airplane icon that rides the tip of the trail segment as it reveals during node-to-node travel.
+/// Travel icon (airplane or arrow, per `TravelMarkerStyle`) that rides the tip of the trail
+/// segment as it reveals during node-to-node travel.
 /// Fades and scales in after departure, then shrinks as it reaches the destination marker.
 private struct TravelPlane: View {
     let camera: CameraState
     let trailCentroids: [Coordinate]
     let progress: Double?
     let routeProjection: RouteProjectionContext?
+    let marker: TravelMarkerStyle
 
     var body: some View {
         if let progress, trailCentroids.count >= 2, progress >= 0, progress <= 1.0 {
@@ -713,11 +747,11 @@ private struct TravelPlane: View {
             let angle = travelAngle(from: from, to: to, progress: progress)
             let opacity = Self.planeOpacity(progress: progress)
             let scale = Self.planeScale(progress: progress)
-            Image(systemName: "airplane")
-                .font(.system(size: 20, weight: .medium))
+            Image(systemName: marker.systemName)
+                .font(.system(size: marker.pointSize, weight: .medium))
                 .foregroundStyle(.white)
                 .shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 1)
-                .rotationEffect(angle)
+                .rotationEffect(angle + marker.headingOffset)
                 .scaleEffect(scale)
                 .opacity(opacity)
                 .position(planePoint)
