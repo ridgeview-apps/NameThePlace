@@ -277,6 +277,18 @@
         }
       }
     },
+    "common.ok" : {
+      "comment" : "Button that closes an alert.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
     "course.complete.choose.course" : {
       "comment" : "Button on the course-finished sheet that opens the course picker.",
       "extractionState" : "manual",
@@ -589,6 +601,102 @@
         }
       }
     },
+    "full.version.feature.canadian.provinces.description" : {
+      "comment" : "Paywall list of what the Full Version includes: description of the Canada item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provinces and territories"
+          }
+        }
+      }
+    },
+    "full.version.feature.canadian.provinces.title" : {
+      "comment" : "Paywall list of what the Full Version includes: title of the Canada item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canadian provinces"
+          }
+        }
+      }
+    },
+    "full.version.feature.capitals.description" : {
+      "comment" : "Paywall list of what the Full Version includes: which capital courses it unlocks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asia, Africa, the Americas and Oceania, plus US state and Canadian capitals"
+          }
+        }
+      }
+    },
+    "full.version.feature.capitals.title" : {
+      "comment" : "Paywall list of what the Full Version includes: title of the capitals item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capitals worldwide"
+          }
+        }
+      }
+    },
+    "full.version.feature.uk.ireland.counties.description" : {
+      "comment" : "Paywall list of what the Full Version includes: description of the UK and Ireland item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English, Welsh and Irish counties, and Scottish council areas"
+          }
+        }
+      }
+    },
+    "full.version.feature.uk.ireland.counties.title" : {
+      "comment" : "Paywall list of what the Full Version includes: title of the UK and Ireland item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UK & Ireland counties"
+          }
+        }
+      }
+    },
+    "full.version.feature.us.states.description" : {
+      "comment" : "Paywall list of what the Full Version includes: description of the US states item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All 50 states"
+          }
+        }
+      }
+    },
+    "full.version.feature.us.states.title" : {
+      "comment" : "Paywall list of what the Full Version includes: title of the US states item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US states"
+          }
+        }
+      }
+    },
     "game.hud.accessibility.summary %lld %lld %lld %lld" : {
       "comment" : "Spoken and large-text version of the progress readout: %1$lld correct answers, %2$lld wrong answers, on question %3$lld of %4$lld.",
       "extractionState" : "manual",
@@ -669,6 +777,150 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Return to current place"
+          }
+        }
+      }
+    },
+    "paywall.alert.nothing.to.restore.message" : {
+      "comment" : "Alert message when Restore Purchases finds no earlier purchase. \"Full Version\" is the name of the in-app purchase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Full Version purchase was found for this Apple Account."
+          }
+        }
+      }
+    },
+    "paywall.alert.nothing.to.restore.title" : {
+      "comment" : "Alert title when Restore Purchases finds no earlier purchase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to Restore"
+          }
+        }
+      }
+    },
+    "paywall.alert.purchase.failed.title" : {
+      "comment" : "Alert title when buying the Full Version fails. The message is the system's error description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase Failed"
+          }
+        }
+      }
+    },
+    "paywall.alert.purchase.pending.message" : {
+      "comment" : "Alert message when a purchase needs approval first (e.g. Ask to Buy).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The courses unlock once the purchase is approved."
+          }
+        }
+      }
+    },
+    "paywall.alert.purchase.pending.title" : {
+      "comment" : "Alert title when a purchase needs approval first (e.g. Ask to Buy).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for Approval"
+          }
+        }
+      }
+    },
+    "paywall.alert.restore.failed.title" : {
+      "comment" : "Alert title when Restore Purchases fails. The message is the system's error description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Failed"
+          }
+        }
+      }
+    },
+    "paywall.buy.button %@" : {
+      "comment" : "Purchase button on the paywall. %@ is the price, formatted by the App Store (e.g. \"£2.99\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy Full Version – %@"
+          }
+        }
+      }
+    },
+    "paywall.one.off.purchase" : {
+      "comment" : "Note under the purchase button on the paywall.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One-off purchase. No subscription."
+          }
+        }
+      }
+    },
+    "paywall.product.unavailable" : {
+      "comment" : "Shown on the paywall in place of the purchase button when the App Store product can't be loaded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Full Version isn't available right now. Please try again later."
+          }
+        }
+      }
+    },
+    "paywall.restore.button" : {
+      "comment" : "Paywall button that restores an earlier purchase of the Full Version.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Purchases"
+          }
+        }
+      }
+    },
+    "paywall.subtitle %@" : {
+      "comment" : "Paywall text under the heading. %@ is the name of the locked course the player tapped (e.g. \"Asia Capitals\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is included in the Full Version. One purchase unlocks every course."
+          }
+        }
+      }
+    },
+    "paywall.title" : {
+      "comment" : "Paywall heading. \"Full Version\" is the name of the one-off in-app purchase that unlocks every course.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get the Full Version"
           }
         }
       }

@@ -43,26 +43,26 @@ struct FullVersionFeatures: View {
         Feature(
             id: "capitals",
             systemImage: "building.columns.fill",
-            title: "Capitals worldwide",
-            description: "Asia, Africa, the Americas and Oceania, plus US state and Canadian capitals"
+            title: .fullVersionFeatureCapitalsTitle,
+            description: .fullVersionFeatureCapitalsDescription
         ),
         Feature(
             id: "us-states",
             systemImage: "map.fill",
-            title: "US states",
-            description: "All 50 states"
+            title: .fullVersionFeatureUsStatesTitle,
+            description: .fullVersionFeatureUsStatesDescription
         ),
         Feature(
             id: "canadian-provinces",
             systemImage: "leaf.fill",
-            title: "Canadian provinces",
-            description: "Provinces and territories"
+            title: .fullVersionFeatureCanadianProvincesTitle,
+            description: .fullVersionFeatureCanadianProvincesDescription
         ),
         Feature(
             id: "uk-ireland-counties",
             systemImage: "globe.europe.africa.fill",
-            title: "UK & Ireland counties",
-            description: "English, Welsh and Irish counties, and Scottish council areas"
+            title: .fullVersionFeatureUkIrelandCountiesTitle,
+            description: .fullVersionFeatureUkIrelandCountiesDescription
         )
     ]
 }
