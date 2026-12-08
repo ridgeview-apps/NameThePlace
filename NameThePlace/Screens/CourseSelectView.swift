@@ -96,7 +96,7 @@ struct CourseSelectView: View {
         }
         .sheet(isPresented: $showFeatureFlags) { FeatureFlagsView() }
         .sheet(item: $lockedCourse) { lockedCourse in
-            UnlockEverythingPaywallView(courseTitle: lockedCourse.title)
+            FullVersionPaywallView(courseTitle: lockedCourse.title)
                 .presentationDetents([.large])
                 .presentationBackgroundInteraction(.disabled)
                 .presentationDragIndicator(.visible)
@@ -196,7 +196,9 @@ struct CourseSelectView: View {
                 } label: {
                     Label("Continue", systemImage: "play.fill")
                 }
-                Section("Start over") {
+                // A submenu rather than a section, so starting over doesn't read as another way
+                // to continue.
+                Menu {
                     Button {
                         startOverSavedSession(
                             entry: entry,
@@ -205,7 +207,7 @@ struct CourseSelectView: View {
                             playback: .inOrder
                         )
                     } label: {
-                        Label("Play in order", systemImage: "play.fill")
+                        Label("Play in order", systemImage: "forward.fill")
                     }
                     Button {
                         startOverSavedSession(
@@ -227,6 +229,8 @@ struct CourseSelectView: View {
                     } label: {
                         Label("Shuffle", systemImage: "shuffle")
                     }
+                } label: {
+                    Label("Start over", systemImage: "arrow.counterclockwise")
                 }
                 Divider()
                 Button(role: .destructive) {

@@ -20,13 +20,13 @@
       "internalID" : "8B7A3D2F",
       "localizations" : [
         {
-          "description" : "Unlock every premium route in Name the Place, including capital routes beyond Europe, US States, and US State Capitals.",
-          "displayName" : "Unlock All Courses",
+          "description" : "Every course: world capitals, US, Canada, UK & Ireland",
+          "displayName" : "Full Version",
           "locale" : "en_US"
         }
       ],
       "productID" : "com.ridgeviewapps.nametheplace.unlockeverything",
-      "referenceName" : "Unlock All Courses",
+      "referenceName" : "Full Version",
       "type" : "NonConsumable"
     }
   ],

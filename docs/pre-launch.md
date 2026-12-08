@@ -13,22 +13,23 @@ Everything still to do before the first App Store release. Tick items off as the
 - [ ] Natural Earth credit in an acknowledgements / about screen
 - [x] Flags on visited labels (design doc §18): already rendered as "🇫🇷 France" in `drawVisitedLabels`, despite §18 calling it deferred
 - [ ] Decide whether localization (design doc §19) blocks launch
+- [ ] String catalog: move all user-facing text into `Localizable.xcstrings` (English only for now), so adding a language later only needs translations. Decide between plain literal keys and generated symbol keys (Tube Service uses symbols, e.g. `Text(.tubeServicePlusTitle)`). Next chunk after the paywall revamp (Chunk 4c)
 - [ ] ±180° pan gap on the map
 - [ ] Confirm the debug-only palette menu and the 10-tap Feature Flags screen behave as intended in Release
 - [ ] Zero build warnings (app and tests)
 
 ### In-app purchase
 
-- [ ] Bug: the paywall stays open after buying (it only closes after Restore purchases). A purchase made in a StoreKit `ProductView` isn't reported through `Transaction.updates`, and nothing handles its result, so `hasUnlockedEverything` never changes. Fix with `.onInAppPurchaseCompletion` → `PurchaseStore.handlePurchaseResult`, as Tube Service's `TubeServicePlusView` does
-- [ ] Bring the purchase store and paywall behaviour in line with Tube Service (one-off purchase instead of a subscription): restore alerts, failure handling, restore link styling
-- [ ] Paywall revamp: copy, icons and layout (e.g. "US States and State Capitals" undersells the Canada and UK/Ireland packs, and "Capital routes beyond Europe" needs checking against the catalogue)
-- [ ] Call the purchase the "Full Version" everywhere: it's currently "Unlock Everything" (locked-row caption), "Unlock All Courses" (paywall title, button, StoreKit display name) and "unlock purchase" (restore message). Say "courses", not "routes"; list what's included (capitals worldwide, US states, Canadian provinces, UK & Ireland counties) in the paywall and the StoreKit / App Store Connect description; drop the "Future premium routes" promise. Keep the product IDs (App Store Connect can't rename them); optionally rename `UnlockEverythingPaywallView` / `hasUnlockedEverything` to match
+- [x] Bug: the paywall stays open after buying (it only closes after Restore purchases). A purchase made in a StoreKit `ProductView` isn't reported through `Transaction.updates`, and nothing handles its result, so `hasUnlockedEverything` never changes. Fix with `.onInAppPurchaseCompletion` → `PurchaseStore.handlePurchaseResult`, as Tube Service's `TubeServicePlusView` does
+- [x] Bring the purchase store and paywall behaviour in line with Tube Service (one-off purchase instead of a subscription): restore alerts, failure handling, restore link styling
+- [x] Paywall revamp: copy, icons and layout (e.g. "US States and State Capitals" undersells the Canada and UK/Ireland packs, and "Capital routes beyond Europe" needs checking against the catalogue)
+- [x] Call the purchase the "Full Version" everywhere: it's currently "Unlock Everything" (locked-row caption), "Unlock All Courses" (paywall title, button, StoreKit display name) and "unlock purchase" (restore message). Say "courses", not "routes"; list what's included (capitals worldwide, US states, Canadian provinces, UK & Ireland counties) in the paywall and the StoreKit / App Store Connect description; drop the "Future premium routes" promise. Keep the product IDs (App Store Connect can't rename them); optionally rename `UnlockEverythingPaywallView` / `hasUnlockedEverything` to match
 - [ ] Restore Purchases outside the paywall too (it's currently only reachable by tapping a locked course). Put it in the about screen, along with the Natural Earth credit, version and privacy/support links
 - [ ] After the paywall revamp, replace the in-app purchase review screenshot (in both apps) and the placeholder display name and description
 
 ### Course select
 
-- [ ] Continue row menu: "Continue" and "Play in order" both use `play.fill`, so they look the same at a glance. Change one or both icons and/or labels
+- [x] Continue row menu: "Continue" and "Play in order" both use `play.fill`, so they look the same at a glance. Change one or both icons and/or labels
 
 ### Game polish
 

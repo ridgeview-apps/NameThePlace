@@ -7,4 +7,4 @@ CODE_SIGN_STYLE = Manual
 DEVELOPMENT_TEAM = 3H5L23529U
 
 // App config / Info.plist values
-UNLOCK_EVERYTHING_PRODUCT_ID = com.ridgeviewapps.nametheplace.appstore.unlockeverything
+FULL_VERSION_PRODUCT_ID = com.ridgeviewapps.nametheplace.appstore.unlockeverything
