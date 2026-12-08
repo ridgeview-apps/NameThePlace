@@ -1,6 +1,54 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Accent" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Appearance" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Bypass Paywall" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Debug appearance" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Fast Play" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Feature Flags" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Gameplay" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Map Theme" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Overrides the current-place highlight and pin for comparison." : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Purchases" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Speeds up camera animations to 0.15× and shortens the answer-feedback pause to 150 ms." : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Unlocks every course without buying. Only works on TestFlight and Xcode installs." : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
     "catalogue.category.capitals.subtitle" : {
       "comment" : "Subtitle of the Capitals category card.",
       "extractionState" : "manual",
