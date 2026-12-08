@@ -10,7 +10,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [ ] "Bypass Paywall" feature flag, only honoured on TestFlight / Xcode installs
 - [ ] Decide the minimum iOS version: the app targets 18.6 (with iOS 26 fallbacks), the project and tests 26.5
 - [ ] Natural Earth credit in an acknowledgements / about screen
-- [ ] Decide whether flag rendering on visited labels (design doc §18) blocks launch
+- [x] Flags on visited labels (design doc §18): already rendered as "🇫🇷 France" in `drawVisitedLabels`, despite §18 calling it deferred
 - [ ] Decide whether localization (design doc §19) blocks launch
 - [ ] ±180° pan gap on the map
 - [ ] Confirm the debug-only palette menu and the 10-tap Feature Flags screen behave as intended in Release
@@ -27,6 +27,11 @@ Everything still to do before the first App Store release. Tick items off as the
 ### Course select
 
 - [ ] Continue row menu: "Continue" and "Play in order" both use `play.fill`, so they look the same at a glance. Change one or both icons and/or labels
+
+### Game polish
+
+- [x] Remove the lat/long grid (graticule) from the map
+- [ ] Enlarged label on arrival: after answering, show the place's label and flag at about 2× size, then shrink it to the normal 10pt as the camera flies to the next place (tied to flight progress). On the last answer, shrink it after a 2–3 s pause. Do this after chunk 5 (`GameStore` will own the just-answered place and flight progress)
 
 ## CI and builds
 
