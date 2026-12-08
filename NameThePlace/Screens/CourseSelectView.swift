@@ -196,7 +196,9 @@ struct CourseSelectView: View {
                 } label: {
                     Label("Continue", systemImage: "play.fill")
                 }
-                Section("Start over") {
+                // A submenu rather than a section, so starting over doesn't read as another way
+                // to continue.
+                Menu {
                     Button {
                         startOverSavedSession(
                             entry: entry,
@@ -227,6 +229,8 @@ struct CourseSelectView: View {
                     } label: {
                         Label("Shuffle", systemImage: "shuffle")
                     }
+                } label: {
+                    Label("Start over", systemImage: "arrow.counterclockwise")
                 }
                 Divider()
                 Button(role: .destructive) {
