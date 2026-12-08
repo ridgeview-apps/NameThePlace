@@ -22,7 +22,8 @@ struct NameThePlaceApp: App {
             // Unit tests run inside the app, so skip the game (StoreKit, map loading, saving)
             // while they're running.
             if ProcessInfo.isRunningUnitTests {
-                Text("Running unit tests…")
+                // Never seen by players, so kept out of the string catalog.
+                Text(verbatim: "Running unit tests…")
             } else {
                 GameScreen()
                     .appEnvironment(appData)

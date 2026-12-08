@@ -63,9 +63,9 @@ struct FullVersionPaywallView: View {
             }
 
             VStack(spacing: 8) {
-                Text("Get the Full Version")
+                Text(.paywallTitle)
                     .font(.title.bold())
-                Text("\(courseTitle) is included in the Full Version. One purchase unlocks every course.")
+                Text(.paywallSubtitle(courseTitle))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -78,7 +78,7 @@ struct FullVersionPaywallView: View {
             if isRestoring {
                 ProgressView()
             } else {
-                Text("Restore Purchases")
+                Text(.paywallRestoreButton)
             }
         }
         .font(.subheadline)
@@ -116,10 +116,10 @@ private enum PaywallAlert {
 
     var title: LocalizedStringResource {
         switch self {
-        case .purchaseFailed: "Purchase Failed"
-        case .purchasePending: "Waiting for Approval"
-        case .nothingToRestore: "Nothing to Restore"
-        case .restoreFailed: "Restore Failed"
+        case .purchaseFailed: .paywallAlertPurchaseFailedTitle
+        case .purchasePending: .paywallAlertPurchasePendingTitle
+        case .nothingToRestore: .paywallAlertNothingToRestoreTitle
+        case .restoreFailed: .paywallAlertRestoreFailedTitle
         }
     }
 
@@ -128,9 +128,9 @@ private enum PaywallAlert {
         case .purchaseFailed(let errorMessage), .restoreFailed(let errorMessage):
             Text(verbatim: errorMessage)
         case .purchasePending:
-            Text("The courses unlock once the purchase is approved.")
+            Text(.paywallAlertPurchasePendingMessage)
         case .nothingToRestore:
-            Text("No Full Version purchase was found for this Apple Account.")
+            Text(.paywallAlertNothingToRestoreMessage)
         }
     }
 }
@@ -139,7 +139,7 @@ extension View {
     fileprivate func paywallAlert(_ alert: Binding<PaywallAlert?>) -> some View {
         self.alert(
             // The title is read even while no alert is showing, so it needs a fallback.
-            Text(alert.wrappedValue?.title ?? "Purchase Failed"),
+            Text(alert.wrappedValue?.title ?? .paywallAlertPurchaseFailedTitle),
             isPresented: Binding(
                 get: { alert.wrappedValue != nil },
                 set: { isPresented in
@@ -148,7 +148,7 @@ extension View {
             ),
             presenting: alert.wrappedValue
         ) { _ in
-            Button("OK", role: .cancel) {}
+            Button(.commonOk, role: .cancel) {}
         } message: { alert in
             alert.message
         }
@@ -166,7 +166,7 @@ private struct FullVersionProductStyle: ProductViewStyle {
                 Button {
                     configuration.purchase()
                 } label: {
-                    Text("Buy Full Version – \(product.displayPrice)")
+                    Text(.paywallBuyButton(product.displayPrice))
                         .font(.headline)
                         .frame(maxWidth: .infinity, minHeight: 56)
                 }
@@ -174,12 +174,12 @@ private struct FullVersionProductStyle: ProductViewStyle {
 
                 // The feature list above already says what's included, so the product's own
                 // description isn't repeated here.
-                Text("One-off purchase. No subscription.")
+                Text(.paywallOneOffPurchase)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
         case .failure:
-            Text("The Full Version isn't available right now. Please try again later.")
+            Text(.paywallProductUnavailable)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

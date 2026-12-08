@@ -12,8 +12,8 @@ Everything still to do before the first App Store release. Tick items off as the
 - [ ] Decide the minimum iOS version: the app targets 18.6 (with iOS 26 fallbacks), the project and tests 26.5
 - [ ] Natural Earth credit in an acknowledgements / about screen
 - [x] Flags on visited labels (design doc §18): already rendered as "🇫🇷 France" in `drawVisitedLabels`, despite §18 calling it deferred
-- [ ] Decide whether localization (design doc §19) blocks launch
-- [ ] String catalog: move all user-facing text into `Localizable.xcstrings` (English only for now), so adding a language later only needs translations. Decide between plain literal keys and generated symbol keys (Tube Service uses symbols, e.g. `Text(.tubeServicePlusTitle)`). Next chunk after the paywall revamp (Chunk 4c)
+- [ ] Decide whether localization (design doc §19) blocks launch. The string catalog covers all UI text, but place names and course titles come from the bundled JSON/GeoJSON and stay English; translating those would need per-language data
+- [x] String catalog: move all user-facing text into `Localizable.xcstrings` (English only for now), so adding a language later only needs translations. Decide between plain literal keys and generated symbol keys (Tube Service uses symbols, e.g. `Text(.tubeServicePlusTitle)`). Done in Chunk 4c with symbol keys; `StringCatalogTests` keeps it that way
 - [ ] ±180° pan gap on the map
 - [ ] Confirm the debug-only palette menu and the 10-tap Feature Flags screen behave as intended in Release
 - [ ] Zero build warnings (app and tests)
@@ -25,7 +25,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Paywall revamp: copy, icons and layout (e.g. "US States and State Capitals" undersells the Canada and UK/Ireland packs, and "Capital routes beyond Europe" needs checking against the catalogue)
 - [x] Call the purchase the "Full Version" everywhere: it's currently "Unlock Everything" (locked-row caption), "Unlock All Courses" (paywall title, button, StoreKit display name) and "unlock purchase" (restore message). Say "courses", not "routes"; list what's included (capitals worldwide, US states, Canadian provinces, UK & Ireland counties) in the paywall and the StoreKit / App Store Connect description; drop the "Future premium routes" promise. Keep the product IDs (App Store Connect can't rename them); optionally rename `UnlockEverythingPaywallView` / `hasUnlockedEverything` to match
 - [ ] Restore Purchases outside the paywall too (it's currently only reachable by tapping a locked course). Put it in the about screen, along with the Natural Earth credit, version and privacy/support links
-- [ ] After the paywall revamp, replace the in-app purchase review screenshot (in both apps) and the placeholder display name and description
+- [x] After the paywall revamp, replace the in-app purchase review screenshot (in both apps) and the placeholder display name and description
 
 ### Course select
 

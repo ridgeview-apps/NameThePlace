@@ -49,7 +49,7 @@ struct CourseSelectView: View {
                     heroHeader
                     LazyVStack(alignment: .leading, spacing: 10) {
                         if let latestSavedCourseSession {
-                            sectionHeader("Continue")
+                            sectionHeader(.courseSelectSectionContinue)
                             continueRow(
                                 entry: latestSavedCourseSession.entry,
                                 course: latestSavedCourseSession.course,
@@ -57,7 +57,7 @@ struct CourseSelectView: View {
                             )
                         }
 
-                        sectionHeader("Browse")
+                        sectionHeader(.courseSelectSectionBrowse)
                             .padding(
                                 .top,
                                 latestSavedCourseSession == nil ? 0 : 8
@@ -102,7 +102,7 @@ struct CourseSelectView: View {
                 .presentationDragIndicator(.visible)
         }
         .alert(
-            "Discard progress?",
+            Text(.courseSelectDiscardAlertTitle),
             isPresented: Binding(
                 get: { savedSessionPendingDiscard != nil },
                 set: { isPresented in
@@ -112,17 +112,17 @@ struct CourseSelectView: View {
                 }
             )
         ) {
-            Button("Discard", role: .destructive) {
+            Button(.courseSelectDiscardAlertConfirm, role: .destructive) {
                 if let savedSessionPendingDiscard {
                     onDiscardProgress(savedSessionPendingDiscard)
                 }
                 savedSessionPendingDiscard = nil
             }
-            Button("Cancel", role: .cancel) {
+            Button(.commonCancel, role: .cancel) {
                 savedSessionPendingDiscard = nil
             }
         } message: {
-            Text("This saved course cannot be resumed.")
+            Text(.courseSelectDiscardAlertMessage)
         }
     }
 
@@ -132,10 +132,10 @@ struct CourseSelectView: View {
                 .font(.system(size: 66))
                 .foregroundStyle(.white)
                 .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
-            Text("Name the Place")
+            Text(.courseSelectHeroTitle)
                 .font(.largeTitle.weight(.bold))
                 .foregroundStyle(.white)
-            Text("Learn the world, one place at a time.")
+            Text(.courseSelectHeroTagline)
                 .font(.subheadline)
                 .foregroundStyle(.white.opacity(0.75))
         }
@@ -153,7 +153,7 @@ struct CourseSelectView: View {
         }
     }
 
-    private func sectionHeader(_ title: String) -> some View {
+    private func sectionHeader(_ title: LocalizedStringResource) -> some View {
         CourseSectionHeader(title: title)
     }
 
@@ -164,13 +164,13 @@ struct CourseSelectView: View {
         let courses = category.courses
         let lockedCount =
             purchases.hasFullAccess ? 0 : courses.filter(\.isPremium).count
-        let freeTitles = courses.filter { !$0.isPremium }.map(\.title)
+        let freeTitles = courses.filter { !$0.isPremium }.map { String(localized: $0.title) }
         let subtitle =
             lockedCount > 0 && !freeTitles.isEmpty
-            ? "\(freeTitles.formatted(.list(type: .and))) free · \(lockedCount) more"
-            : category.subtitle
+            ? Text(.courseSelectCategoryFreeSummary(freeTitles.formatted(.list(type: .and)), lockedCount))
+            : Text(category.subtitle)
         return browseRow(
-            title: category.title,
+            title: Text(category.title),
             subtitle: subtitle,
             symbol: category.symbol,
             showsLock: lockedCount > 0
@@ -194,7 +194,7 @@ struct CourseSelectView: View {
                 Button {
                     resumeSavedSession(entry: entry, course: course, savedSession: savedSession)
                 } label: {
-                    Label("Continue", systemImage: "play.fill")
+                    Label(.courseSelectMenuContinue, systemImage: "play.fill")
                 }
                 // A submenu rather than a section, so starting over doesn't read as another way
                 // to continue.
@@ -207,7 +207,7 @@ struct CourseSelectView: View {
                             playback: .inOrder
                         )
                     } label: {
-                        Label("Play in order", systemImage: "forward.fill")
+                        Label(.playbackMenuInOrder, systemImage: "forward.fill")
                     }
                     Button {
                         startOverSavedSession(
@@ -217,7 +217,7 @@ struct CourseSelectView: View {
                             playback: .reverseOrder
                         )
                     } label: {
-                        Label("Play in reverse", systemImage: "backward.fill")
+                        Label(.playbackMenuReverse, systemImage: "backward.fill")
                     }
                     Button {
                         startOverSavedSession(
@@ -227,16 +227,16 @@ struct CourseSelectView: View {
                             playback: .random
                         )
                     } label: {
-                        Label("Shuffle", systemImage: "shuffle")
+                        Label(.playbackMenuShuffle, systemImage: "shuffle")
                     }
                 } label: {
-                    Label("Start over", systemImage: "arrow.counterclockwise")
+                    Label(.courseSelectMenuStartOver, systemImage: "arrow.counterclockwise")
                 }
                 Divider()
                 Button(role: .destructive) {
                     savedSessionPendingDiscard = savedSession
                 } label: {
-                    Label("Discard progress", systemImage: "trash")
+                    Label(.courseSelectMenuDiscardProgress, systemImage: "trash")
                 }
             } label: {
                 Image(systemName: "ellipsis.circle")
@@ -249,9 +249,14 @@ struct CourseSelectView: View {
 
     private func continueRowContent(course: Course, savedSession: SavedCourseSession) -> some View {
         browseRow(
-            title: course.title,
-            subtitle:
-                "Question \(savedSession.currentNodeIndex + 1) / \(course.nodes.count) • \(playbackModeLabel(savedSession.playbackMode))",
+            title: Text(verbatim: course.title),
+            subtitle: Text(
+                .courseSelectContinueProgress(
+                    savedSession.currentNodeIndex + 1,
+                    course.nodes.count,
+                    String(localized: playbackModeLabel(savedSession.playbackMode))
+                )
+            ),
             symbol: "play.circle.fill",
             showsChevron: false,
             appliesBackground: false
@@ -260,8 +265,8 @@ struct CourseSelectView: View {
 
     @ViewBuilder
     private func browseRow(
-        title: String,
-        subtitle: String,
+        title: Text,
+        subtitle: Text,
         symbol: String,
         showsLock: Bool = false,
         showsChevron: Bool = true,
@@ -271,8 +276,8 @@ struct CourseSelectView: View {
             Image(systemName: symbol).font(.title2).frame(width: 28)
                 .foregroundStyle(.correctGreen)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline).foregroundStyle(.primary)
-                Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+                title.font(.headline).foregroundStyle(.primary)
+                subtitle.font(.subheadline).foregroundStyle(.secondary)
                     .multilineTextAlignment(.leading)
                     .lineLimit(2)
             }
@@ -295,11 +300,11 @@ struct CourseSelectView: View {
         }
     }
 
-    private func playbackModeLabel(_ playbackMode: PlaybackMode) -> String {
+    private func playbackModeLabel(_ playbackMode: PlaybackMode) -> LocalizedStringResource {
         switch playbackMode {
-        case .inOrder: "In Order"
-        case .reverseOrder: "Reverse"
-        case .random: "Shuffle"
+        case .inOrder: .courseSelectPlaybackInOrder
+        case .reverseOrder: .courseSelectPlaybackReverse
+        case .random: .courseSelectPlaybackShuffle
         }
     }
 

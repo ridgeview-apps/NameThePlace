@@ -18,7 +18,7 @@ struct ProgressHUDView: View {
                     scoreChip(count: correctCount, icon: "checkmark", color: theme.correctBadge)
                     scoreChip(count: missedCount, icon: "xmark", color: theme.missedBadge)
                 }
-                Text("\(questionNumber) / \(totalCount)")
+                Text(.gameHudProgress(questionNumber, totalCount))
                     .font(.caption.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(.primary)
@@ -40,14 +40,14 @@ struct ProgressHUDView: View {
         // the readout at full size in the Large Content Viewer instead.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityShowsLargeContentViewer {
-            Text("\(correctCount) correct, \(missedCount) missed, \(questionNumber) of \(totalCount)")
+            Text(.gameHudAccessibilitySummary(correctCount, missedCount, questionNumber, totalCount))
         }
     }
 
     private func scoreChip(count: Int, icon: String, color: Color) -> some View {
         HStack(spacing: 3) {
             Image(systemName: icon).font(.caption2.weight(.bold))
-            Text("\(count)").font(.caption.weight(.semibold))
+            Text(count, format: .number).font(.caption.weight(.semibold))
         }
         // Solid chip with white text: a tinted-on-tint chip washes out over the frosted HUD.
         .foregroundStyle(.white)

@@ -268,7 +268,7 @@ Note: "North America" may need to split into sub-continental courses (e.g. Count
 
 **Free tier:** All "Countries" courses for every continent, plus **Capitals of Europe** only. This gives every user meaningful free content regardless of regional interest, and the depth of the Europe pack (countries + capitals both free) serves as the hook for the upgrade.
 
-**Paid tier — a single "Full Version" purchase:** One purchase unlocks every other course: capitals beyond Europe (North America, Asia, Africa, South America, Oceania), US states and state capitals, Canadian provinces and capitals, and UK & Ireland counties (English, Welsh and Irish counties, Scottish council areas). New sub-national courses (e.g. French regions) join the Full Version as they're added, but the paywall doesn't promise future courses.
+**Paid tier — a single "Full Version" purchase:** One purchase unlocks every other course: capitals beyond Europe (North America, Asia, Africa, South America, Oceania), US states and state capitals, Canadian provinces and capitals, and UK & Ireland counties (English, Welsh and Irish counties, Scottish council areas). New sub-national courses (e.g. French regions) join the Full Version as they're added, but the paywall doesn't promise future courses. The paywall's list of what's included (`FullVersionFeatures`) is maintained by hand, so update it whenever a premium course is added.
 
 The split has a clear user-facing logic: *world geography at the country level is free; capitals beyond Europe and all deeper sub-national content are premium.* Per-region pricing can be introduced later if warranted, but a single unlock is the right starting point — simpler to communicate, simpler to maintain.
 

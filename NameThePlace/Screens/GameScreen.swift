@@ -50,11 +50,11 @@ struct GameScreen: View {
         .overlay(alignment: .topLeading) { leaveButton }
         .overlay(alignment: .topTrailing) { returnToCurrentButton }
         .overlay(alignment: .trailing) { debugAppearanceMenu }
-        .alert("Leave course?", isPresented: $showQuitConfirmation) {
-            Button("Leave") { game.leaveCourse() }
-            Button("Cancel", role: .cancel) {}
+        .alert(Text(.gameLeaveAlertTitle), isPresented: $showQuitConfirmation) {
+            Button(.gameLeaveAlertConfirm) { game.leaveCourse() }
+            Button(.commonCancel, role: .cancel) {}
         } message: {
-            Text("You can continue from this question later.")
+            Text(.gameLeaveAlertMessage)
         }
         .task { game.loadMapData() }
         .animation(.spring(duration: 0.35), value: game.session?.state)

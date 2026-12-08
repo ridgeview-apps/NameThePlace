@@ -33,7 +33,7 @@ struct CategoryDetailView: View {
             .frame(maxWidth: 640)
             .frame(maxWidth: .infinity)
         }
-        .navigationTitle(category.title)
+        .navigationTitle(Text(category.title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
@@ -88,15 +88,15 @@ struct CategoryDetailView: View {
                 .foregroundStyle(.correctGreen)
             VStack(alignment: .leading, spacing: 3) {
                 Text(entry.title).font(.headline).foregroundStyle(.primary)
-                Text("\(course.nodes.count) questions")
+                Text(.courseSelectCourseQuestionCount(course.nodes.count))
                     .font(.subheadline).foregroundStyle(.secondary)
                 if isLocked {
-                    Text("Included in the Full Version")
+                    Text(.courseSelectCourseIncludedInFullVersion)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 if let record {
-                    Text("Best: \(record.bestCorrect) / \(record.bestTotal)")
+                    Text(.courseSelectCourseBestScore(record.bestCorrect, record.bestTotal))
                         .font(.caption)
                         .foregroundStyle(
                             record.bestCorrect == record.bestTotal

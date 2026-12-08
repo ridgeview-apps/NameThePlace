@@ -39,7 +39,7 @@ struct CourseCompleteView: View {
     /// Score and both CTAs on their own, leaving the map behind free to pan and zoom.
     private var collapsedContent: some View {
         VStack(spacing: 12) {
-            Text(isPerfect ? "Perfect Score!" : "\(correctCount) / \(totalCount) correct")
+            Text(isPerfect ? .courseCompletePerfectScore : .courseCompleteScore(correctCount, totalCount))
                 .font(.system(.headline, design: .rounded))
                 .foregroundStyle(isPerfect ? theme.correctBadge : Color.primary)
             HStack(spacing: 12) {
@@ -62,7 +62,7 @@ struct CourseCompleteView: View {
             if !missedEntries.isEmpty {
                 Divider()
                 Label {
-                    Text("Incorrect answers")
+                    Text(.courseCompleteIncorrectAnswers)
                         .font(.caption.bold())
                         .foregroundStyle(.secondary)
                 } icon: {
@@ -88,10 +88,10 @@ struct CourseCompleteView: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
-            Text(isPerfect ? "Perfect Score!" : "Course Complete")
+            Text(isPerfect ? .courseCompletePerfectScore : .courseCompleteTitle)
                 .font(.title2.bold())
 
-            Text("\(correctCount) / \(totalCount) correct")
+            Text(.courseCompleteScore(correctCount, totalCount))
                 .font(.system(.title2, design: .rounded).weight(.semibold))
                 .foregroundStyle(isPerfect ? theme.correctBadge : Color.primary)
                 .padding(.top, 2)
@@ -123,7 +123,7 @@ struct CourseCompleteView: View {
             chooseCourseButton
             if playbackMode == .inOrder {
                 Button(action: onShuffle) {
-                    Label("Know the route? Try Shuffle", systemImage: "shuffle")
+                    Label(.courseCompleteTryShuffle, systemImage: "shuffle")
                         .font(.subheadline)
                 }
                 .buttonStyle(.borderless)
@@ -138,12 +138,12 @@ struct CourseCompleteView: View {
     }
 
     private var playAgainButton: some View {
-        Button("Play Again", action: onReplay)
+        Button(.courseCompletePlayAgain, action: onReplay)
             .buttonStyle(InkButtonStyle(ink: theme.ink, paper: theme.panelBackground, isFilled: true))
     }
 
     private var chooseCourseButton: some View {
-        Button("Choose Course", action: onChooseCourse)
+        Button(.courseCompleteChooseCourse, action: onChooseCourse)
             .buttonStyle(InkButtonStyle(ink: theme.ink, paper: theme.panelBackground, isFilled: false))
     }
 }

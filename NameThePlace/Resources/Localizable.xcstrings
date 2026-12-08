@@ -1,0 +1,1098 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Accent" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Appearance" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Bypass Paywall" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "catalogue.category.capitals.subtitle" : {
+      "comment" : "Subtitle of the Capitals category card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Countries, states & provinces"
+          }
+        }
+      }
+    },
+    "catalogue.category.capitals.title" : {
+      "comment" : "Course category: courses that ask for capital cities.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capitals"
+          }
+        }
+      }
+    },
+    "catalogue.category.countries.subtitle" : {
+      "comment" : "Subtitle of the Countries category card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every continent"
+          }
+        }
+      }
+    },
+    "catalogue.category.countries.title" : {
+      "comment" : "Course category: courses that ask for country names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Countries"
+          }
+        }
+      }
+    },
+    "catalogue.category.regions.subtitle" : {
+      "comment" : "Subtitle of the Regions category card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "States, provinces & counties"
+          }
+        }
+      }
+    },
+    "catalogue.category.regions.title" : {
+      "comment" : "Course category: courses that ask for states, provinces and counties.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regions"
+          }
+        }
+      }
+    },
+    "catalogue.course.africa" : {
+      "comment" : "Course name in a category list, where the category says what is being named (countries or capitals).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Africa"
+          }
+        }
+      }
+    },
+    "catalogue.course.asia" : {
+      "comment" : "Course name in a category list, where the category says what is being named (countries or capitals).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asia"
+          }
+        }
+      }
+    },
+    "catalogue.course.canada" : {
+      "comment" : "Course name under State & Province Capitals: Canadian province and territory capitals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canada"
+          }
+        }
+      }
+    },
+    "catalogue.course.canadian.provinces" : {
+      "comment" : "Course name in the Regions category. Includes the territories.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canadian Provinces"
+          }
+        }
+      }
+    },
+    "catalogue.course.english.counties" : {
+      "comment" : "Course name in the Regions category (ceremonial counties of England).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English Counties"
+          }
+        }
+      }
+    },
+    "catalogue.course.europe" : {
+      "comment" : "Course name in a category list, where the category says what is being named (countries or capitals).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Europe"
+          }
+        }
+      }
+    },
+    "catalogue.course.irish.counties" : {
+      "comment" : "Course name in the Regions category (the 32 traditional counties of Ireland).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Irish Counties"
+          }
+        }
+      }
+    },
+    "catalogue.course.north.america" : {
+      "comment" : "Course name in a category list, where the category says what is being named (countries or capitals).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "North America"
+          }
+        }
+      }
+    },
+    "catalogue.course.oceania" : {
+      "comment" : "Course name in a category list, where the category says what is being named (countries or capitals).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Australia & Oceania"
+          }
+        }
+      }
+    },
+    "catalogue.course.scottish.council.areas" : {
+      "comment" : "Course name in the Regions category.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scottish Council Areas"
+          }
+        }
+      }
+    },
+    "catalogue.course.south.america" : {
+      "comment" : "Course name in a category list, where the category says what is being named (countries or capitals).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "South America"
+          }
+        }
+      }
+    },
+    "catalogue.course.united.states" : {
+      "comment" : "Course name under State & Province Capitals: US state capitals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "United States"
+          }
+        }
+      }
+    },
+    "catalogue.course.us.states" : {
+      "comment" : "Course name in the Regions category.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US States"
+          }
+        }
+      }
+    },
+    "catalogue.course.welsh.counties" : {
+      "comment" : "Course name in the Regions category (preserved counties of Wales).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welsh Counties"
+          }
+        }
+      }
+    },
+    "catalogue.section.country.capitals" : {
+      "comment" : "Section header in the Capitals category. Shown in uppercase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Country Capitals"
+          }
+        }
+      }
+    },
+    "catalogue.section.state.province.capitals" : {
+      "comment" : "Section header in the Capitals category. Shown in uppercase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "State & Province Capitals"
+          }
+        }
+      }
+    },
+    "common.cancel" : {
+      "comment" : "Cancel button in a confirmation alert.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "common.ok" : {
+      "comment" : "Button that closes an alert.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "course.complete.choose.course" : {
+      "comment" : "Button on the course-finished sheet that opens the course picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Course"
+          }
+        }
+      }
+    },
+    "course.complete.incorrect.answers" : {
+      "comment" : "Header above the list of places the player got wrong, on the course-finished sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incorrect answers"
+          }
+        }
+      }
+    },
+    "course.complete.perfect.score" : {
+      "comment" : "Heading of the course-finished sheet when every answer was correct.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfect Score!"
+          }
+        }
+      }
+    },
+    "course.complete.play.again" : {
+      "comment" : "Button on the course-finished sheet that replays the same course.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play Again"
+          }
+        }
+      }
+    },
+    "course.complete.score %lld %lld" : {
+      "comment" : "Score on the course-finished sheet: %1$lld correct answers out of %2$lld questions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld correct"
+          }
+        }
+      }
+    },
+    "course.complete.title" : {
+      "comment" : "Heading of the sheet shown when a course is finished.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Course Complete"
+          }
+        }
+      }
+    },
+    "course.complete.try.shuffle" : {
+      "comment" : "Link on the course-finished sheet that replays the course in a random order. \"Shuffle\" is the name of that play order elsewhere in the app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Know the route? Try Shuffle"
+          }
+        }
+      }
+    },
+    "course.select.category.free.summary %@ %lld" : {
+      "comment" : "Subtitle of a category card that mixes free and locked courses. %1$@ is a list of the free course names (e.g. \"Europe\"); %2$lld is how many locked courses the category also has.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ free · %2$lld more"
+          }
+        }
+      }
+    },
+    "course.select.continue.progress %lld %lld %@" : {
+      "comment" : "Subtitle of the saved course in the Continue section. %1$lld is the question the player is on, %2$lld the course's question count, %3$@ the play order (e.g. \"Shuffle\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Question %1$lld / %2$lld • %3$@"
+          }
+        }
+      }
+    },
+    "course.select.course.best.score %lld %lld" : {
+      "comment" : "The player's best score on a course: %1$lld correct answers out of %2$lld questions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best: %1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "course.select.course.included.in.full.version" : {
+      "comment" : "Caption on a locked course. \"Full Version\" is the name of the one-off in-app purchase that unlocks every course.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Included in the Full Version"
+          }
+        }
+      }
+    },
+    "course.select.course.question.count %lld" : {
+      "comment" : "Number of questions in a course, under its name in the course list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld question"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld questions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "course.select.discard.alert.confirm" : {
+      "comment" : "Destructive button in the alert confirming that the saved course's progress should be deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        }
+      }
+    },
+    "course.select.discard.alert.message" : {
+      "comment" : "Message of the alert confirming that the saved course's progress should be deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This saved course cannot be resumed."
+          }
+        }
+      }
+    },
+    "course.select.discard.alert.title" : {
+      "comment" : "Title of the alert confirming that the saved course's progress should be deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard progress?"
+          }
+        }
+      }
+    },
+    "course.select.hero.tagline" : {
+      "comment" : "Tagline under the app's name at the top of the course picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Learn the world, one place at a time."
+          }
+        }
+      }
+    },
+    "course.select.hero.title" : {
+      "comment" : "The app's name, shown large at the top of the course picker. Keep it as the app's name unless the app has a localized name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name the Place"
+          }
+        }
+      }
+    },
+    "course.select.menu.continue" : {
+      "comment" : "Menu item on the saved course: carry on from where the player left off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        }
+      }
+    },
+    "course.select.menu.discard.progress" : {
+      "comment" : "Menu item on the saved course: delete the saved progress.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard progress"
+          }
+        }
+      }
+    },
+    "course.select.menu.start.over" : {
+      "comment" : "Submenu on the saved course, holding the play orders to restart it in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start over"
+          }
+        }
+      }
+    },
+    "course.select.playback.in.order" : {
+      "comment" : "Play order of a saved course, shown after its progress (e.g. \"Question 3 / 46 • In Order\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Order"
+          }
+        }
+      }
+    },
+    "course.select.playback.reverse" : {
+      "comment" : "Play order of a saved course, shown after its progress (e.g. \"Question 3 / 46 • Reverse\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverse"
+          }
+        }
+      }
+    },
+    "course.select.playback.shuffle" : {
+      "comment" : "Play order of a saved course, shown after its progress (e.g. \"Question 3 / 46 • Shuffle\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shuffle"
+          }
+        }
+      }
+    },
+    "course.select.section.browse" : {
+      "comment" : "Course picker section header above the course categories. Shown in uppercase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browse"
+          }
+        }
+      }
+    },
+    "course.select.section.continue" : {
+      "comment" : "Course picker section header above the saved, unfinished course. Shown in uppercase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        }
+      }
+    },
+    "Debug appearance" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Fast Play" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Feature Flags" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "full.version.feature.canadian.provinces.description" : {
+      "comment" : "Paywall list of what the Full Version includes: description of the Canada item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provinces and territories"
+          }
+        }
+      }
+    },
+    "full.version.feature.canadian.provinces.title" : {
+      "comment" : "Paywall list of what the Full Version includes: title of the Canada item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canadian provinces"
+          }
+        }
+      }
+    },
+    "full.version.feature.capitals.description" : {
+      "comment" : "Paywall list of what the Full Version includes: which capital courses it unlocks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asia, Africa, the Americas and Oceania, plus US state and Canadian capitals"
+          }
+        }
+      }
+    },
+    "full.version.feature.capitals.title" : {
+      "comment" : "Paywall list of what the Full Version includes: title of the capitals item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capitals worldwide"
+          }
+        }
+      }
+    },
+    "full.version.feature.uk.ireland.counties.description" : {
+      "comment" : "Paywall list of what the Full Version includes: description of the UK and Ireland item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English, Welsh and Irish counties, and Scottish council areas"
+          }
+        }
+      }
+    },
+    "full.version.feature.uk.ireland.counties.title" : {
+      "comment" : "Paywall list of what the Full Version includes: title of the UK and Ireland item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UK & Ireland counties"
+          }
+        }
+      }
+    },
+    "full.version.feature.us.states.description" : {
+      "comment" : "Paywall list of what the Full Version includes: description of the US states item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All 50 states"
+          }
+        }
+      }
+    },
+    "full.version.feature.us.states.title" : {
+      "comment" : "Paywall list of what the Full Version includes: title of the US states item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US states"
+          }
+        }
+      }
+    },
+    "game.hud.accessibility.summary %lld %lld %lld %lld" : {
+      "comment" : "Spoken and large-text version of the progress readout: %1$lld correct answers, %2$lld wrong answers, on question %3$lld of %4$lld.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld correct, %2$lld missed, %3$lld of %4$lld"
+          }
+        }
+      }
+    },
+    "game.hud.progress %lld %lld" : {
+      "comment" : "Question counter at the top of the map: question %1$lld of %2$lld.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "game.leave.alert.confirm" : {
+      "comment" : "Button in the leave-course alert that closes the course and saves progress.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave"
+          }
+        }
+      }
+    },
+    "game.leave.alert.message" : {
+      "comment" : "Message of the alert shown when the player taps the close button during a course.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can continue from this question later."
+          }
+        }
+      }
+    },
+    "game.leave.alert.title" : {
+      "comment" : "Title of the alert shown when the player taps the close button during a course.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave course?"
+          }
+        }
+      }
+    },
+    "Gameplay" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Map Theme" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "map.overlay.leave.course" : {
+      "comment" : "Accessibility label of the close button on the map during a course.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave course"
+          }
+        }
+      }
+    },
+    "map.overlay.return.to.current.place" : {
+      "comment" : "Accessibility label of the button that moves the map back to the current question's place.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return to current place"
+          }
+        }
+      }
+    },
+    "Overrides the current-place highlight and pin for comparison." : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "paywall.alert.nothing.to.restore.message" : {
+      "comment" : "Alert message when Restore Purchases finds no earlier purchase. \"Full Version\" is the name of the in-app purchase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Full Version purchase was found for this Apple Account."
+          }
+        }
+      }
+    },
+    "paywall.alert.nothing.to.restore.title" : {
+      "comment" : "Alert title when Restore Purchases finds no earlier purchase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to Restore"
+          }
+        }
+      }
+    },
+    "paywall.alert.purchase.failed.title" : {
+      "comment" : "Alert title when buying the Full Version fails. The message is the system's error description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase Failed"
+          }
+        }
+      }
+    },
+    "paywall.alert.purchase.pending.message" : {
+      "comment" : "Alert message when a purchase needs approval first (e.g. Ask to Buy).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The courses unlock once the purchase is approved."
+          }
+        }
+      }
+    },
+    "paywall.alert.purchase.pending.title" : {
+      "comment" : "Alert title when a purchase needs approval first (e.g. Ask to Buy).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for Approval"
+          }
+        }
+      }
+    },
+    "paywall.alert.restore.failed.title" : {
+      "comment" : "Alert title when Restore Purchases fails. The message is the system's error description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Failed"
+          }
+        }
+      }
+    },
+    "paywall.buy.button %@" : {
+      "comment" : "Purchase button on the paywall. %@ is the price, formatted by the App Store (e.g. \"£2.99\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy Full Version – %@"
+          }
+        }
+      }
+    },
+    "paywall.one.off.purchase" : {
+      "comment" : "Note under the purchase button on the paywall.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One-off purchase. No subscription."
+          }
+        }
+      }
+    },
+    "paywall.product.unavailable" : {
+      "comment" : "Shown on the paywall in place of the purchase button when the App Store product can't be loaded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Full Version isn't available right now. Please try again later."
+          }
+        }
+      }
+    },
+    "paywall.restore.button" : {
+      "comment" : "Paywall button that restores an earlier purchase of the Full Version.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Purchases"
+          }
+        }
+      }
+    },
+    "paywall.subtitle %@" : {
+      "comment" : "Paywall text under the heading. %@ is the name of the locked course the player tapped (e.g. \"Asia Capitals\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is included in the Full Version. One purchase unlocks every course."
+          }
+        }
+      }
+    },
+    "paywall.title" : {
+      "comment" : "Paywall heading. \"Full Version\" is the name of the one-off in-app purchase that unlocks every course.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get the Full Version"
+          }
+        }
+      }
+    },
+    "playback.menu.in.order" : {
+      "comment" : "Menu item: play the course along its route.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play in order"
+          }
+        }
+      }
+    },
+    "playback.menu.reverse" : {
+      "comment" : "Menu item: play the course along its route, backwards.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play in reverse"
+          }
+        }
+      }
+    },
+    "playback.menu.shuffle" : {
+      "comment" : "Menu item: play the course's places in a random order.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shuffle"
+          }
+        }
+      }
+    },
+    "Purchases" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "question.prompt.capital" : {
+      "comment" : "Question prompt for country, province and territory capitals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name the capital"
+          }
+        }
+      }
+    },
+    "question.prompt.council.area" : {
+      "comment" : "Question prompt for Scottish council areas.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name the council area"
+          }
+        }
+      }
+    },
+    "question.prompt.country" : {
+      "comment" : "Question prompt above the four answer buttons.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name the country"
+          }
+        }
+      }
+    },
+    "question.prompt.county" : {
+      "comment" : "Question prompt for English, Welsh and Irish counties.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name the county"
+          }
+        }
+      }
+    },
+    "question.prompt.province" : {
+      "comment" : "Question prompt for Canadian provinces and territories.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name the province or territory"
+          }
+        }
+      }
+    },
+    "question.prompt.state" : {
+      "comment" : "Question prompt for US states.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name the state"
+          }
+        }
+      }
+    },
+    "question.prompt.state.capital" : {
+      "comment" : "Question prompt for US state capitals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name the state capital"
+          }
+        }
+      }
+    },
+    "Speeds up camera animations to 0.15× and shortens the answer-feedback pause to 150 ms." : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Unlocks every course without buying. Only works on TestFlight and Xcode installs." : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    }
+  },
+  "version" : "1.1"
+}

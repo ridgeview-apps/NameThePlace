@@ -7,7 +7,7 @@ struct ReturnToCurrentButton: View {
     var body: some View {
         MapOverlayButton(
             systemName: "location.fill",
-            accessibilityLabel: "Return to current place",
+            accessibilityLabel: .mapOverlayReturnToCurrentPlace,
             action: action
         )
     }
