@@ -853,13 +853,15 @@ private struct CountryGlow: View {
         TimelineView(.animation) { timeline in
             Canvas { context, _ in
                 let elapsed = max(0, timeline.date.timeIntervalSince(start))
-                let period = 2.6
+                let period = 2.4
                 // Breathe begins at rest (cos(0) = 1 → 0), raised to a power so it dwells low.
-                let breathe = pow(0.5 - 0.5 * cos((elapsed / period) * 2 * .pi), 1.8)
+                let breathe = pow(0.5 - 0.5 * cos((elapsed / period) * 2 * .pi), 1.3)
                 // Ease the whole glow on over the first half-second so it never snaps in.
                 let fadeIn = min(1.0, elapsed / 0.5)
-                let glowWidth = 4.0 + breathe * 4.0
-                let glowOpacity = (0.12 + breathe * 0.38) * fadeIn
+                // Visible even at rest so the question's place always stands out. Kept narrow:
+                // a wide blur fills in crinkly coastlines (e.g. Iceland's fjords) into a blob.
+                let glowWidth = 5.0 + breathe * 4.0
+                let glowOpacity = (0.32 + breathe * 0.38) * fadeIn
 
                 context.drawLayer { layer in
                     layer.addFilter(.blur(radius: 3))
