@@ -49,6 +49,14 @@ final class PurchaseStore {
         listenForTransactionUpdates()
     }
 
+    /// Completes a purchase made in a StoreKit view, such as the paywall's `ProductView`.
+    /// Cancelled purchases need nothing; pending ones arrive later through `Transaction.updates`.
+    func handlePurchaseResult(_ result: Product.PurchaseResult) async {
+        if case .success(let verification) = result {
+            await finish(verification)
+        }
+    }
+
     /// Internal so tests can check the bypass without starting StoreKit.
     func refreshAllowsPaywallBypass() async {
         guard let environment = await readInstallEnvironment() else { return }
@@ -86,22 +94,25 @@ final class PurchaseStore {
         hasUnlockedEverything = unlocked
     }
 
+    /// Only reports transactions made outside the app's store views, such as refunds, approved
+    /// Ask to Buy requests and purchases on other devices. Purchases made in the paywall arrive
+    /// through `handlePurchaseResult(_:)` instead.
     private func listenForTransactionUpdates() {
         updatesTask?.cancel()
         updatesTask = Task {
             for await verification in Transaction.updates {
-                await apply(verification)
+                await finish(verification)
             }
         }
     }
 
-    private func apply(_ verification: VerificationResult<Transaction>) async {
-        guard case .verified(let transaction) = verification else { return }
-
-        if transaction.productID == unlockEverythingProductID {
-            hasUnlockedEverything = transaction.revocationDate == nil
+    /// Unverified transactions aren't finished, but entitlements are still refreshed (they only
+    /// count verified ones).
+    private func finish(_ verification: VerificationResult<Transaction>) async {
+        if case .verified(let transaction) = verification {
             await transaction.finish()
         }
+        await refreshEntitlements()
     }
 
     /// The environment from the app's install record, which Apple signs: `.production` for the

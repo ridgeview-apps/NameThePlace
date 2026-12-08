@@ -68,6 +68,15 @@ struct PurchaseStoreTests {
         #expect(store.hasFullAccess)
     }
 
+    @Test(arguments: [Product.PurchaseResult.userCancelled, .pending])
+    func purchaseThatDidNotCompleteDoesNotGrantAccess(result: Product.PurchaseResult) async {
+        let store = makeStore(isPaywallBypassed: false, installEnvironment: .production)
+
+        await store.handlePurchaseResult(result)
+
+        #expect(store.hasFullAccess == false)
+    }
+
     private func makeStore(
         isPaywallBypassed: Bool,
         installEnvironment: AppStore.Environment?
