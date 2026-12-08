@@ -3,7 +3,7 @@ import SwiftUI
 /// A round icon button floating over the map.
 struct MapOverlayButton: View {
     let systemName: String
-    let accessibilityLabel: LocalizedStringKey
+    let accessibilityLabel: LocalizedStringResource
     let action: () -> Void
 
     var body: some View {
@@ -11,7 +11,7 @@ struct MapOverlayButton: View {
             MapOverlayIcon(systemName: systemName)
         }
         .mapOverlayButtonStyle()
-        .accessibilityLabel(accessibilityLabel)
+        .accessibilityLabel(Text(accessibilityLabel))
     }
 }
 
