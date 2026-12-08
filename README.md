@@ -1,6 +1,6 @@
-# Name The Place
+# Name the Place
 
-Name The Place is an offline-first iOS geography quiz game built with SwiftUI. Players travel along authored routes, answering multiple-choice questions while a custom map camera pans and zooms from place to place.
+Name the Place is an offline-first iOS geography quiz game built with SwiftUI. Players travel along authored routes, answering multiple-choice questions while a custom map camera pans and zooms from place to place.
 
 The current game focuses on countries, capitals, and selected subnational courses. It uses bundled Natural Earth-derived data and does not fetch map tiles or geography data at runtime.
 

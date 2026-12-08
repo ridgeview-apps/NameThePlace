@@ -132,7 +132,7 @@ struct CourseSelectView: View {
                 .font(.system(size: 66))
                 .foregroundStyle(.white)
                 .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
-            Text("Name The Place")
+            Text("Name the Place")
                 .font(.largeTitle.weight(.bold))
                 .foregroundStyle(.white)
             Text("Learn the world, one place at a time.")

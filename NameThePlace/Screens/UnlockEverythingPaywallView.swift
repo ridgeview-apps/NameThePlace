@@ -38,7 +38,7 @@ struct UnlockEverythingPaywallView: View {
                 Text("Unlock All Courses")
                     .font(.title.bold())
                     .multilineTextAlignment(.center)
-                Text("One purchase unlocks every premium route in Name The Place.")
+                Text("One purchase unlocks every premium route in Name the Place.")
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

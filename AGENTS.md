@@ -5,7 +5,7 @@ this repo. `docs/CLAUDE.md` is a pointer to this file.
 
 ## Project
 
-> The app was previously named "Name That Place" (`NameThatPlace`). If any script, file, or reference uses that old identifier, update it to "Name The Place" / `NameThePlace`.
+> The app was previously named "Name That Place" (`NameThatPlace`). If any script, file, or reference uses that old identifier, update it to "Name the Place" / `NameThePlace`.
 
 "Name the Place" is an offline-first iOS/SwiftUI geography quiz game. Players travel along pre-planned routes (e.g. Iceland → Ireland → UK) answering multiple-choice questions as the camera pans/zooms to each place. Starting scope: countries and capitals. See `/docs/name-the-place-design-doc.md` for the full design — read the relevant section before implementing any new subsystem.
 
