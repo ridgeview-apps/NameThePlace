@@ -245,46 +245,19 @@ struct RootView: View {
 
     @ViewBuilder private var leaveButton: some View {
         if let session, session.state != .idle, session.state != .finished {
-            Button {
-                showQuitConfirmation = true
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 18, weight: .semibold))
-                    .frame(width: 32, height: 32)
-            }
-            .mapOverlayButtonStyle()
-            // The glass style colours its label with the tint, so pin this one to neutral.
-            .tint(.primary)
-            .accessibilityLabel("Leave course")
-            .padding(.top, 8)
-            .padding(.leading, 16)
-            .transition(.scale.combined(with: .opacity))
+            LeaveCourseButton { showQuitConfirmation = true }
+                .padding(.top, 8)
+                .padding(.leading, 16)
+                .transition(.scale.combined(with: .opacity))
         }
     }
 
-    /// Debug-only quick switcher for map theme and accent, so colour candidates can be
-    /// compared mid-course without leaving the map. Mirrors the Feature Flags pickers.
     @ViewBuilder private var debugAppearanceMenu: some View {
         #if DEBUG
-            Menu {
-                Picker("Accent", selection: Bindable(featureFlags).flags.mapAccentID) {
-                    ForEach(MapAccentID.allCases) { accent in
-                        Text(accent.displayName).tag(accent)
-                    }
-                }
-                Picker("Map Theme", selection: Bindable(featureFlags).flags.mapThemeID) {
-                    ForEach(MapThemeID.allCases) { theme in
-                        Text(theme.displayName).tag(theme)
-                    }
-                }
-            } label: {
-                Image(systemName: "paintpalette.fill")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(mapTheme.controlTint)
-                    .frame(width: 32, height: 32)
-            }
-            .mapOverlayButtonStyle()
-            .accessibilityLabel("Debug appearance")
+            DebugAppearanceMenu(
+                accentID: Bindable(featureFlags).flags.mapAccentID,
+                themeID: Bindable(featureFlags).flags.mapThemeID
+            )
             .padding(.trailing, 16)
         #endif
     }
@@ -293,7 +266,7 @@ struct RootView: View {
         if let session, session.state != .idle, session.state != .finished,
             let bbox = session.currentFrameBBox
         {
-            Button {
+            ReturnToCurrentButton {
                 Task {
                     await camera.animateTo(
                         bbox,
@@ -301,14 +274,7 @@ struct RootView: View {
                         duration: 0.7
                     )
                 }
-            } label: {
-                Image(systemName: "location.fill")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(mapTheme.controlTint)
-                    .frame(width: 32, height: 32)
             }
-            .mapOverlayButtonStyle()
-            .accessibilityLabel("Return to current place")
             .padding(.top, 8)
             .padding(.trailing, 16)
             .transition(.scale.combined(with: .opacity))
@@ -538,21 +504,6 @@ struct RootView: View {
                 if !isPresented { completionData = nil }
             }
         )
-    }
-}
-
-extension View {
-    /// Circular floating-button chrome for the controls overlaid on the map: Liquid Glass on
-    /// iOS 26+, a material disc with a soft shadow on earlier versions.
-    @ViewBuilder fileprivate func mapOverlayButtonStyle() -> some View {
-        if #available(iOS 26.0, *) {
-            self.buttonStyle(.glass).buttonBorderShape(.circle)
-        } else {
-            self.buttonStyle(.plain)
-                .padding(7)
-                .background(.regularMaterial, in: Circle())
-                .shadow(color: .black.opacity(0.15), radius: 6, y: 2)
-        }
     }
 }
 
