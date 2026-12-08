@@ -21,6 +21,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [ ] Bug: the paywall stays open after buying (it only closes after Restore purchases). A purchase made in a StoreKit `ProductView` isn't reported through `Transaction.updates`, and nothing handles its result, so `hasUnlockedEverything` never changes. Fix with `.onInAppPurchaseCompletion` → `PurchaseStore.handlePurchaseResult`, as Tube Service's `TubeServicePlusView` does
 - [ ] Bring the purchase store and paywall behaviour in line with Tube Service (one-off purchase instead of a subscription): restore alerts, failure handling, restore link styling
 - [ ] Paywall revamp: copy, icons and layout (e.g. "US States and State Capitals" undersells the Canada and UK/Ireland packs, and "Capital routes beyond Europe" needs checking against the catalogue)
+- [ ] After the paywall revamp, replace the in-app purchase review screenshot (in both apps) and the placeholder display name and description
 
 ### Course select
 
@@ -32,17 +33,18 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Beta app: `.beta` bundle ID and `AppIconBeta` (the icon artwork is tracked under Content)
 - [x] fastlane (Beta, App Store, release lanes) ported from Tube Service
 - [x] GitHub workflows: branch checks, Beta, App Store, start release, check secret
-- [ ] Add the repo to the org-level App Store Connect and match secrets
-- [ ] Create the `app-store` GitHub environment with required reviewers (it gates Submit for review and Publish)
-- [ ] Create the "Beta Testers" external TestFlight group in the main app (the App Store workflow distributes release builds to it)
+- [x] Add the repo to the org-level App Store Connect and match secrets
+- [x] Create the `app-store` GitHub environment with required reviewers (it gates Submit for review and Publish)
+- [ ] Create the "Beta Testers" external TestFlight group in the main app (the App Store workflow distributes release builds to it). App Store Connect only allows external groups once the app has a build, so upload a first build to the main app before the first release run
 - [ ] First Beta build on TestFlight
 - [ ] Screenshots workflow (needs UI tests), or capture v1 screenshots manually
 
 ## App Store Connect
 
-- [ ] Create the app records: main and Beta
-- [ ] Unlock Everything in-app purchase in both apps, with the product IDs from `Config/*.xcconfig`: `com.ridgeviewapps.nametheplace.appstore.unlockeverything` (main) and `com.ridgeviewapps.nametheplace.unlockeverything` (Beta)
-- [ ] Price, plus localised display name and description for English (UK) as well as English (US)
+- [x] Create the app records: main ("Name the Place: Geography Quiz", because "Name the Place" was taken) and Beta ("Name the Place Beta")
+- [x] Home screen name "Name the Place" for both apps (the Beta icon has a BETA banner to tell them apart)
+- [x] Unlock Everything in-app purchase in both apps, with the product IDs from `Config/*.xcconfig`: `com.ridgeviewapps.nametheplace.appstore.unlockeverything` (main) and `com.ridgeviewapps.nametheplace.unlockeverything` (Beta)
+- [x] Price (£2.99), plus localised display name and description for English (UK) as well as English (US)
 - [ ] Join the App Store Small Business Program
 - [ ] StoreKit config: fill in `policyURL`
 - [ ] App Privacy nutrition label (likely "Data Not Collected")
@@ -54,7 +56,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [ ] Name, subtitle, keywords, description, promo text in `fastlane/metadata/en-GB/` (it doesn't exist yet). The `upload_metadata` and submit lanes need it, plus `fastlane/metadata/rating_config.json`
 - [ ] Release notes for 1.0 (`•` bullets, full stops, no "What's new" heading)
 - [x] App icon: `Resources/AppIcon.icon` (Icon Composer: ring and land layers on navy). Xcode generates the pre-iOS 26 icons from it, so no fallback set is needed
-- [x] Beta app icon: `Resources/AppIconBeta.icon`, the same layers on sepia
+- [x] Beta app icon: `Resources/AppIconBeta.icon`, the same navy icon with a red BETA banner layer (as in Tube Service)
 
 ## QA
 
