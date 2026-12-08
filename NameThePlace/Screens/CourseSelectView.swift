@@ -5,12 +5,12 @@ struct CourseSelectView: View {
     /// Pre-loaded course metadata keyed by resource name, provided by RootView so it
     /// survives across sheet presentations.
     let allCourses: [String: Course]
-    let entitlements: PurchaseStore
     let onSelect: (String, PlaybackMode) -> Void
     let onResume: (SavedCourseSession) -> Void
     let onStartOver: (SavedCourseSession, PlaybackMode) -> Void
     let onDiscardProgress: (SavedCourseSession) -> Void
 
+    @Environment(PurchaseStore.self) private var purchases
     @State private var path: [CourseSelectDestination] = []
     @State private var titleTapCount = 0
     @State private var showFeatureFlags = false
@@ -86,7 +86,7 @@ struct CourseSelectView: View {
                     CategoryDetailView(
                         category: category,
                         allCourses: allCourses,
-                        hasUnlockedEverything: entitlements.hasUnlockedEverything,
+                        hasUnlockedEverything: purchases.hasUnlockedEverything,
                         records: recordsByResource,
                         onSelect: onSelect,
                         onLockedCourse: { course in lockedCourse = LockedCourse(course: course) }
@@ -96,7 +96,7 @@ struct CourseSelectView: View {
         }
         .sheet(isPresented: $showFeatureFlags) { FeatureFlagsView() }
         .sheet(item: $lockedCourse) { lockedCourse in
-            UnlockEverythingPaywallView(entitlements: entitlements, courseTitle: lockedCourse.title)
+            UnlockEverythingPaywallView(courseTitle: lockedCourse.title)
                 .presentationDetents([.large])
                 .presentationBackgroundInteraction(.disabled)
                 .presentationDragIndicator(.visible)
@@ -163,7 +163,7 @@ struct CourseSelectView: View {
     private func categoryRow(_ category: CourseCategory) -> some View {
         let courses = category.courses
         let lockedCount =
-            entitlements.hasUnlockedEverything ? 0 : courses.filter(\.isPremium).count
+            purchases.hasUnlockedEverything ? 0 : courses.filter(\.isPremium).count
         let freeTitles = courses.filter { !$0.isPremium }.map(\.title)
         let subtitle =
             lockedCount > 0 && !freeTitles.isEmpty
@@ -304,7 +304,7 @@ struct CourseSelectView: View {
         course: Course,
         savedSession: SavedCourseSession
     ) {
-        if entry.isPremium && !entitlements.hasUnlockedEverything {
+        if entry.isPremium && !purchases.hasUnlockedEverything {
             lockedCourse = LockedCourse(course: course)
         } else {
             onResume(savedSession)
@@ -317,7 +317,7 @@ struct CourseSelectView: View {
         savedSession: SavedCourseSession,
         playback: PlaybackMode
     ) {
-        if entry.isPremium && !entitlements.hasUnlockedEverything {
+        if entry.isPremium && !purchases.hasUnlockedEverything {
             lockedCourse = LockedCourse(course: course)
         } else {
             onStartOver(savedSession, playback)

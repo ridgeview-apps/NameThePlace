@@ -4,7 +4,6 @@ import SwiftUI
 struct RootView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var camera = CameraState()
-    @State private var entitlements = PurchaseStore()
     @State private var session: CourseSession?
     @State private var mapPlaces: [Place] = []
     /// World-land feature IDs the active course hides so its higher-resolution
@@ -81,7 +80,6 @@ struct RootView: View {
                 Text("You can continue from this question later.")
             }.task {
                 camera.animationScale = fastPlay ? 0.15 : 1.0
-                await entitlements.start()
                 loadAllCourseMeta()
                 await loadBackground()
                 await loadLakes()
@@ -102,7 +100,6 @@ struct RootView: View {
             .fullScreenCover(isPresented: $showCourseSelect) {
                 CourseSelectView(
                     allCourses: allCourses,
-                    entitlements: entitlements,
                     onSelect: { resource, playback in
                         showCourseSelect = false
                         selectedCourseResource = resource
@@ -624,4 +621,4 @@ extension View {
     }
 }
 
-#Preview { RootView() }
+#Preview { RootView().appEnvironment(AppDataStore(dependencies: .live)) }

@@ -5,16 +5,7 @@ import StoreKit
 @MainActor
 @Observable
 final class PurchaseStore {
-    /// Set per build configuration in `Config/*.xcconfig`, because each App Store
-    /// Connect app (main and Beta) needs its own product ID.
-    static let unlockEverythingProductID: String = {
-        guard let id = Bundle.main.object(forInfoDictionaryKey: "unlockEverythingProductID") as? String,
-            !id.isEmpty
-        else {
-            fatalError("unlockEverythingProductID missing from Info.plist")
-        }
-        return id
-    }()
+    let unlockEverythingProductID: String
 
     private(set) var hasUnlockedEverything = false
     private(set) var isRestoringPurchases = false
@@ -22,6 +13,10 @@ final class PurchaseStore {
 
     private var didStart = false
     private var updatesTask: Task<Void, Never>?
+
+    init(unlockEverythingProductID: String) {
+        self.unlockEverythingProductID = unlockEverythingProductID
+    }
 
     func start() async {
         guard !didStart else { return }
@@ -51,7 +46,7 @@ final class PurchaseStore {
 
         for await verification in Transaction.currentEntitlements {
             guard case .verified(let transaction) = verification,
-                transaction.productID == Self.unlockEverythingProductID,
+                transaction.productID == unlockEverythingProductID,
                 transaction.revocationDate == nil
             else { continue }
 
@@ -73,7 +68,7 @@ final class PurchaseStore {
     private func apply(_ verification: VerificationResult<Transaction>) async {
         guard case .verified(let transaction) = verification else { return }
 
-        if transaction.productID == Self.unlockEverythingProductID {
+        if transaction.productID == unlockEverythingProductID {
             hasUnlockedEverything = transaction.revocationDate == nil
             await transaction.finish()
         }
