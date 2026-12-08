@@ -8,8 +8,6 @@ final class PurchaseStore {
     let unlockEverythingProductID: String
 
     private(set) var hasUnlockedEverything = false
-    private(set) var isRestoringPurchases = false
-    private(set) var restoreMessage: String?
 
     /// Whether the Feature Flags paywall bypass can apply: only for installs from outside the
     /// App Store, such as TestFlight. The same build is installed from both, so this is read at
@@ -26,19 +24,25 @@ final class PurchaseStore {
 
     private let featureFlags: FeatureFlagsStore
     private let readInstallEnvironment: @Sendable () async -> AppStore.Environment?
+    private let syncWithAppStore: @Sendable () async throws -> Void
     private var didStart = false
     private var updatesTask: Task<Void, Never>?
 
-    /// - Parameter readInstallEnvironment: For tests: the environment that signed the app's
-    ///   install, or `nil` if it can't be read. Defaults to reading the app's install record.
+    /// - Parameters:
+    ///   - readInstallEnvironment: For tests: the environment that signed the app's install, or
+    ///     `nil` if it can't be read. Defaults to reading the app's install record.
+    ///   - syncWithAppStore: For tests: stands in for `AppStore.sync()`, which needs a signed-in
+    ///     Apple Account.
     init(
         unlockEverythingProductID: String,
         featureFlags: FeatureFlagsStore,
-        readInstallEnvironment: (@Sendable () async -> AppStore.Environment?)? = nil
+        readInstallEnvironment: (@Sendable () async -> AppStore.Environment?)? = nil,
+        syncWithAppStore: (@Sendable () async throws -> Void)? = nil
     ) {
         self.unlockEverythingProductID = unlockEverythingProductID
         self.featureFlags = featureFlags
         self.readInstallEnvironment = readInstallEnvironment ?? Self.readAppTransactionEnvironment
+        self.syncWithAppStore = syncWithAppStore ?? { try await AppStore.sync() }
     }
 
     func start() async {
@@ -63,20 +67,10 @@ final class PurchaseStore {
         allowsPaywallBypass = environment != .production
     }
 
-    func restorePurchases() async {
-        restoreMessage = nil
-        isRestoringPurchases = true
-        defer { isRestoringPurchases = false }
-
-        do {
-            try await AppStore.sync()
-            await refreshEntitlements()
-            if !hasUnlockedEverything {
-                restoreMessage = "No unlock purchase was found."
-            }
-        } catch {
-            restoreMessage = "Purchases could not be restored."
-        }
+    /// Callers check `hasUnlockedEverything` afterwards to tell whether a purchase was found.
+    func restorePurchases() async throws {
+        try await syncWithAppStore()
+        await refreshEntitlements()
     }
 
     private func refreshEntitlements() async {

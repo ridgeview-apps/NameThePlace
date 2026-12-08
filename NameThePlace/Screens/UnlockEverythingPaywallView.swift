@@ -7,6 +7,7 @@ struct UnlockEverythingPaywallView: View {
     @Environment(PurchaseStore.self) private var purchases
     @Environment(\.dismiss) private var dismiss
 
+    @State private var isRestoring = false
     @State private var alert: PaywallAlert?
 
     var body: some View {
@@ -17,7 +18,7 @@ struct UnlockEverythingPaywallView: View {
                 ProductView(id: purchases.unlockEverythingProductID)
                     .productViewStyle(UnlockAllCoursesProductStyle())
 
-                restoreSection
+                restoreButton
             }
             .padding(.horizontal, 24)
             .padding(.top, 28)
@@ -75,45 +76,64 @@ struct UnlockEverythingPaywallView: View {
         }
     }
 
-    private var restoreSection: some View {
-        VStack(spacing: 8) {
-            Button {
-                Task { await purchases.restorePurchases() }
-            } label: {
-                Text(purchases.isRestoringPurchases ? "Restoring purchases..." : "Restore purchases")
-                    .font(.footnote.weight(.semibold))
+    private var restoreButton: some View {
+        Button(action: restorePurchases) {
+            if isRestoring {
+                ProgressView()
+            } else {
+                Text("Restore Purchases")
             }
-            .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
-            .disabled(purchases.isRestoringPurchases)
+        }
+        .font(.subheadline)
+        .buttonStyle(.borderless)
+        .disabled(isRestoring)
+    }
 
-            if let message = purchases.restoreMessage {
-                Text(message)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+    /// A restore that finds the purchase needs no feedback here: `hasFullAccess` changing closes
+    /// the paywall. "Nothing to restore" checks the purchase itself, not the paywall bypass.
+    private func restorePurchases() {
+        isRestoring = true
+        Task {
+            defer { isRestoring = false }
+            do {
+                try await purchases.restorePurchases()
+                if !purchases.hasUnlockedEverything {
+                    alert = .nothingToRestore
+                }
+            } catch StoreKitError.userCancelled {
+                // Dismissing the Apple Account sign-in isn't an error worth reporting.
+            } catch {
+                alert = .restoreFailed(errorMessage: error.localizedDescription)
             }
         }
     }
 }
 
-/// Purchase outcomes the product view doesn't report itself. Success needs no alert: the paywall
-/// closes once the purchase unlocks the courses.
+/// Purchase and restore outcomes the product view doesn't report itself. Success needs no alert:
+/// the paywall closes once the purchase unlocks the courses.
 private enum PaywallAlert {
     case purchaseFailed(errorMessage: String)
     case purchasePending
+    case nothingToRestore
+    case restoreFailed(errorMessage: String)
 
     var title: LocalizedStringResource {
         switch self {
         case .purchaseFailed: "Purchase Failed"
         case .purchasePending: "Waiting for Approval"
+        case .nothingToRestore: "Nothing to Restore"
+        case .restoreFailed: "Restore Failed"
         }
     }
 
     var message: Text {
         switch self {
-        case .purchaseFailed(let errorMessage): Text(verbatim: errorMessage)
-        case .purchasePending: Text("The courses unlock once the purchase is approved.")
+        case .purchaseFailed(let errorMessage), .restoreFailed(let errorMessage):
+            Text(verbatim: errorMessage)
+        case .purchasePending:
+            Text("The courses unlock once the purchase is approved.")
+        case .nothingToRestore:
+            Text("No unlock purchase was found for this Apple Account.")
         }
     }
 }
