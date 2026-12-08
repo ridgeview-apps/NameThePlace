@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 struct RootView: View {
-    @Environment(\.modelContext) private var modelContext
+    @Environment(AppDataStore.self) private var appData
     @Environment(FeatureFlagsStore.self) private var featureFlags
     @State private var camera = CameraState()
     @State private var session: CourseSession?
@@ -113,7 +113,7 @@ struct RootView: View {
                     onStartOver: { savedSession, playback in
                         showCourseSelect = false
                         selectedCourseResource = savedSession.courseResource
-                        deleteSavedSession(for: savedSession.courseResource)
+                        appData.progress.deleteSavedSession(for: savedSession.courseResource)
                         Task {
                             await loadAndStart(
                                 courseResource: savedSession.courseResource,
@@ -122,7 +122,7 @@ struct RootView: View {
                         }
                     },
                     onDiscardProgress: { savedSession in
-                        deleteSavedSession(for: savedSession.courseResource)
+                        appData.progress.deleteSavedSession(for: savedSession.courseResource)
                     }
                 )
             }
@@ -368,90 +368,25 @@ struct RootView: View {
 
     private func saveRecord() {
         guard let resource = selectedCourseResource, let session else { return }
-        let correct = session.correctPlaceIds.count
-        let total = session.totalNodeCount
-        let descriptor = FetchDescriptor<CourseRecord>(
-            predicate: #Predicate<CourseRecord> { $0.courseResource == resource }
+        appData.progress.saveRecord(
+            courseResource: resource,
+            correctCount: session.correctPlaceIds.count,
+            totalCount: session.totalNodeCount
         )
-        if let existing = try? modelContext.fetch(descriptor).first {
-            if correct > existing.bestCorrect {
-                existing.bestCorrect = correct
-                existing.bestTotal = total
-            }
-            existing.lastPlayedDate = .now
-        } else {
-            modelContext.insert(
-                CourseRecord(
-                    courseResource: resource,
-                    bestCorrect: correct,
-                    bestTotal: total,
-                    lastPlayedDate: .now
-                )
-            )
-        }
     }
 
     private func saveSessionProgress() {
-        guard
-            let resource = selectedCourseResource,
-            let session,
-            let currentNodeIndex = session.savedProgressNodeIndex
-        else {
-            deleteSavedSession()
-            return
-        }
-
-        let correctIds = Array(session.correctPlaceIds).sorted()
-        let missedIds = Array(session.missedPlaceIds).sorted()
-        let descriptor = FetchDescriptor<SavedCourseSession>(
-            predicate: #Predicate<SavedCourseSession> { $0.courseResource == resource }
-        )
-        if let existing = try? modelContext.fetch(descriptor).first {
-            existing.playbackModeRawValue = session.playbackMode.rawValue
-            existing.playOrderPlaceIds = session.playOrderPlaceIds
-            existing.currentNodeIndex = currentNodeIndex
-            existing.correctPlaceIds = correctIds
-            existing.missedPlaceIds = missedIds
-            existing.updatedAt = .now
+        guard let resource = selectedCourseResource else { return }
+        if let session {
+            appData.progress.saveProgress(courseResource: resource, session: session)
         } else {
-            modelContext.insert(
-                SavedCourseSession(
-                    courseResource: resource,
-                    playbackMode: session.playbackMode,
-                    playOrderPlaceIds: session.playOrderPlaceIds,
-                    currentNodeIndex: currentNodeIndex,
-                    correctPlaceIds: correctIds,
-                    missedPlaceIds: missedIds,
-                    updatedAt: .now
-                )
-            )
-        }
-        deleteSavedSessions(except: resource)
-    }
-
-    /// Only one unfinished game is kept: saving progress in one course drops any other
-    /// course's saved session, so discarding the Continue row never surfaces an older game.
-    private func deleteSavedSessions(except resource: String) {
-        let descriptor = FetchDescriptor<SavedCourseSession>(
-            predicate: #Predicate<SavedCourseSession> { $0.courseResource != resource }
-        )
-        for savedSession in (try? modelContext.fetch(descriptor)) ?? [] {
-            modelContext.delete(savedSession)
+            appData.progress.deleteSavedSession(for: resource)
         }
     }
 
     private func deleteSavedSession() {
         guard let resource = selectedCourseResource else { return }
-        deleteSavedSession(for: resource)
-    }
-
-    private func deleteSavedSession(for resource: String) {
-        let descriptor = FetchDescriptor<SavedCourseSession>(
-            predicate: #Predicate<SavedCourseSession> { $0.courseResource == resource }
-        )
-        if let savedSession = try? modelContext.fetch(descriptor).first {
-            modelContext.delete(savedSession)
-        }
+        appData.progress.deleteSavedSession(for: resource)
     }
 
     // MARK: - Data loading
@@ -621,4 +556,9 @@ extension View {
     }
 }
 
-#Preview { RootView().appEnvironment(AppDataStore(dependencies: .live)) }
+#Preview {
+    let modelContainer = ModelContainer.appContainer(isStoredInMemoryOnly: true)
+    RootView()
+        .appEnvironment(AppDataStore(dependencies: .live, modelContext: modelContainer.mainContext))
+        .modelContainer(modelContainer)
+}

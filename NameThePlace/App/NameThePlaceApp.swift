@@ -1,8 +1,19 @@
 import SwiftData
 import SwiftUI
 
-@main struct NameThePlaceApp: App {
-    @State private var appData = AppDataStore(dependencies: .live)
+@main
+@MainActor
+struct NameThePlaceApp: App {
+    private let modelContainer: ModelContainer
+    @State private var appData: AppDataStore
+
+    init() {
+        let modelContainer = ModelContainer.appContainer()
+        self.modelContainer = modelContainer
+        _appData = State(
+            initialValue: AppDataStore(dependencies: .live, modelContext: modelContainer.mainContext)
+        )
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -10,7 +21,8 @@ import SwiftUI
                 .appEnvironment(appData)
                 .task { await appData.start() }
         }
-        .modelContainer(for: [CourseRecord.self, SavedCourseSession.self])
+        // ProgressStore writes through the same container that the views' @Query lists read.
+        .modelContainer(modelContainer)
     }
 }
 

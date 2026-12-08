@@ -23,7 +23,7 @@ struct CourseSelectView: View {
         Dictionary(uniqueKeysWithValues: records.map { ($0.courseResource, $0) })
     }
 
-    /// The single unfinished game (see `RootView.saveSessionProgress`); sorting by recency
+    /// The single unfinished game (see `ProgressStore.saveProgress`); sorting by recency
     /// only guards against a stale extra row.
     private var latestSavedCourseSession:
         (
