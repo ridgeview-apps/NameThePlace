@@ -7,7 +7,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Folder restructure to mirror Tube Service (App / Models / Engine / DataStores / Rendering / PresentationViews / Screens)
 - [x] Data stores: `AppDataStore` owning `PurchaseStore`, `ProgressStore` and `FeatureFlagsStore` (`GameStore` joins it with the `RootView` split)
 - [ ] Break up `RootView` into `GameScreen` + `GameStore` + small presentation views
-- [ ] Show a "Running unit tests…" placeholder instead of `RootView` when the app hosts unit tests (as Tube Service does), so tests don't start StoreKit or touch the real UserDefaults
+- [x] Show a "Running unit tests…" placeholder instead of `RootView` when the app hosts unit tests (as Tube Service does), so tests don't start StoreKit or touch the real UserDefaults
 - [ ] "Bypass Paywall" feature flag, only honoured on TestFlight / Xcode installs
 - [ ] Decide the minimum iOS version: the app targets 18.6 (with iOS 26 fallbacks), the project and tests 26.5
 - [ ] Natural Earth credit in an acknowledgements / about screen

@@ -8,7 +8,9 @@ struct NameThePlaceApp: App {
     @State private var appData: AppDataStore
 
     init() {
-        let modelContainer = ModelContainer.appContainer()
+        let modelContainer = ModelContainer.appContainer(
+            isStoredInMemoryOnly: ProcessInfo.isRunningUnitTests
+        )
         self.modelContainer = modelContainer
         _appData = State(
             initialValue: AppDataStore(dependencies: .live, modelContext: modelContainer.mainContext)
@@ -17,9 +19,15 @@ struct NameThePlaceApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .appEnvironment(appData)
-                .task { await appData.start() }
+            // Unit tests run inside the app, so skip the game (StoreKit, map loading, saving)
+            // while they're running.
+            if ProcessInfo.isRunningUnitTests {
+                Text("Running unit tests…")
+            } else {
+                RootView()
+                    .appEnvironment(appData)
+                    .task { await appData.start() }
+            }
         }
         // ProgressStore writes through the same container that the views' @Query lists read.
         .modelContainer(modelContainer)
