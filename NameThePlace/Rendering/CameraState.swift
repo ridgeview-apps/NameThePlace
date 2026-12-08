@@ -467,7 +467,7 @@ import Observation
 
     /// Course-derived manual zoom-in ceiling, independent of the last scripted frame.
     /// Set at course load to the tightest framing the course uses (see
-    /// `RootView.contentZoomCeiling`) so a player can still zoom in to inspect a dense
+    /// `GameStore.contentZoomCeiling`) so a player can still zoom in to inspect a dense
     /// course after completion, when `_frameZoom` has relaxed to the wide overview.
     var maxContentZoom: Double = 20_000.0
 

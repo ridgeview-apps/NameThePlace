@@ -1,0 +1,146 @@
+import SwiftData
+import SwiftUI
+
+/// The game: the map with the question panel and controls over it, plus the course picker
+/// and completion sheet. `GameStore` owns the state and logic.
+struct GameScreen: View {
+    @Environment(GameStore.self) private var game
+    @Environment(FeatureFlagsStore.self) private var featureFlags
+    @State private var showQuitConfirmation = false
+
+    private var mapTheme: MapTheme {
+        MapTheme.resolve(featureFlags.flags.mapThemeID).withAccent(featureFlags.flags.mapAccentID)
+    }
+
+    // MARK: - Body
+
+    var body: some View {
+        @Bindable var game = game
+        ZStack(alignment: .bottom) {
+            MapView(
+                places: game.mapPlaces,
+                visualStates: game.visualStates,
+                trailCentroids: game.session?.trailCentroids ?? [],
+                backgroundPlaces: game.filteredBackgroundPlaces,
+                lakePlaces: game.lakePlaces,
+                borderPaths: game.borderPaths,
+                camera: game.camera,
+                pulseStyle: game.mapPulseStyle,
+                travelMarker: game.mapTravelMarker,
+                showContextLabels: game.session?.showContextLabels ?? false,
+                answerFeedback: game.answerFeedback,
+                theme: mapTheme
+            )
+            .ignoresSafeArea()
+
+            if let session = game.session, game.isQuestionPanelVisible,
+                let question = session.currentQuestion
+            {
+                QuestionPanelView(question: question) { placeId in session.submitAnswer(placeId) }
+                    .padding(.bottom, 12)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.size.height
+                    } action: { h in
+                        if h > 0 { game.camera.panelHeight = h }
+                    }
+            }
+        }
+        .overlay(alignment: .top) { progressHUD }
+        .overlay(alignment: .topLeading) { leaveButton }
+        .overlay(alignment: .topTrailing) { returnToCurrentButton }
+        .overlay(alignment: .trailing) { debugAppearanceMenu }
+        .alert("Leave course?", isPresented: $showQuitConfirmation) {
+            Button("Leave") { game.leaveCourse() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("You can continue from this question later.")
+        }
+        .task { game.loadMapData() }
+        .animation(.spring(duration: 0.35), value: game.session?.state)
+        .onChange(of: game.session?.state) { _, newState in
+            guard let newState else { return }
+            game.handleStateChange(newState)
+        }
+        .onChange(of: featureFlags.flags.isFastPlayEnabled) { game.syncAnimationSpeed() }
+        .fullScreenCover(isPresented: $game.isCourseSelectPresented) {
+            CourseSelectView(
+                allCourses: game.allCourses,
+                onSelect: { game.startCourse($0, playback: $1) },
+                onResume: { game.resume($0) },
+                onStartOver: { game.startOver($0, playback: $1) },
+                onDiscardProgress: { game.discardProgress($0) }
+            )
+        }
+        .sheet(isPresented: $game.isCompletionSheetPresented) {
+            if let data = game.completionData {
+                CourseCompleteView(
+                    courseTitle: data.courseTitle,
+                    correctCount: data.correctCount,
+                    totalCount: data.totalCount,
+                    missedEntries: data.missedEntries,
+                    playbackMode: data.playbackMode,
+                    onReplay: { game.replay() },
+                    onShuffle: { game.shuffle() },
+                    onChooseCourse: { game.chooseCourse() }
+                )
+            }
+        }
+        // Tint every control (including the presented course-select and completion screens
+        // and alerts) to match the map theme, so no system blue leaks in.
+        .tint(mapTheme.controlTint)
+        .environment(\.mapTheme, mapTheme)
+    }
+
+    // MARK: - Overlays
+
+    /// Persistent progress readout pinned to the top. Gated on an active session rather than on
+    /// panel visibility, so it stays on screen through the flight transitions between questions.
+    @ViewBuilder private var progressHUD: some View {
+        if let session = game.session, game.isPlaying {
+            ProgressHUDView(
+                questionNumber: session.sessionQuestionNumber,
+                totalCount: session.totalNodeCount,
+                correctCount: session.correctPlaceIds.count,
+                missedCount: session.missedPlaceIds.count
+            )
+            .padding(.top, 8)
+            .transition(.move(edge: .top).combined(with: .opacity))
+        }
+    }
+
+    @ViewBuilder private var leaveButton: some View {
+        if game.isPlaying {
+            LeaveCourseButton { showQuitConfirmation = true }
+                .padding(.top, 8)
+                .padding(.leading, 16)
+                .transition(.scale.combined(with: .opacity))
+        }
+    }
+
+    @ViewBuilder private var returnToCurrentButton: some View {
+        if game.isPlaying, game.session?.currentFrameBBox != nil {
+            ReturnToCurrentButton { game.returnToCurrentPlace() }
+                .padding(.top, 8)
+                .padding(.trailing, 16)
+                .transition(.scale.combined(with: .opacity))
+        }
+    }
+
+    @ViewBuilder private var debugAppearanceMenu: some View {
+        #if DEBUG
+            DebugAppearanceMenu(
+                accentID: Bindable(featureFlags).flags.mapAccentID,
+                themeID: Bindable(featureFlags).flags.mapThemeID
+            )
+            .padding(.trailing, 16)
+        #endif
+    }
+}
+
+#Preview {
+    let modelContainer = ModelContainer.appContainer(isStoredInMemoryOnly: true)
+    GameScreen()
+        .appEnvironment(AppDataStore(dependencies: .live, modelContext: modelContainer.mainContext))
+        .modelContainer(modelContainer)
+}

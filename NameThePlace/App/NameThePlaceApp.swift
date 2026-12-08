@@ -24,7 +24,7 @@ struct NameThePlaceApp: App {
             if ProcessInfo.isRunningUnitTests {
                 Text("Running unit tests…")
             } else {
-                RootView()
+                GameScreen()
                     .appEnvironment(appData)
                     .task { await appData.start() }
             }
@@ -41,5 +41,6 @@ extension View {
             .environment(appData)
             .environment(appData.purchases)
             .environment(appData.featureFlags)
+            .environment(appData.game)
     }
 }
