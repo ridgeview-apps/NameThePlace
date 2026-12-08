@@ -34,7 +34,7 @@ Everything still to do before the first App Store release. Tick items off as the
 ### Game polish
 
 - [x] Remove the lat/long grid (graticule) from the map
-- [ ] Enlarged label on arrival: after answering, show the place's label and flag at about 2× size, then shrink it to the normal 10pt as the camera flies to the next place (tied to flight progress). On the last answer, shrink it after a 2–3 s pause. Do this after chunk 5 (`GameStore` will own the just-answered place and flight progress)
+- [x] Enlarged label on arrival: after answering, show the place's label and flag at about 2× size, then shrink it to the normal 10pt as the camera flies to the next place (tied to flight progress). On the last answer, shrink it after a 2–3 s pause. Do this after chunk 5 (`GameStore` will own the just-answered place and flight progress)
 
 ## CI and builds
 
