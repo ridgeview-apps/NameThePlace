@@ -174,6 +174,71 @@ struct GameStoreTests {
         #expect(try savedSessions().isEmpty)
     }
 
+    // MARK: - Arrival label
+
+    @Test func arrivalLabelFollowsTheAnsweredPlaceUntilTheNextFlightLands() async throws {
+        featureFlags.flags.isFastPlayEnabled = true
+        let game = try makeGame()
+        await game.startCourse("europe", playback: .inOrder).value
+        let session = try #require(game.session)
+        session.showQuestion()
+
+        session.submitAnswer("A")
+        let feedbackPause = game.handleStateChange(session.state)
+        #expect(game.arrivalLabel == ArrivalLabel(placeId: "A", phase: .held))
+
+        await feedbackPause?.value
+        #expect(session.state == .framingNode)
+        #expect(game.arrivalLabel == ArrivalLabel(placeId: "A", phase: .followsFlight))
+
+        await game.handleStateChange(session.state)?.value
+        #expect(session.state == .questionShown)
+        #expect(game.arrivalLabel == nil)
+    }
+
+    @Test func lastAnswerLabelShrinksAfterAPauseThatCarriesIntoCompletion() async throws {
+        featureFlags.flags.isFastPlayEnabled = true
+        let game = try makeGame(nodeCount: 2)
+        await game.startCourse("europe", playback: .inOrder).value
+        let session = try #require(game.session)
+        answer(session, correctly: true)
+        session.showQuestion()
+        let expected = ArrivalLabel(placeId: "B", phase: .shrinksAfter(.milliseconds(400)))
+
+        session.submitAnswer("B")
+        let feedbackPause = game.handleStateChange(session.state)
+        #expect(game.arrivalLabel == expected)
+
+        await feedbackPause?.value
+        game.handleStateChange(session.state)
+        #expect(session.state == .finished)
+        #expect(game.arrivalLabel == expected)
+    }
+
+    @Test(arguments: [(false, Duration.seconds(2.5)), (true, .milliseconds(400))])
+    func lastAnswerHoldIsShorterWithFastPlay(isFastPlayEnabled: Bool, expected: Duration) throws {
+        featureFlags.flags.isFastPlayEnabled = isFastPlayEnabled
+        let game = try makeGame()
+        #expect(game.lastAnswerLabelHold == expected)
+    }
+
+    @Test func playAgainClearsTheArrivalLabel() async throws {
+        let game = try await makeFinishedGameWithArrivalLabel()
+
+        game.replay()
+
+        #expect(game.arrivalPlaceId == nil)
+        #expect(game.arrivalLabel == nil)
+    }
+
+    @Test func choosingACourseClearsTheArrivalLabel() async throws {
+        let game = try await makeFinishedGameWithArrivalLabel()
+
+        game.chooseCourse()
+
+        #expect(game.arrivalPlaceId == nil)
+    }
+
     // MARK: - Helpers
 
     private func makeGame(nodeCount: Int = 3) throws -> GameStore {
@@ -200,6 +265,27 @@ struct GameStoreTests {
             answer(session, correctly: true)
         }
         game.handleStateChange(session.state)
+    }
+
+    /// Answers the last question the way `GameScreen` does, through `handleStateChange`, and
+    /// waits for the feedback pause so the session has finished.
+    private func answerLastQuestion(_ game: GameStore) async throws {
+        let session = try #require(game.session)
+        session.showQuestion()
+        session.submitAnswer(session.currentPlace?.id ?? "")
+        await game.handleStateChange(session.state)?.value
+    }
+
+    /// A finished two-question course whose last answer left an arrival label behind.
+    private func makeFinishedGameWithArrivalLabel() async throws -> GameStore {
+        featureFlags.flags.isFastPlayEnabled = true
+        let game = try makeGame(nodeCount: 2)
+        await game.startCourse("europe", playback: .inOrder).value
+        answer(try #require(game.session), correctly: true)
+        try await answerLastQuestion(game)
+        game.handleStateChange(.finished)
+        #expect(game.arrivalPlaceId != nil)
+        return game
     }
 
     private func records() throws -> [CourseRecord] {

@@ -47,6 +47,9 @@ final class GameStore {
     private(set) var allCourses: [String: Course] = [:]
     /// Set when a course finishes. The completion sheet is presented whenever this is non-nil.
     private(set) var completionData: CompletionData?
+    /// The just-answered place, whose label shows enlarged until the flight to the next place
+    /// lands. After the last answer it stays set until the course closes or restarts.
+    private(set) var arrivalPlaceId: String?
     var isCourseSelectPresented = true
 
     private let progress: ProgressStore
@@ -80,6 +83,11 @@ final class GameStore {
 
     private var feedbackPauseDuration: Duration {
         featureFlags.flags.isFastPlayEnabled ? .milliseconds(150) : .seconds(1.5)
+    }
+
+    /// How long the last answer's label stays enlarged, counted from the answer.
+    var lastAnswerLabelHold: Duration {
+        featureFlags.flags.isFastPlayEnabled ? .milliseconds(400) : .seconds(2.5)
     }
 
     /// Speeds up camera flights while Fast Play is on. `GameScreen` calls this when the flag changes.
@@ -138,6 +146,7 @@ final class GameStore {
 
     func replay() {
         completionData = nil
+        arrivalPlaceId = nil
         session?.restart()
     }
 
@@ -158,32 +167,37 @@ final class GameStore {
         session = nil
         selectedCourseResource = nil
         completionData = nil
+        arrivalPlaceId = nil
         isCourseSelectPresented = true
     }
 
     // MARK: - State machine
 
-    /// `GameScreen` calls this whenever the session's state changes.
-    func handleStateChange(_ state: SessionState) {
+    /// `GameScreen` calls this whenever the session's state changes. Returns the flight or
+    /// feedback-pause task it starts, if any, so tests can wait for it.
+    @discardableResult func handleStateChange(_ state: SessionState) -> Task<Void, Never>? {
         switch state {
         case .framingNode:
             saveSessionProgress()
-            guard let session, let bbox = session.currentFrameBBox else { return }
+            guard let session, let bbox = session.currentFrameBBox else { return nil }
             let previousBBox = session.previousFrameBBox
             let paddingFraction = session.currentFramePaddingFraction
             let startDuration = session.currentNode?.startAnimationDuration
-            Task {
+            return Task {
                 await camera.travelTo(
                     bbox,
                     from: previousBBox,
                     arrivingPaddingFraction: paddingFraction,
                     courseStartDuration: startDuration
                 )
+                // The departed place's label has shrunk back to normal size by now.
+                arrivalPlaceId = nil
                 session.showQuestion()
             }
         case .answered:
             saveSessionProgress()
-            Task {
+            arrivalPlaceId = session?.currentPlace?.id
+            return Task {
                 try? await Task.sleep(for: feedbackPauseDuration)
                 // Zero the trail reveal only when another node is about to be added.
                 // On the final answer there is no follow-up travelTo call to restore
@@ -206,7 +220,8 @@ final class GameStore {
                     playbackMode: session.playbackMode
                 )
             }
-        default: break
+            return nil
+        default: return nil
         }
     }
 
@@ -285,6 +300,7 @@ final class GameStore {
     private func prepareMap(course: Course, places placesById: [String: Place]) {
         overviewBBox = computedOverviewBBox(for: placesById)
         mapPlaces = Array(placesById.values)
+        arrivalPlaceId = nil
         backgroundExcludeIds = course.backgroundExcludeIds
         borderPaths =
             course.borderOverlayResource

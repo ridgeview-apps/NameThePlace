@@ -44,6 +44,38 @@ struct AnswerFeedback: Equatable {
     let isCorrect: Bool
 }
 
+/// The just-answered place's label, shown enlarged and shrinking back to normal size as the
+/// camera leaves. `GameStore` sets the phase; `MapView` works out the per-frame scale.
+struct ArrivalLabel: Equatable {
+    enum Phase: Equatable {
+        /// Answer feedback is showing: full size.
+        case held
+        /// Flying to the next place: shrinks with the camera's flight progress.
+        case followsFlight
+        /// The last answer, which has no flight to the next place: shrinks after this pause,
+        /// measured from the answer.
+        case shrinksAfter(Duration)
+    }
+
+    let placeId: String
+    let phase: Phase
+
+    static let maxScale = 2.0
+
+    /// Full size as the flight departs, normal size as it lands.
+    static func scale(flightProgress: Double) -> Double {
+        let progress = min(1.0, max(0.0, flightProgress))
+        return maxScale - (maxScale - 1.0) * progress
+    }
+
+    /// Caps `scale` so a label `labelWidth` wide at normal size still fits in `availableWidth`
+    /// (e.g. "Washington D.C., United States of America"). Never goes below normal size.
+    static func cappedScale(_ scale: Double, labelWidth: CGFloat, availableWidth: CGFloat) -> Double {
+        guard labelWidth > 0 else { return scale }
+        return max(1.0, min(scale, availableWidth / labelWidth))
+    }
+}
+
 struct MapView: View {
     let places: [Place]
     let visualStates: [String: PlaceVisualState]
