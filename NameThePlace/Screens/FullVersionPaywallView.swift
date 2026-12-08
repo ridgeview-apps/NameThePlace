@@ -1,4 +1,5 @@
 import StoreKit
+import SwiftData
 import SwiftUI
 
 struct FullVersionPaywallView: View {
@@ -14,6 +15,8 @@ struct FullVersionPaywallView: View {
         ScrollView {
             VStack(spacing: 24) {
                 header
+
+                FullVersionFeatures()
 
                 ProductView(id: purchases.fullVersionProductID)
                     .productViewStyle(FullVersionProductStyle())
@@ -49,30 +52,24 @@ struct FullVersionPaywallView: View {
     }
 
     private var header: some View {
-        VStack(spacing: 18) {
-            Image(systemName: "lock.open.fill")
-                .font(.system(size: 46))
-                .foregroundStyle(.correctGreen)
+        VStack(spacing: 14) {
+            ZStack {
+                Circle()
+                    .fill(.tint.opacity(0.15))
+                    .frame(width: 72, height: 72)
+                Image(systemName: "lock.open.fill")
+                    .font(.system(size: 30, weight: .semibold))
+                    .foregroundStyle(.tint)
+            }
 
             VStack(spacing: 8) {
-                Text("Unlock All Courses")
+                Text("Get the Full Version")
                     .font(.title.bold())
-                    .multilineTextAlignment(.center)
-                Text("One purchase unlocks every premium route in Name the Place.")
-                    .font(.body)
+                Text("\(courseTitle) is included in the Full Version. One purchase unlocks every course.")
                     .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-
-            VStack(alignment: .leading, spacing: 12) {
-                Label("Continue with \(courseTitle)", systemImage: "play.fill")
-                Label("Capital routes beyond Europe", systemImage: "building.columns.fill")
-                Label("US States and State Capitals", systemImage: "map.fill")
-                Label("Future premium routes in this app", systemImage: "sparkles")
-            }
-            .font(.body)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .multilineTextAlignment(.center)
         }
     }
 
@@ -169,20 +166,20 @@ private struct FullVersionProductStyle: ProductViewStyle {
                 Button {
                     configuration.purchase()
                 } label: {
-                    Text("Unlock All Courses - \(product.displayPrice)")
+                    Text("Buy Full Version – \(product.displayPrice)")
                         .font(.headline)
                         .frame(maxWidth: .infinity, minHeight: 56)
                 }
                 .buttonStyle(.borderedProminent)
 
-                Text(product.description)
+                // The feature list above already says what's included, so the product's own
+                // description isn't repeated here.
+                Text("One-off purchase. No subscription.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         case .failure:
-            Text("Unlock unavailable. Please try again later.")
+            Text("The Full Version isn't available right now. Please try again later.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -190,4 +187,10 @@ private struct FullVersionProductStyle: ProductViewStyle {
             EmptyView()
         }
     }
+}
+
+#Preview {
+    let modelContainer = ModelContainer.appContainer(isStoredInMemoryOnly: true)
+    FullVersionPaywallView(courseTitle: "Asia Capitals")
+        .appEnvironment(AppDataStore(dependencies: .live, modelContext: modelContainer.mainContext))
 }
