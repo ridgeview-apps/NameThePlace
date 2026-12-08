@@ -1,8 +1,24 @@
 {
   "fill" : {
-    "solid" : "srgb:0.23922,0.18824,0.14902,1.00000"
+    "solid" : "srgb:0.00395,0.14751,0.32655,1.00000"
   },
   "groups" : [
+    {
+      "layers" : [
+        {
+          "image-name" : "3-beta-banner.png",
+          "name" : "3-beta-banner"
+        }
+      ],
+      "shadow" : {
+        "kind" : "none",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0.3
+      }
+    },
     {
       "layers" : [
         {
