@@ -41,5 +41,6 @@ extension View {
             .environment(appData)
             .environment(appData.purchases)
             .environment(appData.featureFlags)
+            .environment(appData.game)
     }
 }
