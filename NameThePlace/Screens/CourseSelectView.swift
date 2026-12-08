@@ -86,7 +86,7 @@ struct CourseSelectView: View {
                     CategoryDetailView(
                         category: category,
                         allCourses: allCourses,
-                        hasUnlockedEverything: purchases.hasUnlockedEverything,
+                        hasFullAccess: purchases.hasFullAccess,
                         records: recordsByResource,
                         onSelect: onSelect,
                         onLockedCourse: { course in lockedCourse = LockedCourse(course: course) }
@@ -163,7 +163,7 @@ struct CourseSelectView: View {
     private func categoryRow(_ category: CourseCategory) -> some View {
         let courses = category.courses
         let lockedCount =
-            purchases.hasUnlockedEverything ? 0 : courses.filter(\.isPremium).count
+            purchases.hasFullAccess ? 0 : courses.filter(\.isPremium).count
         let freeTitles = courses.filter { !$0.isPremium }.map(\.title)
         let subtitle =
             lockedCount > 0 && !freeTitles.isEmpty
@@ -304,7 +304,7 @@ struct CourseSelectView: View {
         course: Course,
         savedSession: SavedCourseSession
     ) {
-        if entry.isPremium && !purchases.hasUnlockedEverything {
+        if entry.isPremium && !purchases.hasFullAccess {
             lockedCourse = LockedCourse(course: course)
         } else {
             onResume(savedSession)
@@ -317,7 +317,7 @@ struct CourseSelectView: View {
         savedSession: SavedCourseSession,
         playback: PlaybackMode
     ) {
-        if entry.isPremium && !purchases.hasUnlockedEverything {
+        if entry.isPremium && !purchases.hasFullAccess {
             lockedCourse = LockedCourse(course: course)
         } else {
             onStartOver(savedSession, playback)
