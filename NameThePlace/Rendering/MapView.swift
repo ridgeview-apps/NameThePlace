@@ -87,7 +87,6 @@ struct MapView: View {
                 let backgroundPaths = preparedBackgroundPaths(viewport: viewport)
                 let coursePaths = preparedCoursePaths(viewport: viewport, routeProjection: routeProjection)
                 drawOcean(context: context, size: size)
-                drawGraticule(context: context, size: size)
                 drawCoastlineHalo(
                     context: context,
                     backgroundPaths: backgroundPaths,
@@ -163,42 +162,6 @@ struct MapView: View {
 
     private func drawOcean(context: GraphicsContext, size: CGSize) {
         context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(theme.ocean))
-    }
-
-    /// Draws a faint lat/long grid over the ocean. In Web Mercator each meridian is a
-    /// vertical screen line and each parallel a horizontal one, so the whole graticule is
-    /// axis-aligned straight lines — no per-point projection of a curve needed.
-    private func drawGraticule(context: GraphicsContext, size: CGSize) {
-        let step = 15.0
-        let centerWorld = MapProjection.worldPoint(for: camera.center)
-        let zoom = camera.zoomScale
-        var path = Path()
-
-        // Meridians: derive the visible longitude span from the viewport edges so copies
-        // beyond the antimeridian (when the world repeats at low zoom) are still covered.
-        let lonLeft = (centerWorld.x - size.width / 2 / zoom) * 360 - 180
-        let lonRight = (centerWorld.x + size.width / 2 / zoom) * 360 - 180
-        var lon = (lonLeft / step).rounded(.down) * step
-        while lon <= lonRight {
-            let x = size.width / 2 + ((lon + 180) / 360 - centerWorld.x) * zoom
-            path.move(to: CGPoint(x: x, y: 0))
-            path.addLine(to: CGPoint(x: x, y: size.height))
-            lon += step
-        }
-
-        // Parallels: Mercator spaces them unevenly toward the poles, so project each latitude.
-        var lat = -75.0
-        while lat <= 75.0 {
-            let worldY = MapProjection.worldPoint(for: Coordinate(latitude: lat, longitude: 0)).y
-            let y = size.height / 2 + (worldY - centerWorld.y) * zoom
-            if y >= 0, y <= size.height {
-                path.move(to: CGPoint(x: 0, y: y))
-                path.addLine(to: CGPoint(x: size.width, y: y))
-            }
-            lat += step
-        }
-
-        context.stroke(path, with: .color(theme.graticule), style: StrokeStyle(lineWidth: 0.5))
     }
 
     /// Draws a soft, lighter ring beneath every landmass so coastlines read with a little
