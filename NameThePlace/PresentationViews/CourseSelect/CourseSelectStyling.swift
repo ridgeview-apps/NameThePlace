@@ -41,17 +41,17 @@ struct CoursePlaybackMenu: View {
             Button {
                 onSelect(resource, .inOrder)
             } label: {
-                Label("Play in order", systemImage: "forward.fill")
+                Label(.playbackMenuInOrder, systemImage: "forward.fill")
             }
             Button {
                 onSelect(resource, .reverseOrder)
             } label: {
-                Label("Play in reverse", systemImage: "backward.fill")
+                Label(.playbackMenuReverse, systemImage: "backward.fill")
             }
             Button {
                 onSelect(resource, .random)
             } label: {
-                Label("Shuffle", systemImage: "shuffle")
+                Label(.playbackMenuShuffle, systemImage: "shuffle")
             }
         } label: {
             Image(systemName: "ellipsis.circle")

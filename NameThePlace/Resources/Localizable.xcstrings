@@ -265,6 +265,282 @@
         }
       }
     },
+    "common.cancel" : {
+      "comment" : "Cancel button in a confirmation alert.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "course.select.category.free.summary %@ %lld" : {
+      "comment" : "Subtitle of a category card that mixes free and locked courses. %1$@ is a list of the free course names (e.g. \"Europe\"); %2$lld is how many locked courses the category also has.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ free · %2$lld more"
+          }
+        }
+      }
+    },
+    "course.select.continue.progress %lld %lld %@" : {
+      "comment" : "Subtitle of the saved course in the Continue section. %1$lld is the question the player is on, %2$lld the course's question count, %3$@ the play order (e.g. \"Shuffle\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Question %1$lld / %2$lld • %3$@"
+          }
+        }
+      }
+    },
+    "course.select.course.best.score %lld %lld" : {
+      "comment" : "The player's best score on a course: %1$lld correct answers out of %2$lld questions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best: %1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "course.select.course.included.in.full.version" : {
+      "comment" : "Caption on a locked course. \"Full Version\" is the name of the one-off in-app purchase that unlocks every course.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Included in the Full Version"
+          }
+        }
+      }
+    },
+    "course.select.course.question.count %lld" : {
+      "comment" : "Number of questions in a course, under its name in the course list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld question"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld questions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "course.select.discard.alert.confirm" : {
+      "comment" : "Destructive button in the alert confirming that the saved course's progress should be deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        }
+      }
+    },
+    "course.select.discard.alert.message" : {
+      "comment" : "Message of the alert confirming that the saved course's progress should be deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This saved course cannot be resumed."
+          }
+        }
+      }
+    },
+    "course.select.discard.alert.title" : {
+      "comment" : "Title of the alert confirming that the saved course's progress should be deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard progress?"
+          }
+        }
+      }
+    },
+    "course.select.hero.tagline" : {
+      "comment" : "Tagline under the app's name at the top of the course picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Learn the world, one place at a time."
+          }
+        }
+      }
+    },
+    "course.select.hero.title" : {
+      "comment" : "The app's name, shown large at the top of the course picker. Keep it as the app's name unless the app has a localized name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name the Place"
+          }
+        }
+      }
+    },
+    "course.select.menu.continue" : {
+      "comment" : "Menu item on the saved course: carry on from where the player left off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        }
+      }
+    },
+    "course.select.menu.discard.progress" : {
+      "comment" : "Menu item on the saved course: delete the saved progress.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard progress"
+          }
+        }
+      }
+    },
+    "course.select.menu.start.over" : {
+      "comment" : "Submenu on the saved course, holding the play orders to restart it in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start over"
+          }
+        }
+      }
+    },
+    "course.select.playback.in.order" : {
+      "comment" : "Play order of a saved course, shown after its progress (e.g. \"Question 3 / 46 • In Order\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Order"
+          }
+        }
+      }
+    },
+    "course.select.playback.reverse" : {
+      "comment" : "Play order of a saved course, shown after its progress (e.g. \"Question 3 / 46 • Reverse\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverse"
+          }
+        }
+      }
+    },
+    "course.select.playback.shuffle" : {
+      "comment" : "Play order of a saved course, shown after its progress (e.g. \"Question 3 / 46 • Shuffle\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shuffle"
+          }
+        }
+      }
+    },
+    "course.select.section.browse" : {
+      "comment" : "Course picker section header above the course categories. Shown in uppercase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browse"
+          }
+        }
+      }
+    },
+    "course.select.section.continue" : {
+      "comment" : "Course picker section header above the saved, unfinished course. Shown in uppercase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        }
+      }
+    },
+    "playback.menu.in.order" : {
+      "comment" : "Menu item: play the course along its route.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play in order"
+          }
+        }
+      }
+    },
+    "playback.menu.reverse" : {
+      "comment" : "Menu item: play the course along its route, backwards.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play in reverse"
+          }
+        }
+      }
+    },
+    "playback.menu.shuffle" : {
+      "comment" : "Menu item: play the course's places in a random order.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shuffle"
+          }
+        }
+      }
+    },
     "question.prompt.capital" : {
       "comment" : "Question prompt for country, province and territory capitals.",
       "extractionState" : "manual",
