@@ -12,8 +12,8 @@ Everything still to do before the first App Store release. Tick items off as the
 - [ ] Decide the minimum iOS version: the app targets 18.6 (with iOS 26 fallbacks), the project and tests 26.5
 - [ ] Natural Earth credit in an acknowledgements / about screen
 - [x] Flags on visited labels (design doc §18): already rendered as "🇫🇷 France" in `drawVisitedLabels`, despite §18 calling it deferred
-- [ ] Decide whether localization (design doc §19) blocks launch
-- [ ] String catalog: move all user-facing text into `Localizable.xcstrings` (English only for now), so adding a language later only needs translations. Decide between plain literal keys and generated symbol keys (Tube Service uses symbols, e.g. `Text(.tubeServicePlusTitle)`). Next chunk after the paywall revamp (Chunk 4c)
+- [ ] Decide whether localization (design doc §19) blocks launch. The string catalog covers all UI text, but place names and course titles come from the bundled JSON/GeoJSON and stay English; translating those would need per-language data
+- [x] String catalog: move all user-facing text into `Localizable.xcstrings` (English only for now), so adding a language later only needs translations. Decide between plain literal keys and generated symbol keys (Tube Service uses symbols, e.g. `Text(.tubeServicePlusTitle)`). Done in Chunk 4c with symbol keys; `StringCatalogTests` keeps it that way
 - [ ] ±180° pan gap on the map
 - [ ] Confirm the debug-only palette menu and the 10-tap Feature Flags screen behave as intended in Release
 - [ ] Zero build warnings (app and tests)
