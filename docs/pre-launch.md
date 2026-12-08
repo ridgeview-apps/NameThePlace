@@ -13,6 +13,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [ ] Natural Earth credit in an acknowledgements / about screen
 - [x] Flags on visited labels (design doc §18): already rendered as "🇫🇷 France" in `drawVisitedLabels`, despite §18 calling it deferred
 - [ ] Decide whether localization (design doc §19) blocks launch
+- [ ] String catalog: move all user-facing text into `Localizable.xcstrings` (English only for now), so adding a language later only needs translations. Decide between plain literal keys and generated symbol keys (Tube Service uses symbols, e.g. `Text(.tubeServicePlusTitle)`). Next chunk after the paywall revamp (Chunk 4c)
 - [ ] ±180° pan gap on the map
 - [ ] Confirm the debug-only palette menu and the 10-tap Feature Flags screen behave as intended in Release
 - [ ] Zero build warnings (app and tests)
