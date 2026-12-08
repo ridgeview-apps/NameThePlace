@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import NameThePlace
 
@@ -36,17 +37,18 @@ struct QuestionTests {
         let regionNode = makeNode(placeId: "BC", questionType: .mcqRegionName)
         let capitalNode = makeNode(placeId: "BC-CAP", questionType: .mcqRegionCapitalName)
 
-        #expect(
-            Question(node: regionNode, correctPlace: makePlace(id: "BC", name: "British Columbia"), options: [])
-                .prompt == "Name the province or territory"
+        let regionQuestion = Question(
+            node: regionNode,
+            correctPlace: makePlace(id: "BC", name: "British Columbia"),
+            options: []
         )
-        #expect(
-            Question(
-                node: capitalNode,
-                correctPlace: makePlace(id: "BC-CAP", name: "Victoria", kind: .capital),
-                options: []
-            )
-            .prompt == "Name the capital"
+        let capitalQuestion = Question(
+            node: capitalNode,
+            correctPlace: makePlace(id: "BC-CAP", name: "Victoria", kind: .capital),
+            options: []
         )
+
+        #expect(String(localized: regionQuestion.prompt) == "Name the province or territory")
+        #expect(String(localized: capitalQuestion.prompt) == "Name the capital")
     }
 }

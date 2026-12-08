@@ -1,0 +1,354 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "catalogue.category.capitals.subtitle" : {
+      "comment" : "Subtitle of the Capitals category card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Countries, states & provinces"
+          }
+        }
+      }
+    },
+    "catalogue.category.capitals.title" : {
+      "comment" : "Course category: courses that ask for capital cities.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capitals"
+          }
+        }
+      }
+    },
+    "catalogue.category.countries.subtitle" : {
+      "comment" : "Subtitle of the Countries category card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every continent"
+          }
+        }
+      }
+    },
+    "catalogue.category.countries.title" : {
+      "comment" : "Course category: courses that ask for country names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Countries"
+          }
+        }
+      }
+    },
+    "catalogue.category.regions.subtitle" : {
+      "comment" : "Subtitle of the Regions category card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "States, provinces & counties"
+          }
+        }
+      }
+    },
+    "catalogue.category.regions.title" : {
+      "comment" : "Course category: courses that ask for states, provinces and counties.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regions"
+          }
+        }
+      }
+    },
+    "catalogue.course.africa" : {
+      "comment" : "Course name in a category list, where the category says what is being named (countries or capitals).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Africa"
+          }
+        }
+      }
+    },
+    "catalogue.course.asia" : {
+      "comment" : "Course name in a category list, where the category says what is being named (countries or capitals).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asia"
+          }
+        }
+      }
+    },
+    "catalogue.course.canada" : {
+      "comment" : "Course name under State & Province Capitals: Canadian province and territory capitals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canada"
+          }
+        }
+      }
+    },
+    "catalogue.course.canadian.provinces" : {
+      "comment" : "Course name in the Regions category. Includes the territories.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canadian Provinces"
+          }
+        }
+      }
+    },
+    "catalogue.course.english.counties" : {
+      "comment" : "Course name in the Regions category (ceremonial counties of England).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English Counties"
+          }
+        }
+      }
+    },
+    "catalogue.course.europe" : {
+      "comment" : "Course name in a category list, where the category says what is being named (countries or capitals).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Europe"
+          }
+        }
+      }
+    },
+    "catalogue.course.irish.counties" : {
+      "comment" : "Course name in the Regions category (the 32 traditional counties of Ireland).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Irish Counties"
+          }
+        }
+      }
+    },
+    "catalogue.course.north.america" : {
+      "comment" : "Course name in a category list, where the category says what is being named (countries or capitals).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "North America"
+          }
+        }
+      }
+    },
+    "catalogue.course.oceania" : {
+      "comment" : "Course name in a category list, where the category says what is being named (countries or capitals).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Australia & Oceania"
+          }
+        }
+      }
+    },
+    "catalogue.course.scottish.council.areas" : {
+      "comment" : "Course name in the Regions category.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scottish Council Areas"
+          }
+        }
+      }
+    },
+    "catalogue.course.south.america" : {
+      "comment" : "Course name in a category list, where the category says what is being named (countries or capitals).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "South America"
+          }
+        }
+      }
+    },
+    "catalogue.course.united.states" : {
+      "comment" : "Course name under State & Province Capitals: US state capitals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "United States"
+          }
+        }
+      }
+    },
+    "catalogue.course.us.states" : {
+      "comment" : "Course name in the Regions category.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US States"
+          }
+        }
+      }
+    },
+    "catalogue.course.welsh.counties" : {
+      "comment" : "Course name in the Regions category (preserved counties of Wales).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welsh Counties"
+          }
+        }
+      }
+    },
+    "catalogue.section.country.capitals" : {
+      "comment" : "Section header in the Capitals category. Shown in uppercase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Country Capitals"
+          }
+        }
+      }
+    },
+    "catalogue.section.state.province.capitals" : {
+      "comment" : "Section header in the Capitals category. Shown in uppercase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "State & Province Capitals"
+          }
+        }
+      }
+    },
+    "question.prompt.capital" : {
+      "comment" : "Question prompt for country, province and territory capitals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name the capital"
+          }
+        }
+      }
+    },
+    "question.prompt.council.area" : {
+      "comment" : "Question prompt for Scottish council areas.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name the council area"
+          }
+        }
+      }
+    },
+    "question.prompt.country" : {
+      "comment" : "Question prompt above the four answer buttons.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name the country"
+          }
+        }
+      }
+    },
+    "question.prompt.county" : {
+      "comment" : "Question prompt for English, Welsh and Irish counties.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name the county"
+          }
+        }
+      }
+    },
+    "question.prompt.province" : {
+      "comment" : "Question prompt for Canadian provinces and territories.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name the province or territory"
+          }
+        }
+      }
+    },
+    "question.prompt.state" : {
+      "comment" : "Question prompt for US states.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name the state"
+          }
+        }
+      }
+    },
+    "question.prompt.state.capital" : {
+      "comment" : "Question prompt for US state capitals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name the state capital"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}

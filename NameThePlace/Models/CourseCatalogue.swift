@@ -6,7 +6,7 @@ struct CourseEntry: Hashable {
     let resource: String
     /// Short label shown in the category list (e.g. "Europe"), where the category already
     /// says what is being named.
-    let title: String
+    let title: LocalizedStringResource
     let symbol: String
     /// True if this course requires the IAP to play.
     let isPremium: Bool
@@ -15,21 +15,37 @@ struct CourseEntry: Hashable {
 /// A run of courses within a category, optionally under a header.
 struct CourseSection: Identifiable, Hashable {
     let id: String
-    let title: String?
+    let title: LocalizedStringResource?
     let courses: [CourseEntry]
 }
 
 /// A top-level browse category, grouped by what the player is asked to name.
 struct CourseCategory: Identifiable, Hashable {
     let id: String
-    let title: String
+    let title: LocalizedStringResource
     let symbol: String
-    let subtitle: String
+    let subtitle: LocalizedStringResource
     let sections: [CourseSection]
 
     var courses: [CourseEntry] {
         sections.flatMap(\.courses)
     }
+}
+
+// `LocalizedStringResource` isn't `Hashable`, so these compare and hash by their unique IDs.
+extension CourseEntry {
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.resource == rhs.resource }
+    func hash(into hasher: inout Hasher) { hasher.combine(resource) }
+}
+
+extension CourseSection {
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
+}
+
+extension CourseCategory {
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
 /// The catalogue is hardcoded here; wire to a JSON catalogue if it grows unwieldy.
@@ -42,9 +58,9 @@ enum CourseCatalogue {
 
     private static let countries = CourseCategory(
         id: "countries",
-        title: "Countries",
+        title: .catalogueCategoryCountriesTitle,
         symbol: "globe.europe.africa.fill",
-        subtitle: "Every continent",
+        subtitle: .catalogueCategoryCountriesSubtitle,
         sections: [
             CourseSection(
                 id: "countries",
@@ -52,37 +68,37 @@ enum CourseCatalogue {
                 courses: [
                     CourseEntry(
                         resource: "europe-countries",
-                        title: "Europe",
+                        title: .catalogueCourseEurope,
                         symbol: "globe.europe.africa.fill",
                         isPremium: false
                     ),
                     CourseEntry(
                         resource: "north-america-countries",
-                        title: "North America",
+                        title: .catalogueCourseNorthAmerica,
                         symbol: "globe.americas.fill",
                         isPremium: false
                     ),
                     CourseEntry(
                         resource: "asia-countries",
-                        title: "Asia",
+                        title: .catalogueCourseAsia,
                         symbol: "globe.asia.australia.fill",
                         isPremium: false
                     ),
                     CourseEntry(
                         resource: "africa-countries",
-                        title: "Africa",
+                        title: .catalogueCourseAfrica,
                         symbol: "globe.europe.africa.fill",
                         isPremium: false
                     ),
                     CourseEntry(
                         resource: "south-america-countries",
-                        title: "South America",
+                        title: .catalogueCourseSouthAmerica,
                         symbol: "globe.americas.fill",
                         isPremium: false
                     ),
                     CourseEntry(
                         resource: "oceania-countries",
-                        title: "Australia & Oceania",
+                        title: .catalogueCourseOceania,
                         symbol: "globe.asia.australia.fill",
                         isPremium: false
                     )
@@ -93,47 +109,47 @@ enum CourseCatalogue {
 
     private static let capitals = CourseCategory(
         id: "capitals",
-        title: "Capitals",
+        title: .catalogueCategoryCapitalsTitle,
         symbol: "building.columns.fill",
-        subtitle: "Countries, states & provinces",
+        subtitle: .catalogueCategoryCapitalsSubtitle,
         sections: [
             CourseSection(
                 id: "country-capitals",
-                title: "Country Capitals",
+                title: .catalogueSectionCountryCapitals,
                 courses: [
                     CourseEntry(
                         resource: "europe-capitals",
-                        title: "Europe",
+                        title: .catalogueCourseEurope,
                         symbol: "globe.europe.africa.fill",
                         isPremium: false
                     ),
                     CourseEntry(
                         resource: "north-america-capitals",
-                        title: "North America",
+                        title: .catalogueCourseNorthAmerica,
                         symbol: "globe.americas.fill",
                         isPremium: true
                     ),
                     CourseEntry(
                         resource: "asia-capitals",
-                        title: "Asia",
+                        title: .catalogueCourseAsia,
                         symbol: "globe.asia.australia.fill",
                         isPremium: true
                     ),
                     CourseEntry(
                         resource: "africa-capitals",
-                        title: "Africa",
+                        title: .catalogueCourseAfrica,
                         symbol: "globe.europe.africa.fill",
                         isPremium: true
                     ),
                     CourseEntry(
                         resource: "south-america-capitals",
-                        title: "South America",
+                        title: .catalogueCourseSouthAmerica,
                         symbol: "globe.americas.fill",
                         isPremium: true
                     ),
                     CourseEntry(
                         resource: "oceania-capitals",
-                        title: "Australia & Oceania",
+                        title: .catalogueCourseOceania,
                         symbol: "globe.asia.australia.fill",
                         isPremium: true
                     )
@@ -141,17 +157,17 @@ enum CourseCatalogue {
             ),
             CourseSection(
                 id: "state-province-capitals",
-                title: "State & Province Capitals",
+                title: .catalogueSectionStateProvinceCapitals,
                 courses: [
                     CourseEntry(
                         resource: "us-state-capitals",
-                        title: "United States",
+                        title: .catalogueCourseUnitedStates,
                         symbol: "map.fill",
                         isPremium: true
                     ),
                     CourseEntry(
                         resource: "canada-province-capitals",
-                        title: "Canada",
+                        title: .catalogueCourseCanada,
                         symbol: "map.fill",
                         isPremium: true
                     )
@@ -162,9 +178,9 @@ enum CourseCatalogue {
 
     private static let regions = CourseCategory(
         id: "regions",
-        title: "Regions",
+        title: .catalogueCategoryRegionsTitle,
         symbol: "map.fill",
-        subtitle: "States, provinces & counties",
+        subtitle: .catalogueCategoryRegionsSubtitle,
         sections: [
             CourseSection(
                 id: "regions",
@@ -172,37 +188,37 @@ enum CourseCatalogue {
                 courses: [
                     CourseEntry(
                         resource: "us-states",
-                        title: "US States",
+                        title: .catalogueCourseUsStates,
                         symbol: "map.fill",
                         isPremium: true
                     ),
                     CourseEntry(
                         resource: "canada-provinces",
-                        title: "Canadian Provinces",
+                        title: .catalogueCourseCanadianProvinces,
                         symbol: "map.fill",
                         isPremium: true
                     ),
                     CourseEntry(
                         resource: "english-counties",
-                        title: "English Counties",
+                        title: .catalogueCourseEnglishCounties,
                         symbol: "map.fill",
                         isPremium: true
                     ),
                     CourseEntry(
                         resource: "welsh-counties",
-                        title: "Welsh Counties",
+                        title: .catalogueCourseWelshCounties,
                         symbol: "map.fill",
                         isPremium: true
                     ),
                     CourseEntry(
                         resource: "scotland-councils",
-                        title: "Scottish Council Areas",
+                        title: .catalogueCourseScottishCouncilAreas,
                         symbol: "map.fill",
                         isPremium: true
                     ),
                     CourseEntry(
                         resource: "ireland-counties",
-                        title: "Irish Counties",
+                        title: .catalogueCourseIrishCounties,
                         symbol: "map.fill",
                         isPremium: true
                     )

@@ -153,7 +153,7 @@ struct CourseSelectView: View {
         }
     }
 
-    private func sectionHeader(_ title: String) -> some View {
+    private func sectionHeader(_ title: LocalizedStringResource) -> some View {
         CourseSectionHeader(title: title)
     }
 
@@ -164,13 +164,13 @@ struct CourseSelectView: View {
         let courses = category.courses
         let lockedCount =
             purchases.hasFullAccess ? 0 : courses.filter(\.isPremium).count
-        let freeTitles = courses.filter { !$0.isPremium }.map(\.title)
+        let freeTitles = courses.filter { !$0.isPremium }.map { String(localized: $0.title) }
         let subtitle =
             lockedCount > 0 && !freeTitles.isEmpty
-            ? "\(freeTitles.formatted(.list(type: .and))) free · \(lockedCount) more"
-            : category.subtitle
+            ? Text("\(freeTitles.formatted(.list(type: .and))) free · \(lockedCount) more")
+            : Text(category.subtitle)
         return browseRow(
-            title: category.title,
+            title: Text(category.title),
             subtitle: subtitle,
             symbol: category.symbol,
             showsLock: lockedCount > 0
@@ -249,9 +249,11 @@ struct CourseSelectView: View {
 
     private func continueRowContent(course: Course, savedSession: SavedCourseSession) -> some View {
         browseRow(
-            title: course.title,
-            subtitle:
-                "Question \(savedSession.currentNodeIndex + 1) / \(course.nodes.count) • \(playbackModeLabel(savedSession.playbackMode))",
+            title: Text(verbatim: course.title),
+            subtitle: Text(
+                verbatim:
+                    "Question \(savedSession.currentNodeIndex + 1) / \(course.nodes.count) • \(playbackModeLabel(savedSession.playbackMode))"
+            ),
             symbol: "play.circle.fill",
             showsChevron: false,
             appliesBackground: false
@@ -260,8 +262,8 @@ struct CourseSelectView: View {
 
     @ViewBuilder
     private func browseRow(
-        title: String,
-        subtitle: String,
+        title: Text,
+        subtitle: Text,
         symbol: String,
         showsLock: Bool = false,
         showsChevron: Bool = true,
@@ -271,8 +273,8 @@ struct CourseSelectView: View {
             Image(systemName: symbol).font(.title2).frame(width: 28)
                 .foregroundStyle(.correctGreen)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline).foregroundStyle(.primary)
-                Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+                title.font(.headline).foregroundStyle(.primary)
+                subtitle.font(.subheadline).foregroundStyle(.secondary)
                     .multilineTextAlignment(.leading)
                     .lineLimit(2)
             }

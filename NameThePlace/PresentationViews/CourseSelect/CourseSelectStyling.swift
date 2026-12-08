@@ -21,7 +21,7 @@ extension View {
 
 /// Uppercase caption heading a run of cards over the gradient backdrop.
 struct CourseSectionHeader: View {
-    let title: String
+    let title: LocalizedStringResource
 
     var body: some View {
         Text(title)
