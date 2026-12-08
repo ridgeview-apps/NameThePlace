@@ -4,7 +4,7 @@ import StoreKit
 
 @MainActor
 @Observable
-final class EntitlementStore {
+final class PurchaseStore {
     /// Set per build configuration in `Config/*.xcconfig`, because each App Store
     /// Connect app (main and Beta) needs its own product ID.
     static let unlockEverythingProductID: String = {
@@ -20,12 +20,12 @@ final class EntitlementStore {
     private(set) var isRestoringPurchases = false
     private(set) var restoreMessage: String?
 
-    private var didPrepare = false
+    private var didStart = false
     private var updatesTask: Task<Void, Never>?
 
-    func prepare() async {
-        guard !didPrepare else { return }
-        didPrepare = true
+    func start() async {
+        guard !didStart else { return }
+        didStart = true
         await refreshEntitlements()
         listenForTransactionUpdates()
     }

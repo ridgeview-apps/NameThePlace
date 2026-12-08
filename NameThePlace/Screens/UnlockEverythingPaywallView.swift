@@ -2,7 +2,7 @@ import StoreKit
 import SwiftUI
 
 struct UnlockEverythingPaywallView: View {
-    let entitlements: EntitlementStore
+    let entitlements: PurchaseStore
     let courseTitle: String
 
     @Environment(\.dismiss) private var dismiss
@@ -12,7 +12,7 @@ struct UnlockEverythingPaywallView: View {
             VStack(spacing: 24) {
                 header
 
-                ProductView(id: EntitlementStore.unlockEverythingProductID)
+                ProductView(id: PurchaseStore.unlockEverythingProductID)
                     .productViewStyle(UnlockAllCoursesProductStyle())
 
                 restoreSection

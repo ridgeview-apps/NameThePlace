@@ -5,7 +5,7 @@ struct CourseSelectView: View {
     /// Pre-loaded course metadata keyed by resource name, provided by RootView so it
     /// survives across sheet presentations.
     let allCourses: [String: Course]
-    let entitlements: EntitlementStore
+    let entitlements: PurchaseStore
     let onSelect: (String, PlaybackMode) -> Void
     let onResume: (SavedCourseSession) -> Void
     let onStartOver: (SavedCourseSession, PlaybackMode) -> Void
