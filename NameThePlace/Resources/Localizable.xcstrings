@@ -13,42 +13,6 @@
       "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
       "shouldTranslate" : false
     },
-    "Debug appearance" : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
-      "shouldTranslate" : false
-    },
-    "Fast Play" : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
-      "shouldTranslate" : false
-    },
-    "Feature Flags" : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
-      "shouldTranslate" : false
-    },
-    "Gameplay" : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
-      "shouldTranslate" : false
-    },
-    "Map Theme" : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
-      "shouldTranslate" : false
-    },
-    "Overrides the current-place highlight and pin for comparison." : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
-      "shouldTranslate" : false
-    },
-    "Purchases" : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
-      "shouldTranslate" : false
-    },
-    "Speeds up camera animations to 0.15× and shortens the answer-feedback pause to 150 ms." : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
-      "shouldTranslate" : false
-    },
-    "Unlocks every course without buying. Only works on TestFlight and Xcode installs." : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
-      "shouldTranslate" : false
-    },
     "catalogue.category.capitals.subtitle" : {
       "comment" : "Subtitle of the Capitals category card.",
       "extractionState" : "manual",
@@ -649,6 +613,18 @@
         }
       }
     },
+    "Debug appearance" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Fast Play" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Feature Flags" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
     "full.version.feature.canadian.provinces.description" : {
       "comment" : "Paywall list of what the Full Version includes: description of the Canada item.",
       "extractionState" : "manual",
@@ -805,6 +781,14 @@
         }
       }
     },
+    "Gameplay" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Map Theme" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
     "map.overlay.leave.course" : {
       "comment" : "Accessibility label of the close button on the map during a course.",
       "extractionState" : "manual",
@@ -828,6 +812,10 @@
           }
         }
       }
+    },
+    "Overrides the current-place highlight and pin for comparison." : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
     },
     "paywall.alert.nothing.to.restore.message" : {
       "comment" : "Alert message when Restore Purchases finds no earlier purchase. \"Full Version\" is the name of the in-app purchase.",
@@ -1009,6 +997,10 @@
         }
       }
     },
+    "Purchases" : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
     "question.prompt.capital" : {
       "comment" : "Question prompt for country, province and territory capitals.",
       "extractionState" : "manual",
@@ -1092,6 +1084,14 @@
           }
         }
       }
+    },
+    "Speeds up camera animations to 0.15× and shortens the answer-feedback pause to 150 ms." : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
+    },
+    "Unlocks every course without buying. Only works on TestFlight and Xcode installs." : {
+      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "shouldTranslate" : false
     }
   },
   "version" : "1.1"
