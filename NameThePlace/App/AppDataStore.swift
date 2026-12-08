@@ -16,7 +16,7 @@ final class AppDataStore {
         let progress = ProgressStore(modelContext: modelContext)
         let featureFlags = FeatureFlagsStore(userDefaults: dependencies.userDefaults)
         self.purchases = PurchaseStore(
-            unlockEverythingProductID: dependencies.unlockEverythingProductID,
+            fullVersionProductID: dependencies.fullVersionProductID,
             featureFlags: featureFlags,
             readInstallEnvironment: dependencies.readInstallEnvironment
         )

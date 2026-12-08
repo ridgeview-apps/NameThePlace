@@ -1,7 +1,7 @@
 import StoreKit
 import SwiftUI
 
-struct UnlockEverythingPaywallView: View {
+struct FullVersionPaywallView: View {
     let courseTitle: String
 
     @Environment(PurchaseStore.self) private var purchases
@@ -15,8 +15,8 @@ struct UnlockEverythingPaywallView: View {
             VStack(spacing: 24) {
                 header
 
-                ProductView(id: purchases.unlockEverythingProductID)
-                    .productViewStyle(UnlockAllCoursesProductStyle())
+                ProductView(id: purchases.fullVersionProductID)
+                    .productViewStyle(FullVersionProductStyle())
 
                 restoreButton
             }
@@ -97,7 +97,7 @@ struct UnlockEverythingPaywallView: View {
             defer { isRestoring = false }
             do {
                 try await purchases.restorePurchases()
-                if !purchases.hasUnlockedEverything {
+                if !purchases.hasFullVersion {
                     alert = .nothingToRestore
                 }
             } catch StoreKitError.userCancelled {
@@ -158,7 +158,7 @@ extension View {
     }
 }
 
-private struct UnlockAllCoursesProductStyle: ProductViewStyle {
+private struct FullVersionProductStyle: ProductViewStyle {
     func makeBody(configuration: Configuration) -> some View {
         switch configuration.state {
         case .loading:

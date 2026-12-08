@@ -96,7 +96,7 @@ struct CourseSelectView: View {
         }
         .sheet(isPresented: $showFeatureFlags) { FeatureFlagsView() }
         .sheet(item: $lockedCourse) { lockedCourse in
-            UnlockEverythingPaywallView(courseTitle: lockedCourse.title)
+            FullVersionPaywallView(courseTitle: lockedCourse.title)
                 .presentationDetents([.large])
                 .presentationBackgroundInteraction(.disabled)
                 .presentationDragIndicator(.visible)

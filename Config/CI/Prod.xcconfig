@@ -4,4 +4,4 @@
 MAIN_TARGET_BUNDLE_ID = com.ridgeviewapps.name-the-place
 
 // App config / Info.plist values
-UNLOCK_EVERYTHING_PRODUCT_ID = com.ridgeviewapps.nametheplace.appstore.unlockeverything
+FULL_VERSION_PRODUCT_ID = com.ridgeviewapps.nametheplace.appstore.unlockeverything

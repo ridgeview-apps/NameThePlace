@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>unlockEverythingProductID</key>
-	<string>$(UNLOCK_EVERYTHING_PRODUCT_ID)</string>
+	<key>fullVersionProductID</key>
+	<string>$(FULL_VERSION_PRODUCT_ID)</string>
 </dict>
 </plist>

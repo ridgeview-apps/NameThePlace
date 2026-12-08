@@ -95,7 +95,7 @@ struct PurchaseStoreTests {
 
         try await store.restorePurchases()
 
-        #expect(store.hasUnlockedEverything == false)
+        #expect(store.hasFullVersion == false)
         #expect(store.hasFullAccess == false)
     }
 
@@ -108,7 +108,7 @@ struct PurchaseStoreTests {
         try await store.restorePurchases()
 
         #expect(store.hasFullAccess)
-        #expect(store.hasUnlockedEverything == false)
+        #expect(store.hasFullVersion == false)
     }
 
     private struct SyncError: Error {}
@@ -133,7 +133,7 @@ struct PurchaseStoreTests {
         syncWithAppStore: @escaping @Sendable () async throws -> Void = {}
     ) -> PurchaseStore {
         PurchaseStore(
-            unlockEverythingProductID: "test.name-the-place.unlock-everything",
+            fullVersionProductID: "test.name-the-place.full-version",
             featureFlags: featureFlags,
             readInstallEnvironment: { installEnvironment },
             syncWithAppStore: syncWithAppStore

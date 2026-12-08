@@ -5,9 +5,9 @@ import StoreKit
 @MainActor
 @Observable
 final class PurchaseStore {
-    let unlockEverythingProductID: String
+    let fullVersionProductID: String
 
-    private(set) var hasUnlockedEverything = false
+    private(set) var hasFullVersion = false
 
     /// Whether the Feature Flags paywall bypass can apply: only for installs from outside the
     /// App Store, such as TestFlight. The same build is installed from both, so this is read at
@@ -17,9 +17,9 @@ final class PurchaseStore {
     private(set) var allowsPaywallBypass = false
 
     /// Whether premium courses are playable, through a purchase or the paywall bypass. Every
-    /// course lock and the paywall check this rather than `hasUnlockedEverything`.
+    /// course lock and the paywall check this rather than `hasFullVersion`.
     var hasFullAccess: Bool {
-        (allowsPaywallBypass && featureFlags.flags.isPaywallBypassed) || hasUnlockedEverything
+        (allowsPaywallBypass && featureFlags.flags.isPaywallBypassed) || hasFullVersion
     }
 
     private let featureFlags: FeatureFlagsStore
@@ -34,12 +34,12 @@ final class PurchaseStore {
     ///   - syncWithAppStore: For tests: stands in for `AppStore.sync()`, which needs a signed-in
     ///     Apple Account.
     init(
-        unlockEverythingProductID: String,
+        fullVersionProductID: String,
         featureFlags: FeatureFlagsStore,
         readInstallEnvironment: (@Sendable () async -> AppStore.Environment?)? = nil,
         syncWithAppStore: (@Sendable () async throws -> Void)? = nil
     ) {
-        self.unlockEverythingProductID = unlockEverythingProductID
+        self.fullVersionProductID = fullVersionProductID
         self.featureFlags = featureFlags
         self.readInstallEnvironment = readInstallEnvironment ?? Self.readAppTransactionEnvironment
         self.syncWithAppStore = syncWithAppStore ?? { try await AppStore.sync() }
@@ -67,7 +67,7 @@ final class PurchaseStore {
         allowsPaywallBypass = environment != .production
     }
 
-    /// Callers check `hasUnlockedEverything` afterwards to tell whether a purchase was found.
+    /// Callers check `hasFullVersion` afterwards to tell whether a purchase was found.
     func restorePurchases() async throws {
         try await syncWithAppStore()
         await refreshEntitlements()
@@ -78,14 +78,14 @@ final class PurchaseStore {
 
         for await verification in Transaction.currentEntitlements {
             guard case .verified(let transaction) = verification,
-                transaction.productID == unlockEverythingProductID,
+                transaction.productID == fullVersionProductID,
                 transaction.revocationDate == nil
             else { continue }
 
             unlocked = true
         }
 
-        hasUnlockedEverything = unlocked
+        hasFullVersion = unlocked
     }
 
     /// Only reports transactions made outside the app's store views, such as refunds, approved
