@@ -46,6 +46,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [ ] Create the "Beta Testers" external TestFlight group in the main app (the App Store workflow distributes release builds to it). App Store Connect only allows external groups once the app has a build, so upload a first build to the main app before the first release run
 - [x] First Beta build on TestFlight
 - [ ] Screenshots workflow (needs UI tests), or capture v1 screenshots manually
+- [x] Match Tube Service's GitHub repo settings (via `gh api`): turn on "Automatically delete head branches" (`delete_branch_on_merge`), and add a "Protect Main" branch ruleset on the default branch that blocks deletion and force pushes (Tube Service's ruleset has no required checks or reviews, so direct pushes to `main` still work)
 
 ## App Store Connect
 
