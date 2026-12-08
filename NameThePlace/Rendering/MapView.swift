@@ -95,6 +95,8 @@ struct MapView: View {
     /// The just-committed answer, present only during the `.answered` feedback window.
     /// Drives the animated tick badge and suppresses the static current-place marker.
     var answerFeedback: AnswerFeedback?
+    /// The just-answered place's enlarged label. Drawn by an overlay instead of the Canvas.
+    var arrivalLabel: ArrivalLabel?
     /// The active colour palette for every map layer.
     var theme: MapTheme
 
@@ -147,6 +149,22 @@ struct MapView: View {
                         paths: countryGlowPaths(for: place, routeProjection: routeProjection),
                         clipPaths: lakeClipPaths(for: place, routeProjection: routeProjection),
                         color: theme.accent
+                    )
+                    .id(place.id)
+                    .allowsHitTesting(false)
+                }
+            }.overlay {
+                // Below the travel marker and the answer badge, so both stay on top of it.
+                if let arrivalLabel, let place = places.first(where: { $0.id == arrivalLabel.placeId }) {
+                    ArrivalLabelMarker(
+                        text: Self.visitedLabelText(for: place),
+                        direction: place.labelDirection,
+                        point: projectRouteCopy(place.pinCoordinate, routeProjection: routeProjection),
+                        phase: arrivalLabel.phase,
+                        flightProgress: camera.trailRevealProgress,
+                        availableWidth: camera.viewportSize.width - 32,
+                        pillColor: theme.labelPill,
+                        textColor: theme.labelText
                     )
                     .id(place.id)
                     .allowsHitTesting(false)
@@ -580,27 +598,32 @@ struct MapView: View {
         }
     }
 
+    /// A visited place's label text, e.g. "🇫🇷 France".
+    private static func visitedLabelText(for place: Place) -> String {
+        place.flagEmoji.map { "\($0) \(place.visitedLabel)" } ?? place.visitedLabel
+    }
+
     private func drawVisitedLabels(context: GraphicsContext, routeProjection: RouteProjectionContext?) {
         for place in places {
+            // The enlarged just-answered label is drawn by its overlay instead.
+            if place.id == arrivalLabel?.placeId { continue }
             let state = visualStates[place.id] ?? .neutral
             guard state == .visitedCorrect || state == .visitedMissed else { continue }
 
             let pinPt = projectRouteCopy(place.pinCoordinate, routeProjection: routeProjection)
 
-            let label =
-                place.flagEmoji.map { "\($0) \(place.visitedLabel)" } ?? place.visitedLabel
             let resolved = context.resolve(
-                Text(label)
-                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                Text(verbatim: Self.visitedLabelText(for: place))
+                    .font(VisitedLabelStyle.font)
                     .foregroundStyle(theme.labelText)
             )
             // Measure with generous max width so long names (e.g. "Washington D.C., United
             // States of America") fit on one line rather than wrapping into a wide pill.
             let textSize = resolved.measure(in: CGSize(width: 280, height: 60))
-            let hPad: CGFloat = 5
-            let vPad: CGFloat = 2.5
-            let pinR: CGFloat = 8
-            let gap: CGFloat = 2
+            let hPad = VisitedLabelStyle.hPad
+            let vPad = VisitedLabelStyle.vPad
+            let pinR = VisitedLabelStyle.pinRadius
+            let gap = VisitedLabelStyle.gap
 
             let pt: CGPoint
             switch place.labelDirection {
@@ -621,7 +644,7 @@ struct MapView: View {
                 height: textSize.height + vPad * 2
             )
             context.fill(
-                Path(roundedRect: pillRect, cornerRadius: 4),
+                Path(roundedRect: pillRect, cornerRadius: VisitedLabelStyle.cornerRadius),
                 with: .color(theme.labelPill)
             )
             // draw(in:) bounds the text to the measured rect, preventing overflow beyond the pill.
@@ -985,6 +1008,149 @@ private struct AnswerFeedbackMarker: View {
         longitude += routeProjection.shift
         return camera.projectUnwrapped(Coordinate(latitude: coordinate.latitude, longitude: longitude))
     }
+}
+
+/// Shared by the Canvas visited labels and `ArrivalLabelMarker`, so the enlarged label
+/// matches the Canvas one exactly when it hands back at normal size.
+private enum VisitedLabelStyle {
+    static let font = Font.system(size: 10, weight: .semibold, design: .rounded)
+    static let hPad: CGFloat = 5
+    static let vPad: CGFloat = 2.5
+    static let cornerRadius: CGFloat = 4
+    /// Distance from the pin centre to the near edge of the pill is `pinRadius + gap`.
+    static let pinRadius: CGFloat = 8
+    static let gap: CGFloat = 2
+}
+
+/// The just-answered place's label, drawn enlarged beside its pin and shrinking back to the
+/// Canvas label's size. It scales from the edge nearest the pin, so it grows away from the
+/// answer badge rather than over it.
+///
+/// An overlay rather than part of the Canvas: the last answer's timed shrink is a SwiftUI
+/// animation, which redraws only this view, not the whole map.
+private struct ArrivalLabelMarker: View {
+    let text: String
+    let direction: LabelDirection
+    let point: CGPoint
+    let phase: ArrivalLabel.Phase
+    /// The camera's flight progress, used while `phase` is `.followsFlight`.
+    let flightProgress: Double
+    let availableWidth: CGFloat
+    let pillColor: Color
+    let textColor: Color
+
+    @State private var labelWidth: CGFloat = 0
+    @State private var hasAppeared = false
+    @State private var hasShrunk = false
+
+    /// Extra clearance per unit of scale above 1×, so the enlarged pill stays clear of the
+    /// answer badge (and its spring overshoot) but sits exactly where the Canvas label does at 1×.
+    private static let extraGapPerScale: CGFloat = 5
+
+    var body: some View {
+        // Fades in at normal size, then springs up to full size just after the badge lands.
+        let displayedScale =
+            hasAppeared
+            ? ArrivalLabel.cappedScale(scale, labelWidth: labelWidth, availableWidth: availableWidth)
+            : 1.0
+        Text(verbatim: text)
+            .font(VisitedLabelStyle.font)
+            .foregroundStyle(textColor)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, VisitedLabelStyle.hPad)
+            .padding(.vertical, VisitedLabelStyle.vPad)
+            .background(pillColor, in: .rect(cornerRadius: VisitedLabelStyle.cornerRadius))
+            .onGeometryChange(for: CGFloat.self) {
+                $0.size.width
+            } action: {
+                labelWidth = $0
+            }
+            .scaleEffect(displayedScale, anchor: pinSideAnchor)
+            .opacity(hasAppeared ? 1 : 0)
+            // A zero-size frame at the pin, aligned so the pill's pin-side edge sits on it,
+            // then pushed out by the Canvas clearance plus the scale-dependent extra gap.
+            .frame(width: 0, height: 0, alignment: pinSide)
+            .offset(pinClearance(scale: displayedScale))
+            .position(point)
+            .onAppear {
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.6).delay(0.08)) {
+                    hasAppeared = true
+                }
+            }
+            .task(id: phase) {
+                guard case .shrinksAfter(let pause) = phase else { return }
+                try? await Task.sleep(for: pause)
+                withAnimation(.easeInOut(duration: 0.5)) { hasShrunk = true }
+            }
+    }
+
+    private var scale: Double {
+        switch phase {
+        case .held: ArrivalLabel.maxScale
+        case .followsFlight: ArrivalLabel.scale(flightProgress: flightProgress)
+        case .shrinksAfter: hasShrunk ? 1.0 : ArrivalLabel.maxScale
+        }
+    }
+
+    /// The pill edge nearest the pin.
+    private var pinSide: Alignment {
+        switch direction {
+        case .below: .top
+        case .above: .bottom
+        case .right: .leading
+        case .left: .trailing
+        }
+    }
+
+    private var pinSideAnchor: UnitPoint {
+        switch direction {
+        case .below: .top
+        case .above: .bottom
+        case .right: .leading
+        case .left: .trailing
+        }
+    }
+
+    private func pinClearance(scale: Double) -> CGSize {
+        let distance =
+            VisitedLabelStyle.pinRadius + VisitedLabelStyle.gap
+            + max(0, scale - 1.0) * Self.extraGapPerScale
+        switch direction {
+        case .below: return CGSize(width: 0, height: distance)
+        case .above: return CGSize(width: 0, height: -distance)
+        case .right: return CGSize(width: distance, height: 0)
+        case .left: return CGSize(width: -distance, height: 0)
+        }
+    }
+}
+
+/// Departing (2×), mid-flight (1.5×) and landed (1×), plus a long name capped to the width.
+#Preview("Arrival label") {
+    let theme = MapTheme.atlas
+    let labels: [(text: String, direction: LabelDirection, progress: Double, point: CGPoint)] = [
+        ("🇫🇷 France", .right, 0.0, CGPoint(x: 60, y: 120)),
+        ("🇫🇷 France", .right, 0.5, CGPoint(x: 60, y: 220)),
+        ("🇫🇷 France", .right, 1.0, CGPoint(x: 60, y: 320)),
+        ("🇺🇸 Washington D.C., United States of America", .below, 0.0, CGPoint(x: 195, y: 420))
+    ]
+    ZStack {
+        theme.ocean
+        ForEach(labels, id: \.point.y) { label in
+            Circle().fill(.white).frame(width: 16, height: 16).position(label.point)
+            ArrivalLabelMarker(
+                text: label.text,
+                direction: label.direction,
+                point: label.point,
+                phase: .followsFlight,
+                flightProgress: label.progress,
+                availableWidth: 358,
+                pillColor: theme.labelPill,
+                textColor: theme.labelText
+            )
+        }
+    }
+    .ignoresSafeArea()
 }
 
 private struct RouteProjectionContext {

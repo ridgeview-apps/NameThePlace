@@ -29,6 +29,7 @@ struct GameScreen: View {
                 travelMarker: game.mapTravelMarker,
                 showContextLabels: game.session?.showContextLabels ?? false,
                 answerFeedback: game.answerFeedback,
+                arrivalLabel: game.arrivalLabel,
                 theme: mapTheme
             )
             .ignoresSafeArea()
