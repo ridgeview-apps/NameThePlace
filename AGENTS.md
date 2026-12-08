@@ -35,6 +35,7 @@ Active areas of development: flag rendering on visited labels (data model ready,
 ## Upcoming course content
 
 - **UK pack** — planned premium pack under `Regions`. Initial course should be **English Counties**, using **ceremonial counties** for recognizability. Do not label it "UK Counties" until Scotland/Wales/Northern Ireland content exists. Add it through the generated-data pipeline: create a deterministic generator script (likely `Scripts/python/generate-uk-counties.py`), emit bundled resources, add the course config, wire it into `CourseCatalogue`, update verification as needed, then run `verify_data.py`, build, and tests.
+- **Any new premium course** — also update `PresentationViews/FullVersionFeatures.swift`, the paywall's hand-maintained list of what the Full Version includes.
 - Future UK pack expansion can include Scotland, Wales, and Northern Ireland as separate courses once their place definitions are decided. Make the place-type decision explicit before generating data (e.g. council areas vs historic counties vs ceremonial/traditional counties).
 
 ## Pending tasks (priority order)
