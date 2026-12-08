@@ -91,7 +91,7 @@ struct CategoryDetailView: View {
                 Text("\(course.nodes.count) questions")
                     .font(.subheadline).foregroundStyle(.secondary)
                 if isLocked {
-                    Text("Included in Unlock Everything")
+                    Text("Included in the Full Version")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

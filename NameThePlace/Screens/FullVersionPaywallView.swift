@@ -133,7 +133,7 @@ private enum PaywallAlert {
         case .purchasePending:
             Text("The courses unlock once the purchase is approved.")
         case .nothingToRestore:
-            Text("No unlock purchase was found for this Apple Account.")
+            Text("No Full Version purchase was found for this Apple Account.")
         }
     }
 }
