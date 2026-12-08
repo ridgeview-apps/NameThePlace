@@ -20,5 +20,6 @@ extension View {
         self
             .environment(appData)
             .environment(appData.purchases)
+            .environment(appData.featureFlags)
     }
 }

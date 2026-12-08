@@ -1,15 +1,14 @@
 import SwiftUI
 
 struct FeatureFlagsView: View {
-    @AppStorage("featureFlag.fastPlay") private var fastPlay = false
-    @AppStorage("featureFlag.mapTheme") private var mapThemeID: MapThemeID = .atlas
-    @AppStorage("featureFlag.mapAccent") private var mapAccentID: MapAccentID = .themeDefault
+    @Environment(FeatureFlagsStore.self) private var featureFlags
 
     var body: some View {
+        @Bindable var featureFlags = featureFlags
         NavigationStack {
             Form {
                 Section {
-                    Toggle("Fast Play", isOn: $fastPlay)
+                    Toggle("Fast Play", isOn: $featureFlags.flags.isFastPlayEnabled)
                 } header: {
                     Text("Gameplay")
                 } footer: {
@@ -17,18 +16,18 @@ struct FeatureFlagsView: View {
                 }
 
                 Section {
-                    Picker("Map Theme", selection: $mapThemeID) {
+                    Picker("Map Theme", selection: $featureFlags.flags.mapThemeID) {
                         ForEach(MapThemeID.allCases) { theme in
                             Text(theme.displayName).tag(theme)
                         }
                     }
-                    Picker("Accent", selection: $mapAccentID) {
+                    Picker("Accent", selection: $featureFlags.flags.mapAccentID) {
                         ForEach(MapAccentID.allCases) { accent in
                             Label {
                                 Text(accent.displayName)
                             } icon: {
                                 Image(systemName: "circle.fill")
-                                    .foregroundStyle(accent.accent ?? MapTheme.resolve(mapThemeID).accent)
+                                    .foregroundStyle(accent.accent ?? MapTheme.resolve(featureFlags.flags.mapThemeID).accent)
                             }
                             .tag(accent)
                         }

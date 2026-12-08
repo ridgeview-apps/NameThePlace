@@ -3,6 +3,7 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(FeatureFlagsStore.self) private var featureFlags
     @State private var camera = CameraState()
     @State private var session: CourseSession?
     @State private var mapPlaces: [Place] = []
@@ -28,15 +29,14 @@ struct RootView: View {
     @State private var showQuitConfirmation = false
     /// Set when a course finishes. The completion sheet is presented whenever this is non-nil.
     @State private var completionData: CompletionData? = nil
-    @AppStorage("featureFlag.fastPlay") private var fastPlay = false
-    @AppStorage("featureFlag.mapTheme") private var mapThemeID: MapThemeID = .atlas
-    @AppStorage("featureFlag.mapAccent") private var mapAccentID: MapAccentID = .themeDefault
 
     private var feedbackPauseDuration: Duration {
-        fastPlay ? .milliseconds(150) : .seconds(1.5)
+        featureFlags.flags.isFastPlayEnabled ? .milliseconds(150) : .seconds(1.5)
     }
 
-    private var mapTheme: MapTheme { MapTheme.resolve(mapThemeID).withAccent(mapAccentID) }
+    private var mapTheme: MapTheme {
+        MapTheme.resolve(featureFlags.flags.mapThemeID).withAccent(featureFlags.flags.mapAccentID)
+    }
 
     // MARK: - Body
 
@@ -79,7 +79,7 @@ struct RootView: View {
             } message: {
                 Text("You can continue from this question later.")
             }.task {
-                camera.animationScale = fastPlay ? 0.15 : 1.0
+                camera.animationScale = featureFlags.flags.isFastPlayEnabled ? 0.15 : 1.0
                 loadAllCourseMeta()
                 await loadBackground()
                 await loadLakes()
@@ -94,7 +94,7 @@ struct RootView: View {
                 guard let newState else { return }
                 handleStateChange(newState)
             }
-            .onChange(of: fastPlay) { _, new in
+            .onChange(of: featureFlags.flags.isFastPlayEnabled) { _, new in
                 camera.animationScale = new ? 0.15 : 1.0
             }
             .fullScreenCover(isPresented: $showCourseSelect) {
@@ -267,12 +267,12 @@ struct RootView: View {
     @ViewBuilder private var debugAppearanceMenu: some View {
         #if DEBUG
             Menu {
-                Picker("Accent", selection: $mapAccentID) {
+                Picker("Accent", selection: Bindable(featureFlags).flags.mapAccentID) {
                     ForEach(MapAccentID.allCases) { accent in
                         Text(accent.displayName).tag(accent)
                     }
                 }
-                Picker("Map Theme", selection: $mapThemeID) {
+                Picker("Map Theme", selection: Bindable(featureFlags).flags.mapThemeID) {
                     ForEach(MapThemeID.allCases) { theme in
                         Text(theme.displayName).tag(theme)
                     }

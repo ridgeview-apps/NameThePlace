@@ -7,11 +7,13 @@ import Observation
 @Observable
 final class AppDataStore {
     private(set) var purchases: PurchaseStore
+    private(set) var featureFlags: FeatureFlagsStore
 
     init(dependencies: AppDependencies) {
         self.purchases = PurchaseStore(
             unlockEverythingProductID: dependencies.unlockEverythingProductID
         )
+        self.featureFlags = FeatureFlagsStore(userDefaults: dependencies.userDefaults)
     }
 
     func start() async {
