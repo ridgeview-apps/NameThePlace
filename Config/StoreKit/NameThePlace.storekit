@@ -1,16 +1,26 @@
 {
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "en_US",
+        "policyText" : "",
+        "policyURL" : ""
+      }
+    ]
+  },
   "identifier" : "4E65A9C1",
   "nonRenewingSubscriptions" : [
 
   ],
   "products" : [
     {
-      "displayPrice" : "4.99",
+      "displayPrice" : "2.99",
       "familyShareable" : false,
       "internalID" : "8B7A3D2F",
       "localizations" : [
         {
-          "description" : "Unlock every premium route in Name The Place, including capital routes beyond Europe, US States, and US State Capitals.",
+          "description" : "Unlock every premium route in Name the Place, including capital routes beyond Europe, US States, and US State Capitals.",
           "displayName" : "Unlock All Courses",
           "locale" : "en_US"
         }
@@ -21,13 +31,30 @@
     }
   ],
   "settings" : {
+    "_askToBuyEnabled" : false,
+    "_billingGracePeriodEnabled" : false,
+    "_billingIssuesEnabled" : false,
+    "_disableDialogs" : false,
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_renewalBillingIssuesEnabled" : false,
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
 
+    ],
+    "_timeRate" : 0
   },
+  "subscriptionBundleGroups" : [
+
+  ],
   "subscriptionGroups" : [
 
   ],
+  "subscriptionSuiteGroups" : [
+
+  ],
   "version" : {
-    "major" : 1,
-    "minor" : 1
+    "major" : 6,
+    "minor" : 3
   }
 }
