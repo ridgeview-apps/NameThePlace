@@ -2,9 +2,9 @@ import SwiftData
 import SwiftUI
 
 struct RootView: View {
-    @Environment(\.modelContext) private var modelContext
+    @Environment(AppDataStore.self) private var appData
+    @Environment(FeatureFlagsStore.self) private var featureFlags
     @State private var camera = CameraState()
-    @State private var entitlements = EntitlementStore()
     @State private var session: CourseSession?
     @State private var mapPlaces: [Place] = []
     /// World-land feature IDs the active course hides so its higher-resolution
@@ -29,15 +29,14 @@ struct RootView: View {
     @State private var showQuitConfirmation = false
     /// Set when a course finishes. The completion sheet is presented whenever this is non-nil.
     @State private var completionData: CompletionData? = nil
-    @AppStorage("featureFlag.fastPlay") private var fastPlay = false
-    @AppStorage("featureFlag.mapTheme") private var mapThemeID: MapThemeID = .atlas
-    @AppStorage("featureFlag.mapAccent") private var mapAccentID: MapAccentID = .themeDefault
 
     private var feedbackPauseDuration: Duration {
-        fastPlay ? .milliseconds(150) : .seconds(1.5)
+        featureFlags.flags.isFastPlayEnabled ? .milliseconds(150) : .seconds(1.5)
     }
 
-    private var mapTheme: MapTheme { MapTheme.resolve(mapThemeID).withAccent(mapAccentID) }
+    private var mapTheme: MapTheme {
+        MapTheme.resolve(featureFlags.flags.mapThemeID).withAccent(featureFlags.flags.mapAccentID)
+    }
 
     // MARK: - Body
 
@@ -80,8 +79,7 @@ struct RootView: View {
             } message: {
                 Text("You can continue from this question later.")
             }.task {
-                camera.animationScale = fastPlay ? 0.15 : 1.0
-                await entitlements.prepare()
+                camera.animationScale = featureFlags.flags.isFastPlayEnabled ? 0.15 : 1.0
                 loadAllCourseMeta()
                 await loadBackground()
                 await loadLakes()
@@ -96,13 +94,12 @@ struct RootView: View {
                 guard let newState else { return }
                 handleStateChange(newState)
             }
-            .onChange(of: fastPlay) { _, new in
+            .onChange(of: featureFlags.flags.isFastPlayEnabled) { _, new in
                 camera.animationScale = new ? 0.15 : 1.0
             }
             .fullScreenCover(isPresented: $showCourseSelect) {
                 CourseSelectView(
                     allCourses: allCourses,
-                    entitlements: entitlements,
                     onSelect: { resource, playback in
                         showCourseSelect = false
                         selectedCourseResource = resource
@@ -116,7 +113,7 @@ struct RootView: View {
                     onStartOver: { savedSession, playback in
                         showCourseSelect = false
                         selectedCourseResource = savedSession.courseResource
-                        deleteSavedSession(for: savedSession.courseResource)
+                        appData.progress.deleteSavedSession(for: savedSession.courseResource)
                         Task {
                             await loadAndStart(
                                 courseResource: savedSession.courseResource,
@@ -125,7 +122,7 @@ struct RootView: View {
                         }
                     },
                     onDiscardProgress: { savedSession in
-                        deleteSavedSession(for: savedSession.courseResource)
+                        appData.progress.deleteSavedSession(for: savedSession.courseResource)
                     }
                 )
             }
@@ -270,12 +267,12 @@ struct RootView: View {
     @ViewBuilder private var debugAppearanceMenu: some View {
         #if DEBUG
             Menu {
-                Picker("Accent", selection: $mapAccentID) {
+                Picker("Accent", selection: Bindable(featureFlags).flags.mapAccentID) {
                     ForEach(MapAccentID.allCases) { accent in
                         Text(accent.displayName).tag(accent)
                     }
                 }
-                Picker("Map Theme", selection: $mapThemeID) {
+                Picker("Map Theme", selection: Bindable(featureFlags).flags.mapThemeID) {
                     ForEach(MapThemeID.allCases) { theme in
                         Text(theme.displayName).tag(theme)
                     }
@@ -371,90 +368,25 @@ struct RootView: View {
 
     private func saveRecord() {
         guard let resource = selectedCourseResource, let session else { return }
-        let correct = session.correctPlaceIds.count
-        let total = session.totalNodeCount
-        let descriptor = FetchDescriptor<CourseRecord>(
-            predicate: #Predicate<CourseRecord> { $0.courseResource == resource }
+        appData.progress.saveRecord(
+            courseResource: resource,
+            correctCount: session.correctPlaceIds.count,
+            totalCount: session.totalNodeCount
         )
-        if let existing = try? modelContext.fetch(descriptor).first {
-            if correct > existing.bestCorrect {
-                existing.bestCorrect = correct
-                existing.bestTotal = total
-            }
-            existing.lastPlayedDate = .now
-        } else {
-            modelContext.insert(
-                CourseRecord(
-                    courseResource: resource,
-                    bestCorrect: correct,
-                    bestTotal: total,
-                    lastPlayedDate: .now
-                )
-            )
-        }
     }
 
     private func saveSessionProgress() {
-        guard
-            let resource = selectedCourseResource,
-            let session,
-            let currentNodeIndex = session.savedProgressNodeIndex
-        else {
-            deleteSavedSession()
-            return
-        }
-
-        let correctIds = Array(session.correctPlaceIds).sorted()
-        let missedIds = Array(session.missedPlaceIds).sorted()
-        let descriptor = FetchDescriptor<SavedCourseSession>(
-            predicate: #Predicate<SavedCourseSession> { $0.courseResource == resource }
-        )
-        if let existing = try? modelContext.fetch(descriptor).first {
-            existing.playbackModeRawValue = session.playbackMode.rawValue
-            existing.playOrderPlaceIds = session.playOrderPlaceIds
-            existing.currentNodeIndex = currentNodeIndex
-            existing.correctPlaceIds = correctIds
-            existing.missedPlaceIds = missedIds
-            existing.updatedAt = .now
+        guard let resource = selectedCourseResource else { return }
+        if let session {
+            appData.progress.saveProgress(courseResource: resource, session: session)
         } else {
-            modelContext.insert(
-                SavedCourseSession(
-                    courseResource: resource,
-                    playbackMode: session.playbackMode,
-                    playOrderPlaceIds: session.playOrderPlaceIds,
-                    currentNodeIndex: currentNodeIndex,
-                    correctPlaceIds: correctIds,
-                    missedPlaceIds: missedIds,
-                    updatedAt: .now
-                )
-            )
-        }
-        deleteSavedSessions(except: resource)
-    }
-
-    /// Only one unfinished game is kept: saving progress in one course drops any other
-    /// course's saved session, so discarding the Continue row never surfaces an older game.
-    private func deleteSavedSessions(except resource: String) {
-        let descriptor = FetchDescriptor<SavedCourseSession>(
-            predicate: #Predicate<SavedCourseSession> { $0.courseResource != resource }
-        )
-        for savedSession in (try? modelContext.fetch(descriptor)) ?? [] {
-            modelContext.delete(savedSession)
+            appData.progress.deleteSavedSession(for: resource)
         }
     }
 
     private func deleteSavedSession() {
         guard let resource = selectedCourseResource else { return }
-        deleteSavedSession(for: resource)
-    }
-
-    private func deleteSavedSession(for resource: String) {
-        let descriptor = FetchDescriptor<SavedCourseSession>(
-            predicate: #Predicate<SavedCourseSession> { $0.courseResource == resource }
-        )
-        if let savedSession = try? modelContext.fetch(descriptor).first {
-            modelContext.delete(savedSession)
-        }
+        appData.progress.deleteSavedSession(for: resource)
     }
 
     // MARK: - Data loading
@@ -624,4 +556,9 @@ extension View {
     }
 }
 
-#Preview { RootView() }
+#Preview {
+    let modelContainer = ModelContainer.appContainer(isStoredInMemoryOnly: true)
+    RootView()
+        .appEnvironment(AppDataStore(dependencies: .live, modelContext: modelContainer.mainContext))
+        .modelContainer(modelContainer)
+}

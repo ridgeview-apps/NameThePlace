@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Selectable visual themes for the map.
-enum MapThemeID: String, CaseIterable, Identifiable {
+enum MapThemeID: String, CaseIterable, Codable, Identifiable {
     case classic
     case atlas
 
@@ -17,7 +17,7 @@ enum MapThemeID: String, CaseIterable, Identifiable {
 
 /// Debug override for the theme's map accent (current-place highlight, pin and pulse), used
 /// to compare candidates on device. `themeDefault` leaves the theme untouched.
-enum MapAccentID: String, CaseIterable, Identifiable {
+enum MapAccentID: String, CaseIterable, Codable, Identifiable {
     case themeDefault
     case violet
     case marigold

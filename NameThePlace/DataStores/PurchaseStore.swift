@@ -4,28 +4,23 @@ import StoreKit
 
 @MainActor
 @Observable
-final class EntitlementStore {
-    /// Set per build configuration in `Config/*.xcconfig`, because each App Store
-    /// Connect app (main and Beta) needs its own product ID.
-    static let unlockEverythingProductID: String = {
-        guard let id = Bundle.main.object(forInfoDictionaryKey: "unlockEverythingProductID") as? String,
-            !id.isEmpty
-        else {
-            fatalError("unlockEverythingProductID missing from Info.plist")
-        }
-        return id
-    }()
+final class PurchaseStore {
+    let unlockEverythingProductID: String
 
     private(set) var hasUnlockedEverything = false
     private(set) var isRestoringPurchases = false
     private(set) var restoreMessage: String?
 
-    private var didPrepare = false
+    private var didStart = false
     private var updatesTask: Task<Void, Never>?
 
-    func prepare() async {
-        guard !didPrepare else { return }
-        didPrepare = true
+    init(unlockEverythingProductID: String) {
+        self.unlockEverythingProductID = unlockEverythingProductID
+    }
+
+    func start() async {
+        guard !didStart else { return }
+        didStart = true
         await refreshEntitlements()
         listenForTransactionUpdates()
     }
@@ -51,7 +46,7 @@ final class EntitlementStore {
 
         for await verification in Transaction.currentEntitlements {
             guard case .verified(let transaction) = verification,
-                transaction.productID == Self.unlockEverythingProductID,
+                transaction.productID == unlockEverythingProductID,
                 transaction.revocationDate == nil
             else { continue }
 
@@ -73,7 +68,7 @@ final class EntitlementStore {
     private func apply(_ verification: VerificationResult<Transaction>) async {
         guard case .verified(let transaction) = verification else { return }
 
-        if transaction.productID == Self.unlockEverythingProductID {
+        if transaction.productID == unlockEverythingProductID {
             hasUnlockedEverything = transaction.revocationDate == nil
             await transaction.finish()
         }

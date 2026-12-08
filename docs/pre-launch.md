@@ -4,9 +4,10 @@ Everything still to do before the first App Store release. Tick items off as the
 
 ## Code
 
-- [ ] Folder restructure to mirror Tube Service (App / Models / Engine / DataStores / Rendering / PresentationViews / Screens)
-- [ ] Data stores: `AppDataStore` owning `PurchaseStore`, `ProgressStore`, feature flags and `GameStore`
+- [x] Folder restructure to mirror Tube Service (App / Models / Engine / DataStores / Rendering / PresentationViews / Screens)
+- [x] Data stores: `AppDataStore` owning `PurchaseStore`, `ProgressStore` and `FeatureFlagsStore` (`GameStore` joins it with the `RootView` split)
 - [ ] Break up `RootView` into `GameScreen` + `GameStore` + small presentation views
+- [x] Show a "Running unit tests…" placeholder instead of `RootView` when the app hosts unit tests (as Tube Service does), so tests don't start StoreKit or touch the real UserDefaults
 - [ ] "Bypass Paywall" feature flag, only honoured on TestFlight / Xcode installs
 - [ ] Decide the minimum iOS version: the app targets 18.6 (with iOS 26 fallbacks), the project and tests 26.5
 - [ ] Natural Earth credit in an acknowledgements / about screen
@@ -61,6 +62,7 @@ Everything still to do before the first App Store release. Tick items off as the
 
 - [ ] Name, subtitle, keywords, description, promo text in `fastlane/metadata/en-GB/` (it doesn't exist yet). The `upload_metadata` and submit lanes need it, plus `fastlane/metadata/rating_config.json`
 - [ ] Release notes for 1.0 (`•` bullets, full stops, no "What's new" heading)
+- [ ] Course titles use two patterns: most read "Asia Capitals" / "Africa Countries", but "Countries of Europe", "Countries of South America", "Capitals of Europe" and "Counties of Ireland" read the other way. Pick one (they show side by side in the Continue row and course lists)
 - [x] App icon: `Resources/AppIcon.icon` (Icon Composer: ring and land layers on navy). Xcode generates the pre-iOS 26 icons from it, so no fallback set is needed
 - [x] Beta app icon: `Resources/AppIconBeta.icon`, the same navy icon with a red BETA banner layer (as in Tube Service)
 

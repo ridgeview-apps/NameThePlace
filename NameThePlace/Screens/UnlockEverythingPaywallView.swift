@@ -2,9 +2,9 @@ import StoreKit
 import SwiftUI
 
 struct UnlockEverythingPaywallView: View {
-    let entitlements: EntitlementStore
     let courseTitle: String
 
+    @Environment(PurchaseStore.self) private var purchases
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -12,7 +12,7 @@ struct UnlockEverythingPaywallView: View {
             VStack(spacing: 24) {
                 header
 
-                ProductView(id: EntitlementStore.unlockEverythingProductID)
+                ProductView(id: purchases.unlockEverythingProductID)
                     .productViewStyle(UnlockAllCoursesProductStyle())
 
                 restoreSection
@@ -23,7 +23,7 @@ struct UnlockEverythingPaywallView: View {
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
         }
-        .onChange(of: entitlements.hasUnlockedEverything) { _, unlocked in
+        .onChange(of: purchases.hasUnlockedEverything) { _, unlocked in
             if unlocked { dismiss() }
         }
     }
@@ -59,16 +59,16 @@ struct UnlockEverythingPaywallView: View {
     private var restoreSection: some View {
         VStack(spacing: 8) {
             Button {
-                Task { await entitlements.restorePurchases() }
+                Task { await purchases.restorePurchases() }
             } label: {
-                Text(entitlements.isRestoringPurchases ? "Restoring purchases..." : "Restore purchases")
+                Text(purchases.isRestoringPurchases ? "Restoring purchases..." : "Restore purchases")
                     .font(.footnote.weight(.semibold))
             }
             .buttonStyle(.plain)
             .foregroundStyle(.secondary)
-            .disabled(entitlements.isRestoringPurchases)
+            .disabled(purchases.isRestoringPurchases)
 
-            if let message = entitlements.restoreMessage {
+            if let message = purchases.restoreMessage {
                 Text(message)
                     .font(.footnote)
                     .foregroundStyle(.secondary)

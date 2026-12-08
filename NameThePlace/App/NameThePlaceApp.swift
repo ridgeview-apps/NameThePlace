@@ -1,11 +1,45 @@
 import SwiftData
 import SwiftUI
 
-@main struct NameThePlaceApp: App {
+@main
+@MainActor
+struct NameThePlaceApp: App {
+    private let modelContainer: ModelContainer
+    @State private var appData: AppDataStore
+
+    init() {
+        let modelContainer = ModelContainer.appContainer(
+            isStoredInMemoryOnly: ProcessInfo.isRunningUnitTests
+        )
+        self.modelContainer = modelContainer
+        _appData = State(
+            initialValue: AppDataStore(dependencies: .live, modelContext: modelContainer.mainContext)
+        )
+    }
+
     var body: some Scene {
         WindowGroup {
-            RootView()
+            // Unit tests run inside the app, so skip the game (StoreKit, map loading, saving)
+            // while they're running.
+            if ProcessInfo.isRunningUnitTests {
+                Text("Running unit tests…")
+            } else {
+                RootView()
+                    .appEnvironment(appData)
+                    .task { await appData.start() }
+            }
         }
-        .modelContainer(for: [CourseRecord.self, SavedCourseSession.self])
+        // ProgressStore writes through the same container that the views' @Query lists read.
+        .modelContainer(modelContainer)
+    }
+}
+
+extension View {
+    /// Shares the app's data stores with every view.
+    func appEnvironment(_ appData: AppDataStore) -> some View {
+        self
+            .environment(appData)
+            .environment(appData.purchases)
+            .environment(appData.featureFlags)
     }
 }
