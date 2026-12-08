@@ -41,7 +41,7 @@ struct CoursePlaybackMenu: View {
             Button {
                 onSelect(resource, .inOrder)
             } label: {
-                Label("Play in order", systemImage: "play.fill")
+                Label("Play in order", systemImage: "forward.fill")
             }
             Button {
                 onSelect(resource, .reverseOrder)

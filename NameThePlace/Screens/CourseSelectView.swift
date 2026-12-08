@@ -205,7 +205,7 @@ struct CourseSelectView: View {
                             playback: .inOrder
                         )
                     } label: {
-                        Label("Play in order", systemImage: "play.fill")
+                        Label("Play in order", systemImage: "forward.fill")
                     }
                     Button {
                         startOverSavedSession(

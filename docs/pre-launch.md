@@ -28,7 +28,7 @@ Everything still to do before the first App Store release. Tick items off as the
 
 ### Course select
 
-- [ ] Continue row menu: "Continue" and "Play in order" both use `play.fill`, so they look the same at a glance. Change one or both icons and/or labels
+- [x] Continue row menu: "Continue" and "Play in order" both use `play.fill`, so they look the same at a glance. Change one or both icons and/or labels
 
 ### Game polish
 
