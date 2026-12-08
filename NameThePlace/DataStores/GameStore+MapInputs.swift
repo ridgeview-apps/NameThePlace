@@ -4,8 +4,8 @@ import Foundation
 ///
 /// These read only session and course state, never the camera's per-frame properties, so
 /// `GameScreen` re-renders when the game moves on rather than on every animation frame.
-/// Anything that tracks flight progress (e.g. a label that shrinks as the camera flies)
-/// belongs inside `MapView`, which already redraws per frame.
+/// Anything that tracks flight progress (e.g. the scale of `arrivalLabel`) is worked out
+/// inside `MapView`, which already redraws per frame.
 extension GameStore {
     /// True from the first flight until the course finishes.
     var isPlaying: Bool {
@@ -79,5 +79,27 @@ extension GameStore {
             coordinate: place.pinCoordinate,
             isCorrect: isCorrect
         )
+    }
+
+    /// The just-answered place's enlarged label. Only the phase is set here; `MapView` works
+    /// out the scale from the camera's flight progress, so this doesn't change per frame.
+    var arrivalLabel: ArrivalLabel? {
+        guard let session, let placeId = arrivalPlaceId else { return nil }
+        switch session.state {
+        case .answered:
+            // The last answer has no flight to follow, so it shrinks after a pause instead.
+            let isLastAnswer = session.sessionQuestionNumber >= session.totalNodeCount
+            return ArrivalLabel(
+                placeId: placeId,
+                phase: isLastAnswer ? .shrinksAfter(lastAnswerLabelHold) : .held
+            )
+        case .framingNode:
+            return ArrivalLabel(placeId: placeId, phase: .followsFlight)
+        case .finished:
+            // Same phase as during the last answer, so the pause carries on rather than restarting.
+            return ArrivalLabel(placeId: placeId, phase: .shrinksAfter(lastAnswerLabelHold))
+        default:
+            return nil
+        }
     }
 }
