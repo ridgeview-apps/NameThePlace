@@ -21,6 +21,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [ ] Bug: the paywall stays open after buying (it only closes after Restore purchases). A purchase made in a StoreKit `ProductView` isn't reported through `Transaction.updates`, and nothing handles its result, so `hasUnlockedEverything` never changes. Fix with `.onInAppPurchaseCompletion` → `PurchaseStore.handlePurchaseResult`, as Tube Service's `TubeServicePlusView` does
 - [ ] Bring the purchase store and paywall behaviour in line with Tube Service (one-off purchase instead of a subscription): restore alerts, failure handling, restore link styling
 - [ ] Paywall revamp: copy, icons and layout (e.g. "US States and State Capitals" undersells the Canada and UK/Ireland packs, and "Capital routes beyond Europe" needs checking against the catalogue)
+- [ ] Restore Purchases outside the paywall too (it's currently only reachable by tapping a locked course). Put it in the about screen, along with the Natural Earth credit, version and privacy/support links
 - [ ] After the paywall revamp, replace the in-app purchase review screenshot (in both apps) and the placeholder display name and description
 
 ### Course select
@@ -36,7 +37,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Add the repo to the org-level App Store Connect and match secrets
 - [x] Create the `app-store` GitHub environment with required reviewers (it gates Submit for review and Publish)
 - [ ] Create the "Beta Testers" external TestFlight group in the main app (the App Store workflow distributes release builds to it). App Store Connect only allows external groups once the app has a build, so upload a first build to the main app before the first release run
-- [ ] First Beta build on TestFlight
+- [x] First Beta build on TestFlight
 - [ ] Screenshots workflow (needs UI tests), or capture v1 screenshots manually
 
 ## App Store Connect
