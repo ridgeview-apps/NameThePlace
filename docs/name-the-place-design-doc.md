@@ -230,7 +230,7 @@ These items were deliberately deferred during the MVP to avoid complexity. They 
 
 **~~Progressive trail reveal.~~** ✓ Done — `trailRevealProgress` on `CameraState` drives partial drawing of the last trail segment in sync with `travelTo`.
 
-**~~Current-place pulse/glow.~~** ✓ Done — two configurable effects controlled by `MapPulseStyle` (`country`, `capital`, `none`). `country` runs a sine-wave alpha pulse over the country polygon fill (2 s period, peak 0.28 opacity) via a separate `TimelineView`-driven `Canvas` overlay so the main canvas isn't forced to 60 fps. `capital` shows a `withAnimation` expanding/fading ring on the `CurrentPlaceMarker`. `RootView` maps `QuestionType` → `MapPulseStyle` at the engine/renderer boundary.
+**~~Current-place pulse/glow.~~** ✓ Done — two configurable effects controlled by `MapPulseStyle` (`country`, `capital`, `none`). `country` runs a sine-wave alpha pulse over the country polygon fill (2 s period, peak 0.28 opacity) via a separate `TimelineView`-driven `Canvas` overlay so the main canvas isn't forced to 60 fps. `capital` shows a `withAnimation` expanding/fading ring on the `CurrentPlaceMarker`. `GameStore` maps `QuestionType` → `MapPulseStyle` at the engine/renderer boundary.
 
 **Animation timing / speed tuning.** Transition durations and easing curves have not been calibrated holistically — they were chosen to be "roughly right" during development. A single tuning pass over all durations (zoom-out phase, zoom-in phase, panel slide, feedback pause) should happen once all animations are in their final form. The user noted the zoom speed may be too fast; confirm against feel on a real device.
 
@@ -291,7 +291,7 @@ Planned but not yet built. Each requires data pipeline work (GeoJSON + course JS
 SwiftData persistence is implemented for course records and unfinished sessions.
 
 **Built:**
-- `CourseRecord`, keyed by course resource name, stores best score and last-played date. `RootView` updates it when a session finishes; `CourseSelectView` shows the best score on course rows. A home-screen `Play Again` row was removed before launch — the completion screen's Play Again button covers immediate replays.
+- `CourseRecord`, keyed by course resource name, stores best score and last-played date. `GameStore` updates it when a session finishes; `CourseSelectView` shows the best score on course rows. A home-screen `Play Again` row was removed before launch — the completion screen's Play Again button covers immediate replays.
 - `SavedCourseSession`, keyed by course resource name, stores unfinished progress: playback mode, resolved play order, current node index, correct IDs, missed IDs, and update date. Leaving a course saves progress; finishing deletes the saved session. Only one unfinished game is kept — saving progress in one course deletes any other course's saved session, so discarding `Continue` leaves nothing behind. `Continue` resumes from the saved play order and node; its menu can also start over in any playback mode.
 
 **Open questions before implementing:**

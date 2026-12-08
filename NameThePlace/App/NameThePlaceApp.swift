@@ -24,7 +24,7 @@ struct NameThePlaceApp: App {
             if ProcessInfo.isRunningUnitTests {
                 Text("Running unit tests…")
             } else {
-                RootView()
+                GameScreen()
                     .appEnvironment(appData)
                     .task { await appData.start() }
             }

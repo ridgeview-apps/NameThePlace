@@ -1,7 +1,9 @@
 import SwiftData
 import SwiftUI
 
-struct RootView: View {
+/// The game: the map with the question panel and controls over it, plus the course picker
+/// and completion sheet. `GameStore` owns the state and logic.
+struct GameScreen: View {
     @Environment(GameStore.self) private var game
     @Environment(FeatureFlagsStore.self) private var featureFlags
     @State private var showQuitConfirmation = false
@@ -138,7 +140,7 @@ struct RootView: View {
 
 #Preview {
     let modelContainer = ModelContainer.appContainer(isStoredInMemoryOnly: true)
-    RootView()
+    GameScreen()
         .appEnvironment(AppDataStore(dependencies: .live, modelContext: modelContainer.mainContext))
         .modelContainer(modelContainer)
 }

@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 struct CourseSelectView: View {
-    /// Pre-loaded course metadata keyed by resource name, provided by RootView so it
+    /// Pre-loaded course metadata keyed by resource name, provided by GameStore so it
     /// survives across sheet presentations.
     let allCourses: [String: Course]
     let onSelect: (String, PlaybackMode) -> Void
