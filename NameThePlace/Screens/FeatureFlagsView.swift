@@ -2,6 +2,7 @@ import SwiftUI
 
 struct FeatureFlagsView: View {
     @Environment(FeatureFlagsStore.self) private var featureFlags
+    @Environment(PurchaseStore.self) private var purchases
 
     var body: some View {
         @Bindable var featureFlags = featureFlags
@@ -36,6 +37,17 @@ struct FeatureFlagsView: View {
                     Text("Appearance")
                 } footer: {
                     Text("Overrides the current-place highlight and pin for comparison.")
+                }
+
+                // Hidden on App Store installs, where `PurchaseStore` ignores the bypass.
+                if purchases.allowsPaywallBypass {
+                    Section {
+                        Toggle("Bypass Paywall", isOn: $featureFlags.flags.isPaywallBypassed)
+                    } header: {
+                        Text("Purchases")
+                    } footer: {
+                        Text("Unlocks every course without buying. Only works on TestFlight and Xcode installs.")
+                    }
                 }
             }
             .navigationTitle("Feature Flags")

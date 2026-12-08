@@ -4,7 +4,7 @@ import SwiftUI
 struct CategoryDetailView: View {
     let category: CourseCategory
     let allCourses: [String: Course]
-    let hasUnlockedEverything: Bool
+    let hasFullAccess: Bool
     let records: [String: CourseRecord]
     let onSelect: (String, PlaybackMode) -> Void
     let onLockedCourse: (Course) -> Void
@@ -22,7 +22,7 @@ struct CategoryDetailView: View {
                             courseRow(
                                 entry: entry,
                                 course: course,
-                                isLocked: entry.isPremium && !hasUnlockedEverything
+                                isLocked: entry.isPremium && !hasFullAccess
                             )
                         }
                     }

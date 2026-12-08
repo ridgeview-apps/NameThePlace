@@ -8,7 +8,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Data stores: `AppDataStore` owning `PurchaseStore`, `ProgressStore` and `FeatureFlagsStore` (`GameStore` joins it with the `RootView` split)
 - [x] Break up `RootView` into `GameScreen` + `GameStore` + small presentation views
 - [x] Show a "Running unit tests…" placeholder instead of `RootView` when the app hosts unit tests (as Tube Service does), so tests don't start StoreKit or touch the real UserDefaults
-- [ ] "Bypass Paywall" feature flag, only honoured on TestFlight / Xcode installs
+- [x] "Bypass Paywall" feature flag, only honoured on TestFlight / Xcode installs
 - [ ] Decide the minimum iOS version: the app targets 18.6 (with iOS 26 fallbacks), the project and tests 26.5
 - [ ] Natural Earth credit in an acknowledgements / about screen
 - [x] Flags on visited labels (design doc §18): already rendered as "🇫🇷 France" in `drawVisitedLabels`, despite §18 calling it deferred
@@ -22,6 +22,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [ ] Bug: the paywall stays open after buying (it only closes after Restore purchases). A purchase made in a StoreKit `ProductView` isn't reported through `Transaction.updates`, and nothing handles its result, so `hasUnlockedEverything` never changes. Fix with `.onInAppPurchaseCompletion` → `PurchaseStore.handlePurchaseResult`, as Tube Service's `TubeServicePlusView` does
 - [ ] Bring the purchase store and paywall behaviour in line with Tube Service (one-off purchase instead of a subscription): restore alerts, failure handling, restore link styling
 - [ ] Paywall revamp: copy, icons and layout (e.g. "US States and State Capitals" undersells the Canada and UK/Ireland packs, and "Capital routes beyond Europe" needs checking against the catalogue)
+- [ ] Call the purchase the "Full Version" everywhere: it's currently "Unlock Everything" (locked-row caption), "Unlock All Courses" (paywall title, button, StoreKit display name) and "unlock purchase" (restore message). Say "courses", not "routes"; list what's included (capitals worldwide, US states, Canadian provinces, UK & Ireland counties) in the paywall and the StoreKit / App Store Connect description; drop the "Future premium routes" promise. Keep the product IDs (App Store Connect can't rename them); optionally rename `UnlockEverythingPaywallView` / `hasUnlockedEverything` to match
 - [ ] Restore Purchases outside the paywall too (it's currently only reachable by tapping a locked course). Put it in the about screen, along with the Natural Earth credit, version and privacy/support links
 - [ ] After the paywall revamp, replace the in-app purchase review screenshot (in both apps) and the placeholder display name and description
 
@@ -45,6 +46,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [ ] Create the "Beta Testers" external TestFlight group in the main app (the App Store workflow distributes release builds to it). App Store Connect only allows external groups once the app has a build, so upload a first build to the main app before the first release run
 - [x] First Beta build on TestFlight
 - [ ] Screenshots workflow (needs UI tests), or capture v1 screenshots manually
+- [x] Match Tube Service's GitHub repo settings (via `gh api`): turn on "Automatically delete head branches" (`delete_branch_on_merge`), and add a "Protect Main" branch ruleset on the default branch that blocks deletion and force pushes (Tube Service's ruleset has no required checks or reviews, so direct pushes to `main` still work)
 
 ## App Store Connect
 

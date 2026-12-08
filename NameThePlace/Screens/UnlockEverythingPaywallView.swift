@@ -23,7 +23,7 @@ struct UnlockEverythingPaywallView: View {
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
         }
-        .onChange(of: purchases.hasUnlockedEverything) { _, unlocked in
+        .onChange(of: purchases.hasFullAccess) { _, unlocked in
             if unlocked { dismiss() }
         }
     }
