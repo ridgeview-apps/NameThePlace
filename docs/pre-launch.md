@@ -8,7 +8,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Data stores: `AppDataStore` owning `PurchaseStore`, `ProgressStore` and `FeatureFlagsStore` (`GameStore` joins it with the `RootView` split)
 - [x] Break up `RootView` into `GameScreen` + `GameStore` + small presentation views
 - [x] Show a "Running unit tests…" placeholder instead of `RootView` when the app hosts unit tests (as Tube Service does), so tests don't start StoreKit or touch the real UserDefaults
-- [ ] "Bypass Paywall" feature flag, only honoured on TestFlight / Xcode installs
+- [x] "Bypass Paywall" feature flag, only honoured on TestFlight / Xcode installs
 - [ ] Decide the minimum iOS version: the app targets 18.6 (with iOS 26 fallbacks), the project and tests 26.5
 - [ ] Natural Earth credit in an acknowledgements / about screen
 - [x] Flags on visited labels (design doc §18): already rendered as "🇫🇷 France" in `drawVisitedLabels`, despite §18 calling it deferred
