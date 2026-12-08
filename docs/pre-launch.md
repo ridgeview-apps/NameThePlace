@@ -53,8 +53,8 @@ Everything still to do before the first App Store release. Tick items off as the
 
 - [ ] Name, subtitle, keywords, description, promo text in `fastlane/metadata/en-GB/` (it doesn't exist yet). The `upload_metadata` and submit lanes need it, plus `fastlane/metadata/rating_config.json`
 - [ ] Release notes for 1.0 (`•` bullets, full stops, no "What's new" heading)
-- [ ] App icon: the `AppIcon` set is empty. This blocks the first TestFlight upload, as App Store Connect rejects builds without an icon. Design it in Icon Composer (Liquid Glass layers, with default, dark and tinted appearances) to fit the Vintage Atlas look, and keep a fallback set if the minimum iOS version stays at 18.6
-- [ ] Beta app icon: the `AppIconBeta` set exists but is empty. It needs artwork, a variant of the main icon
+- [x] App icon: `Resources/AppIcon.icon` (Icon Composer: ring and land layers on navy). Xcode generates the pre-iOS 26 icons from it, so no fallback set is needed
+- [x] Beta app icon: `Resources/AppIconBeta.icon`, the same layers on sepia
 
 ## QA
 
