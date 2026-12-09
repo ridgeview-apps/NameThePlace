@@ -14,10 +14,12 @@ struct FullVersionPaywallHeader: View {
                     .font(.system(size: 30, weight: .semibold))
                     .foregroundStyle(.tint)
             }
+            .accessibilityHidden(true)
 
             VStack(spacing: 8) {
                 Text(.paywallTitle)
                     .font(.title.bold())
+                    .accessibilityAddTraits(.isHeader)
                 Text(.paywallSubtitle(courseTitle))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

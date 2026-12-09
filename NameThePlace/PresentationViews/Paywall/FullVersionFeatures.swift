@@ -20,6 +20,7 @@ struct FullVersionFeatures: View {
                 .font(.headline)
                 .foregroundStyle(.tint)
                 .frame(width: 28)
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(feature.title)
@@ -30,6 +31,7 @@ struct FullVersionFeatures: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .accessibilityElement(children: .combine)
     }
 
     private struct Feature: Identifiable {
