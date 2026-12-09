@@ -46,6 +46,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Single map theme: Vintage Atlas only. The Classic theme, the accent override, the Feature Flags Appearance section and the debug palette menu are gone
 - [x] Arrival label: keep the 2× label inside the screen when the place is near an edge (Dublin on the capitals course, Juneau on US state capitals)
 - [x] iPad over-zoom: cap how big a place is framed on screen, so iPad shows the surrounding land instead of filling the screen (e.g. Iceland at the start of Europe Countries). iPhone framing unchanged
+- [ ] Larger country/region label in capital games: the prompt only says "Name the capital", so the map label is the only place the country is named. Draw it at 14pt (about 1.4× the 10pt label) in the Canvas, still nudged clear of the capital pin
 
 ## CI and builds
 
