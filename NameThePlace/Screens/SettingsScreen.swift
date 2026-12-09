@@ -13,6 +13,7 @@ struct SettingsScreen: View {
         SettingsView(
             appVersion: appVersion,
             appReviewURL: appConfig.appReviewURL,
+            privacyPolicyURL: appConfig.privacyPolicyURL,
             contactUs: contactUs,
             onRestorePurchases: {
                 try await purchases.restorePurchases()

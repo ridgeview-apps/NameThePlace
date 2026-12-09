@@ -10,5 +10,7 @@
 	<string>$(CONTACT_US_EMAIL)</string>
 	<key>fullVersionProductID</key>
 	<string>$(FULL_VERSION_PRODUCT_ID)</string>
+	<key>privacyPolicyURL</key>
+	<string>$(PRIVACY_POLICY_URL)</string>
 </dict>
 </plist>

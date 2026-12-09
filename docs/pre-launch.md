@@ -13,7 +13,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [ ] Decide the minimum iOS version: the app targets 18.6 (with iOS 26 fallbacks), the project and tests 26.5
 - [x] Natural Earth credit in an acknowledgements / about screen (Settings → Acknowledgements)
 - [x] Settings screen (gear on the home screen): Contact Us, Rate This App, Restore Purchases, app version and acknowledgements. The hidden Feature Flags screen now opens from 10 taps on the App Version row
-- [ ] Add a privacy policy link to Settings once the URL exists
+- [x] Add a privacy policy link to Settings once the URL exists (Settings → Privacy Policy, opening the shared ridgeviewapps.com policy)
 - [x] Flags on visited labels (design doc §18): already rendered as "🇫🇷 France" in `drawVisitedLabels`, despite §18 calling it deferred
 - [ ] Decide whether localization (design doc §19) blocks launch. The string catalog covers all UI text, but place names and course titles come from the bundled JSON/GeoJSON and stay English; translating those would need per-language data
 - [x] String catalog: move all user-facing text into `Localizable.xcstrings` (English only for now), so adding a language later only needs translations. Decide between plain literal keys and generated symbol keys (Tube Service uses symbols, e.g. `Text(.tubeServicePlusTitle)`). Done in Chunk 4c with symbol keys; `StringCatalogTests` keeps it that way
@@ -69,10 +69,10 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Unlock Everything in-app purchase in both apps, with the product IDs from `Config/*.xcconfig`: `com.ridgeviewapps.nametheplace.appstore.unlockeverything` (main) and `com.ridgeviewapps.nametheplace.unlockeverything` (Beta)
 - [x] Price (£2.99), plus localised display name and description for English (UK) as well as English (US)
 - [ ] Join the App Store Small Business Program
-- [ ] StoreKit config: fill in `policyURL`
-- [ ] App Privacy nutrition label (likely "Data Not Collected")
+- [x] StoreKit config: fill in `policyURL`
+- [x] App Privacy nutrition label: "Data Not Collected"
 - [ ] Age rating (incl. the 2025 questions), uploaded via `rating_config.json`
-- [ ] Privacy policy URL and support URL
+- [x] Privacy policy URL and support URL (the shared ridgeviewapps.com privacy and support pages)
 
 ## Content and metadata
 

@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     let appVersion: String
     let appReviewURL: URL
+    let privacyPolicyURL: URL
     let contactUs: Settings.ContactUs
     /// Restores purchases and returns whether the Full Version was found.
     let onRestorePurchases: () async throws -> Bool
@@ -49,6 +50,9 @@ struct SettingsView: View {
             } label: {
                 Label(.settingsAcknowledgements, systemImage: "doc.text.fill")
             }
+            Link(destination: privacyPolicyURL) {
+                Label(.settingsPrivacyPolicy, systemImage: "hand.raised.fill")
+            }
         } header: {
             Text(.settingsSectionAbout)
         }
@@ -79,6 +83,7 @@ private struct AcknowledgementsView: View {
         SettingsView(
             appVersion: "1.0.0 (42)",
             appReviewURL: URL(filePath: "/"),
+            privacyPolicyURL: URL(filePath: "/"),
             contactUs: .preview,
             onRestorePurchases: { false },
             onOpenFeatureFlags: {}

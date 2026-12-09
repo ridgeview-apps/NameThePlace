@@ -4,6 +4,7 @@ import SwiftUI
 struct AppConfig {
     let contactUsEmail: String
     let appStoreProductURL: URL
+    let privacyPolicyURL: URL
 
     /// Opens the App Store page straight on its "Write a Review" sheet.
     var appReviewURL: URL {
@@ -19,7 +20,8 @@ struct AppConfig {
 extension AppConfig {
     static let main = AppConfig(
         contactUsEmail: infoPlistString(forKey: "contactUsEmail"),
-        appStoreProductURL: infoPlistURL(forKey: "appStoreProductURL")
+        appStoreProductURL: infoPlistURL(forKey: "appStoreProductURL"),
+        privacyPolicyURL: infoPlistURL(forKey: "privacyPolicyURL")
     )
 
     private static func infoPlistString(forKey key: String) -> String {

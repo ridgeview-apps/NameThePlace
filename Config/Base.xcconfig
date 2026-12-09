@@ -7,3 +7,4 @@ INFOPLIST_KEY_CFBundleDisplayName = Name the Place
 // The main app's page, for every build (Beta too), so reviews go to the App Store app
 APP_STORE_PRODUCT_URL = https:/$()/apps.apple.com/app/id6844546782
 CONTACT_US_EMAIL = feedback@ridgeviewconsulting.co.uk
+PRIVACY_POLICY_URL = https:/$()/www.ridgeviewapps.com/privacy-policy.html
