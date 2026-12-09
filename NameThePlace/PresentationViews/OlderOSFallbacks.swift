@@ -4,15 +4,15 @@ import SwiftUI
 // API where it can. Keep `#available` checks here, so they can all go when the minimum moves up.
 
 extension View {
-    /// A circular Liquid Glass button on iOS 26+, a material disc with a soft shadow on earlier
-    /// versions.
-    @ViewBuilder func circularGlassButtonOrMaterial() -> some View {
+    /// A circular Liquid Glass button on iOS 26+, a `material` disc with a soft shadow on earlier
+    /// versions. A thinner material lets more of a dark background show through, closer to glass.
+    @ViewBuilder func circularGlassButtonOrMaterial(material: Material = .regularMaterial) -> some View {
         if #available(iOS 26.0, *) {
             self.buttonStyle(.glass).buttonBorderShape(.circle)
         } else {
             self.buttonStyle(.plain)
                 .padding(7)
-                .background(.regularMaterial, in: Circle())
+                .background(material, in: Circle())
                 .shadow(color: .black.opacity(0.15), radius: 6, y: 2)
         }
     }
