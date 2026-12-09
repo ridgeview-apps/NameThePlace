@@ -7,6 +7,8 @@ struct SettingsScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(PurchaseStore.self) private var purchases
 
+    @State private var showFeatureFlags = false
+
     var body: some View {
         SettingsView(
             appVersion: appVersion,
@@ -15,8 +17,10 @@ struct SettingsScreen: View {
             onRestorePurchases: {
                 try await purchases.restorePurchases()
                 return purchases.hasFullVersion
-            }
+            },
+            onOpenFeatureFlags: { showFeatureFlags = true }
         )
+        .sheet(isPresented: $showFeatureFlags) { FeatureFlagsView() }
         .navigationTitle(Text(.settingsTitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -6,6 +6,7 @@ struct SettingsView: View {
     let contactUs: Settings.ContactUs
     /// Restores purchases and returns whether the Full Version was found.
     let onRestorePurchases: () async throws -> Bool
+    let onOpenFeatureFlags: () -> Void
 
     var body: some View {
         Form {
@@ -41,6 +42,8 @@ struct SettingsView: View {
             } label: {
                 Label(.settingsAppVersion, systemImage: "info.circle.fill")
             }
+            .contentShape(Rectangle())
+            .onTapGesture(count: 10, perform: onOpenFeatureFlags)
             NavigationLink {
                 AcknowledgementsView()
             } label: {
@@ -77,7 +80,8 @@ private struct AcknowledgementsView: View {
             appVersion: "1.0.0 (42)",
             appReviewURL: URL(filePath: "/"),
             contactUs: .preview,
-            onRestorePurchases: { false }
+            onRestorePurchases: { false },
+            onOpenFeatureFlags: {}
         )
         .navigationTitle(Text(.settingsTitle))
         .navigationBarTitleDisplayMode(.inline)

@@ -12,8 +12,6 @@ struct CourseSelectView: View {
 
     @Environment(PurchaseStore.self) private var purchases
     @State private var path: [CourseSelectDestination] = []
-    @State private var titleTapCount = 0
-    @State private var showFeatureFlags = false
     @State private var showSettings = false
     @State private var lockedCourse: LockedCourse?
     @State private var savedSessionPendingDiscard: SavedCourseSession?
@@ -95,7 +93,6 @@ struct CourseSelectView: View {
                 }
             }
         }
-        .sheet(isPresented: $showFeatureFlags) { FeatureFlagsView() }
         .sheet(isPresented: $showSettings) {
             NavigationStack { SettingsScreen() }
         }
@@ -146,15 +143,6 @@ struct CourseSelectView: View {
         .frame(maxWidth: .infinity)
         .padding(.top, 32)
         .padding(.bottom, 24)
-        .contentShape(Rectangle())
-        // Hidden entry point to the feature-flags screen: ten taps on the header.
-        .onTapGesture {
-            titleTapCount += 1
-            if titleTapCount >= 10 {
-                titleTapCount = 0
-                showFeatureFlags = true
-            }
-        }
         .overlay(alignment: .topTrailing) {
             settingsButton
         }
