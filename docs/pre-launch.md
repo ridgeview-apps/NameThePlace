@@ -28,7 +28,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Call the purchase the "Full Version" everywhere: it's currently "Unlock Everything" (locked-row caption), "Unlock All Courses" (paywall title, button, StoreKit display name) and "unlock purchase" (restore message). Say "courses", not "routes"; list what's included (capitals worldwide, US states, Canadian provinces, UK & Ireland counties) in the paywall and the StoreKit / App Store Connect description; drop the "Future premium routes" promise. Keep the product IDs (App Store Connect can't rename them); optionally rename `UnlockEverythingPaywallView` / `hasUnlockedEverything` to match
 - [x] Restore Purchases outside the paywall too (it's currently only reachable by tapping a locked course). Put it in the about screen, along with the Natural Earth credit, version and privacy/support links
 - [x] After the paywall revamp, replace the in-app purchase review screenshot (in both apps) and the placeholder display name and description
-- [ ] Close button on the paywall sheet (it can only be swiped away). Use `CloseButton` from `OlderOSFallbacks.swift`, as Settings does. The Feature Flags sheet has the same gap (debug-only, lower priority)
+- [x] Close button on the paywall sheet (it can only be swiped away). Use `CloseButton` from `OlderOSFallbacks.swift`, as Settings does. The Feature Flags sheet has the same gap (debug-only, lower priority)
 
 ### Course select
 

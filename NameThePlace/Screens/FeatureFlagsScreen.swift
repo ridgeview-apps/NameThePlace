@@ -3,6 +3,7 @@ import SwiftUI
 struct FeatureFlagsScreen: View {
     @Environment(FeatureFlagsStore.self) private var featureFlags
     @Environment(PurchaseStore.self) private var purchases
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         @Bindable var featureFlags = featureFlags
@@ -51,5 +52,10 @@ struct FeatureFlagsScreen: View {
         }
         .navigationTitle("Feature Flags")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                CloseButton { dismiss() }
+            }
+        }
     }
 }
