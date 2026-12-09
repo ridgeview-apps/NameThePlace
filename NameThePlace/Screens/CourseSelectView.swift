@@ -12,8 +12,7 @@ struct CourseSelectView: View {
 
     @Environment(PurchaseStore.self) private var purchases
     @State private var path: [CourseSelectDestination] = []
-    @State private var titleTapCount = 0
-    @State private var showFeatureFlags = false
+    @State private var showSettings = false
     @State private var lockedCourse: LockedCourse?
     @State private var savedSessionPendingDiscard: SavedCourseSession?
     @Query private var records: [CourseRecord]
@@ -94,7 +93,9 @@ struct CourseSelectView: View {
                 }
             }
         }
-        .sheet(isPresented: $showFeatureFlags) { FeatureFlagsView() }
+        .sheet(isPresented: $showSettings) {
+            NavigationStack { SettingsScreen() }
+        }
         .sheet(item: $lockedCourse) { lockedCourse in
             FullVersionPaywallView(courseTitle: lockedCourse.title)
                 .presentationDetents([.large])
@@ -142,15 +143,23 @@ struct CourseSelectView: View {
         .frame(maxWidth: .infinity)
         .padding(.top, 32)
         .padding(.bottom, 24)
-        .contentShape(Rectangle())
-        // Hidden entry point to the feature-flags screen: ten taps on the header.
-        .onTapGesture {
-            titleTapCount += 1
-            if titleTapCount >= 10 {
-                titleTapCount = 0
-                showFeatureFlags = true
-            }
+        .overlay(alignment: .topTrailing) {
+            settingsButton
         }
+    }
+
+    private var settingsButton: some View {
+        Button {
+            showSettings = true
+        } label: {
+            Image(systemName: "gearshape.fill")
+                .font(.title2)
+                .foregroundStyle(.white.opacity(0.85))
+                .padding(16)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(.settingsTitle))
     }
 
     private func sectionHeader(_ title: LocalizedStringResource) -> some View {

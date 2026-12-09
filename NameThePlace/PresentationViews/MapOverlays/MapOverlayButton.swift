@@ -10,7 +10,7 @@ struct MapOverlayButton: View {
         Button(action: action) {
             MapOverlayIcon(systemName: systemName)
         }
-        .mapOverlayButtonStyle()
+        .circularGlassButtonOrMaterial()
         .accessibilityLabel(Text(accessibilityLabel))
     }
 }
@@ -24,21 +24,6 @@ struct MapOverlayIcon: View {
             .font(.system(size: 18, weight: .semibold))
             .foregroundStyle(.tint)
             .frame(width: 32, height: 32)
-    }
-}
-
-extension View {
-    /// Circular floating-button chrome for the controls overlaid on the map: Liquid Glass on
-    /// iOS 26+, a material disc with a soft shadow on earlier versions.
-    @ViewBuilder func mapOverlayButtonStyle() -> some View {
-        if #available(iOS 26.0, *) {
-            self.buttonStyle(.glass).buttonBorderShape(.circle)
-        } else {
-            self.buttonStyle(.plain)
-                .padding(7)
-                .background(.regularMaterial, in: Circle())
-                .shadow(color: .black.opacity(0.15), radius: 6, y: 2)
-        }
     }
 }
 

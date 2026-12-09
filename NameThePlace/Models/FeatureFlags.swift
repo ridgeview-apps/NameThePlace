@@ -1,7 +1,7 @@
 import Foundation
 
-/// Hidden testing options, changed on the Feature Flags screen (tap the app title 10 times
-/// on the course list) and saved by `FeatureFlagsStore`.
+/// Hidden testing options, changed on the Feature Flags screen (tap the App Version row in
+/// Settings 10 times) and saved by `FeatureFlagsStore`.
 struct FeatureFlags: Codable, Equatable, Sendable {
     static let `default` = FeatureFlags()
 

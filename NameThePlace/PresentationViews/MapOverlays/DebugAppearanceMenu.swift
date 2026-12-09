@@ -21,7 +21,7 @@ struct DebugAppearanceMenu: View {
         } label: {
             MapOverlayIcon(systemName: "paintpalette.fill")
         }
-        .mapOverlayButtonStyle()
+        .circularGlassButtonOrMaterial()
         .accessibilityLabel("Debug appearance")
     }
 }

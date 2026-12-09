@@ -289,6 +289,18 @@
         }
       }
     },
+    "common.close" : {
+      "comment" : "Button that closes a sheet, such as Settings. Only shown on iOS versions before 26, which use a plain xmark close button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
     "common.ok" : {
       "comment" : "Button that closes an alert.",
       "extractionState" : "manual",
@@ -297,6 +309,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "contact.us.body.app.version" : {
+      "comment" : "Label in the support email's diagnostic details, followed by the app's version and build (e.g. \"1.0.0 (42)\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App version"
+          }
+        }
+      }
+    },
+    "contact.us.body.device" : {
+      "comment" : "Label in the support email's diagnostic details, followed by the device model identifier (e.g. \"iPhone17,1\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device"
+          }
+        }
+      }
+    },
+    "contact.us.body.intro" : {
+      "comment" : "Support email body, shown below the space where the player writes their message. The lines that follow list the app version, device, locale and iOS version.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please write your message above. The details below help us look into any problems:"
+          }
+        }
+      }
+    },
+    "contact.us.body.locale" : {
+      "comment" : "Label in the support email's diagnostic details, followed by the locale identifier (e.g. \"en_GB\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locale"
+          }
+        }
+      }
+    },
+    "contact.us.body.os.version" : {
+      "comment" : "Label in the support email's diagnostic details, followed by the system name and version (e.g. \"iOS 26.5\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OS version"
+          }
+        }
+      }
+    },
+    "contact.us.subject" : {
+      "comment" : "Subject line of the support email opened from Settings. \"Name the Place\" is the app's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name the Place Feedback"
           }
         }
       }
@@ -785,6 +869,42 @@
       "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
       "shouldTranslate" : false
     },
+    "mail.unavailable.copy.address" : {
+      "comment" : "Button in the Mail Isn't Set Up alert that copies the support email address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Address"
+          }
+        }
+      }
+    },
+    "mail.unavailable.message %@" : {
+      "comment" : "Alert message when Mail isn't set up on the device. %@ is the support email address, so the player can write in from another app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can email us at %@."
+          }
+        }
+      }
+    },
+    "mail.unavailable.title" : {
+      "comment" : "Alert title when the player taps Contact us but Mail isn't set up on the device, so the email can't be opened.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail Isn't Set Up"
+          }
+        }
+      }
+    },
     "Map Theme" : {
       "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
       "shouldTranslate" : false
@@ -816,30 +936,6 @@
     "Overrides the current-place highlight and pin for comparison." : {
       "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
       "shouldTranslate" : false
-    },
-    "paywall.alert.nothing.to.restore.message" : {
-      "comment" : "Alert message when Restore Purchases finds no earlier purchase. \"Full Version\" is the name of the in-app purchase.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No Full Version purchase was found for this Apple Account."
-          }
-        }
-      }
-    },
-    "paywall.alert.nothing.to.restore.title" : {
-      "comment" : "Alert title when Restore Purchases finds no earlier purchase.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing to Restore"
-          }
-        }
-      }
     },
     "paywall.alert.purchase.failed.title" : {
       "comment" : "Alert title when buying the Full Version fails. The message is the system's error description.",
@@ -877,18 +973,6 @@
         }
       }
     },
-    "paywall.alert.restore.failed.title" : {
-      "comment" : "Alert title when Restore Purchases fails. The message is the system's error description.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restore Failed"
-          }
-        }
-      }
-    },
     "paywall.buy.button %@" : {
       "comment" : "Purchase button on the paywall. %@ is the price, formatted by the App Store (e.g. \"£2.99\").",
       "extractionState" : "manual",
@@ -921,18 +1005,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The Full Version isn't available right now. Please try again later."
-          }
-        }
-      }
-    },
-    "paywall.restore.button" : {
-      "comment" : "Paywall button that restores an earlier purchase of the Full Version.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restore Purchases"
           }
         }
       }
@@ -1081,6 +1153,174 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name the state capital"
+          }
+        }
+      }
+    },
+    "restore.purchases.alert.failed.title" : {
+      "comment" : "Alert title when Restore Purchases fails. The message is the system's error description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Failed"
+          }
+        }
+      }
+    },
+    "restore.purchases.alert.nothing.to.restore.message" : {
+      "comment" : "Alert message when Restore Purchases finds no earlier purchase. \"Full Version\" is the name of the in-app purchase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Full Version purchase was found for this Apple Account."
+          }
+        }
+      }
+    },
+    "restore.purchases.alert.nothing.to.restore.title" : {
+      "comment" : "Alert title when Restore Purchases finds no earlier purchase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to Restore"
+          }
+        }
+      }
+    },
+    "restore.purchases.alert.restored.message" : {
+      "comment" : "Alert message in Settings when Restore Purchases finds an earlier purchase. \"Full Version\" is the name of the in-app purchase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Full Version is unlocked, so every course is ready to play."
+          }
+        }
+      }
+    },
+    "restore.purchases.alert.restored.title" : {
+      "comment" : "Alert title in Settings when Restore Purchases finds an earlier purchase of the Full Version.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase Restored"
+          }
+        }
+      }
+    },
+    "restore.purchases.button" : {
+      "comment" : "Button on the paywall and in Settings that restores an earlier purchase of the Full Version.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Purchases"
+          }
+        }
+      }
+    },
+    "settings.acknowledgements" : {
+      "comment" : "Settings row, and the title of the screen it opens, that credits the sources the app uses.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acknowledgements"
+          }
+        }
+      }
+    },
+    "settings.acknowledgements.natural.earth" : {
+      "comment" : "Acknowledgements screen text. Natural Earth is the name of the free map dataset (naturalearthdata.com); keep it untranslated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map and place data are derived from Natural Earth, which is in the public domain."
+          }
+        }
+      }
+    },
+    "settings.app.version" : {
+      "comment" : "Settings row label next to the app's version and build number (e.g. \"1.0.0 (42)\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Version"
+          }
+        }
+      }
+    },
+    "settings.contact.us" : {
+      "comment" : "Settings row that opens a pre-filled email to the developer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact Us"
+          }
+        }
+      }
+    },
+    "settings.rate.app" : {
+      "comment" : "Settings row that opens the app's App Store page to write a review.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate This App"
+          }
+        }
+      }
+    },
+    "settings.section.about" : {
+      "comment" : "Settings section header above the app version and acknowledgements.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        }
+      }
+    },
+    "settings.section.support" : {
+      "comment" : "Settings section header above Contact Us, Rate This App and Restore Purchases.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support"
+          }
+        }
+      }
+    },
+    "settings.title" : {
+      "comment" : "Title of the Settings screen, and the accessibility label of the gear button on the home screen that opens it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
           }
         }
       }
