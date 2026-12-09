@@ -136,6 +136,7 @@ final class GameStore {
             await camera.animateTo(
                 bbox,
                 paddingFraction: session.currentFramePaddingFraction,
+                maxPlaceSize: CameraState.maxFramedPlaceSize,
                 duration: 0.7
             )
         }
@@ -355,7 +356,11 @@ final class GameStore {
                 return nil
             }
             let padding = node.cameraOverride?.paddingFraction ?? 0.15
-            return camera.frameParameters(for: bbox, paddingFraction: padding).zoomScale
+            return camera.frameParameters(
+                for: bbox,
+                paddingFraction: padding,
+                maxPlaceSize: CameraState.maxFramedPlaceSize
+            ).zoomScale
         }.max()
         guard let tightest else { return 20_000.0 }
         return max(20_000.0, tightest * 1.5)

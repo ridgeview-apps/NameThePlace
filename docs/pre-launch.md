@@ -45,7 +45,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Review prompt on the completion sheet: after 3 finished courses since the last ask, on a score of at least 70%, at most once per app version
 - [x] Single map theme: Vintage Atlas only. The Classic theme, the accent override, the Feature Flags Appearance section and the debug palette menu are gone
 - [x] Arrival label: keep the 2× label inside the screen when the place is near an edge (Dublin on the capitals course, Juneau on US state capitals)
-- [ ] iPad over-zoom: cap how big a place is framed on screen, so iPad shows the surrounding land instead of filling the screen (e.g. Iceland at the start of Europe Countries). iPhone framing unchanged
+- [x] iPad over-zoom: cap how big a place is framed on screen, so iPad shows the surrounding land instead of filling the screen (e.g. Iceland at the start of Europe Countries). iPhone framing unchanged
 
 ## CI and builds
 
