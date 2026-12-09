@@ -217,6 +217,43 @@ struct GameStoreTests {
         #expect(session.playbackMode == .random)
     }
 
+    @Test func restartingACourseStartsItAgainInTheSameMode() async throws {
+        featureFlags.flags.isFastPlayEnabled = true
+        let game = try makeGame()
+        await game.startCourse("europe", playback: .reverseOrder).value
+        let oldSession = try #require(game.session)
+        answer(oldSession, correctly: true)
+        game.handleStateChange(oldSession.state)
+
+        await game.restartCourse()?.value
+
+        let session = try #require(game.session)
+        #expect(session !== oldSession)
+        #expect(session.state == .framingNode)
+        #expect(session.sessionQuestionNumber == 1)
+        #expect(session.correctPlaceIds.isEmpty)
+        #expect(session.playbackMode == .reverseOrder)
+        #expect(!game.isCourseSelectPresented)
+        #expect(try savedSessions().isEmpty)
+    }
+
+    @Test func restartingDuringTheFeedbackPauseDoesNotSkipTheFirstPlace() async throws {
+        featureFlags.flags.isFastPlayEnabled = true
+        let game = try makeGame()
+        await game.startCourse("europe", playback: .inOrder).value
+        let session = try #require(game.session)
+        session.showQuestion()
+        session.submitAnswer("A")
+        game.handleStateChange(session.state)
+
+        await game.restartCourse()?.value
+
+        let newSession = try #require(game.session)
+        #expect(newSession.state == .framingNode)
+        #expect(newSession.sessionQuestionNumber == 1)
+        #expect(newSession.currentPlace?.id == "A")
+    }
+
     @Test func discardingProgressDeletesTheSave() async throws {
         let game = try makeGame()
         await game.startCourse("europe", playback: .inOrder).value

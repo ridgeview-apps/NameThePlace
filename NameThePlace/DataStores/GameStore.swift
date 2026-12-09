@@ -52,6 +52,9 @@ final class GameStore {
     /// lands. After the last answer it stays set until the course closes or restarts.
     private(set) var arrivalPlaceId: String?
     var isCourseSelectPresented = true
+    /// The flight or feedback pause `handleStateChange` last started. Camera flights can't be
+    /// cancelled, so restarting waits for it rather than flying two routes at once.
+    private var stateChangeTask: Task<Void, Never>?
 
     private let progress: ProgressStore
     private let featureFlags: FeatureFlagsStore
@@ -147,6 +150,24 @@ final class GameStore {
         closeCourse()
     }
 
+    /// Starts the course again from its first place, in the same playback mode, as if the
+    /// player had left and reopened it. Dropping the session first stops a pending feedback
+    /// pause from advancing the new one, and the new run waits for any flight to land.
+    /// Returns the task that starts the new run, so tests can wait for it.
+    @discardableResult func restartCourse() -> Task<Void, Never>? {
+        guard let resource = selectedCourseResource, let playback = session?.playbackMode else {
+            return nil
+        }
+        deleteSavedSession()
+        session = nil
+        arrivalPlaceId = nil
+        let pendingTask = stateChangeTask
+        return Task {
+            await pendingTask?.value
+            loadAndStart(courseResource: resource, playback: playback)
+        }
+    }
+
     // MARK: - Completion actions
 
     func replay() {
@@ -186,6 +207,12 @@ final class GameStore {
     /// `GameScreen` calls this whenever the session's state changes. Returns the flight or
     /// feedback-pause task it starts, if any, so tests can wait for it.
     @discardableResult func handleStateChange(_ state: SessionState) -> Task<Void, Never>? {
+        let task = startStateChangeWork(for: state)
+        if let task { stateChangeTask = task }
+        return task
+    }
+
+    private func startStateChangeWork(for state: SessionState) -> Task<Void, Never>? {
         switch state {
         case .framingNode:
             saveSessionProgress()
