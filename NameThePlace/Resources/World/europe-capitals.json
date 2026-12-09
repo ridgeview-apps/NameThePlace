@@ -1,6 +1,6 @@
 {
   "id": "europe-capitals-v1",
-  "title": "Capitals of Europe",
+  "title": "Europe Capitals",
   "region": "europe",
   "placesResource": "europe-places",
   "showContextLabels": true,

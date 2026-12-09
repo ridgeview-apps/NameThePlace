@@ -12,7 +12,7 @@ Must work fully offline. Country polygons need enough detail that shapes are rec
 
 ## 2. Core Gameplay Loop
 
-1. Player selects a course (e.g. "Countries of Europe").
+1. Player selects a course (e.g. "Europe Countries").
 2. Map opens on a world/regional view, then the camera travels to the first place in the route.
 3. A multiple-choice question appears ("Name the country") with 4 options: 1 correct, 3 distractors.
 4. Player answers. Correct → brief positive feedback → camera eases to the next place in the route → next question. Incorrect → correct answer is revealed, player continues (see §10), and the place is flagged for later review.
@@ -206,7 +206,7 @@ Decisions made during the MVP that constrain future work and aren't obvious from
 
 **`labelAnchor` and `pinCoordinate`.** All country `Place` entries must supply a `labelAnchor` — the human-curated visual center used for label placement and trail nodes. This is enforced at load time (`PlaceLoader` throws if a country is missing it). Algorithmic centroid computation (bbox center, vertex average, Shoelace area-weighted centroid) was tried and rejected because geographically concave countries (Norway, Finland) produce centers that fall outside or near the edge of the country's polygon. `pinCoordinate` is `labelAnchor ?? centroid` — for countries it returns the curated label position; for capitals and cities it returns the capital/city coordinate.
 
-**`subtitle` and `visitedLabel`.** `subtitle` is an optional data field (e.g. `"France"` on the Paris capital entry). `visitedLabel` is the computed display string: `"name, subtitle"` when present, else `name`. This allows a "Capitals of Europe" course to reveal "Paris, France" after answering, while a hypothetical "Cities of France" course would set no subtitle and reveal just city names. The field is data-driven — no question-type awareness in the render code.
+**`subtitle` and `visitedLabel`.** `subtitle` is an optional data field (e.g. `"France"` on the Paris capital entry). `visitedLabel` is the computed display string: `"name, subtitle"` when present, else `name`. This allows a "Europe Capitals" course to reveal "Paris, France" after answering, while a hypothetical "French Cities" course would set no subtitle and reveal just city names. The field is data-driven — no question-type awareness in the render code.
 
 **`labelDirection`.** Per-place label direction (`above`, `below`, `left`, `right`) stored in GeoJSON and decoded into `LabelDirection` enum on `Place`. Defaults to `.below`. The pill offset is computed geometrically from `pinRadius + gap + textSize` in the appropriate axis — not a hardcoded pixel constant — so it adapts to varying label widths. Several capitals override the default to avoid label-over-pin or label-clash situations — e.g. Bratislava (`.right` to clear Vienna's label), Carson City (`.right` to clear California's context label), and various Central American/Caribbean capitals (`.above` to clear the country context label). The pattern recurs wherever a capital sits very close to its country's `labelAnchor`; the fix is always a per-place `labelDirection` in the GeoJSON, not code.
 
@@ -262,11 +262,11 @@ A `CourseCategory` has `id`, `title`, `symbol`, `subtitle`, and `sections[]`; ea
 
 The travel mechanic (camera moves between geographically proximate neighbours) only works at scales where neighbours are genuinely adjacent. A cross-continental course would require intercontinental camera leaps that undermine the core USP — the sense of *travelling* through a region. Continent-level is therefore the natural upper boundary for a single course, architecturally motivated by the game mechanic, not just content convenience.
 
-Note: "North America" may need to split into sub-continental courses (e.g. Countries of North America vs. Countries of Central America & the Caribbean) where geography becomes too dispersed for a single coherent route.
+Note: "North America" may need to split into sub-continental courses (e.g. North America Countries vs. Central America & Caribbean Countries) where geography becomes too dispersed for a single coherent route.
 
 ### Monetization
 
-**Free tier:** All "Countries" courses for every continent, plus **Capitals of Europe** only. This gives every user meaningful free content regardless of regional interest, and the depth of the Europe pack (countries + capitals both free) serves as the hook for the upgrade.
+**Free tier:** All "Countries" courses for every continent, plus **Europe Capitals** only. This gives every user meaningful free content regardless of regional interest, and the depth of the Europe pack (countries + capitals both free) serves as the hook for the upgrade.
 
 **Paid tier — a single "Full Version" purchase:** One purchase unlocks every other course: capitals beyond Europe (North America, Asia, Africa, South America, Oceania), US states and state capitals, Canadian provinces and capitals, and UK & Ireland counties (English, Welsh and Irish counties, Scottish council areas). New sub-national courses (e.g. French regions) join the Full Version as they're added, but the paywall doesn't promise future courses. The paywall's list of what's included (`FullVersionFeatures`) is maintained by hand, so update it whenever a premium course is added.
 
@@ -291,7 +291,7 @@ All are premium and listed in `CourseCatalogue` (the Regions category, plus Capi
 | English Counties (`english-counties`) | 48 ceremonial counties | `generate-uk-counties.py` |
 | Welsh Counties (`welsh-counties`) | 8 preserved counties | `generate-welsh-counties.py` |
 | Scottish Council Areas (`scotland-councils`) | 32 council areas | `generate-scotland-councils.py` |
-| Counties of Ireland (`ireland-counties`) | 32 traditional counties, Republic and Northern Ireland | `generate-ireland-counties.py` |
+| Irish Counties (`ireland-counties`) | 32 traditional counties, Republic and Northern Ireland | `generate-ireland-counties.py` |
 
 Each UK and Ireland course made its place-type decision explicit before generating data: ceremonial counties for England (the most recognisable set), the 8 preserved counties for Wales, council areas for Scotland, and the 32 traditional counties for the island of Ireland.
 
