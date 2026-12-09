@@ -1,57 +1,9 @@
 import SwiftUI
 
-/// Selectable visual themes for the map.
-enum MapThemeID: String, CaseIterable, Codable, Identifiable {
-    case classic
-    case atlas
-
-    var id: String { rawValue }
-
-    var displayName: String {
-        switch self {
-        case .classic: "Classic"
-        case .atlas: "Vintage Atlas"
-        }
-    }
-}
-
-/// Debug override for the theme's map accent (current-place highlight, pin and pulse), used
-/// to compare candidates on device. `themeDefault` leaves the theme untouched.
-enum MapAccentID: String, CaseIterable, Codable, Identifiable {
-    case themeDefault
-    case violet
-    case marigold
-    case prussianBlue
-
-    var id: String { rawValue }
-
-    var displayName: String {
-        switch self {
-        case .themeDefault: "Theme Default"
-        case .violet: "Violet"
-        case .marigold: "Marigold"
-        case .prussianBlue: "Prussian Blue"
-        }
-    }
-
-    /// Pin, pulse ring and polygon highlight colour, or nil for the theme's own accent.
-    var accent: Color? {
-        switch self {
-        case .themeDefault: nil
-        case .violet: Color(red: 0.49, green: 0.38, blue: 0.84)
-        case .marigold: Color(red: 0.95, green: 0.73, blue: 0.22)
-        // The classic engraver's blue of old atlases; distinct from tan land, olive and brick.
-        case .prussianBlue: Color(red: 0.18, green: 0.33, blue: 0.52)
-        }
-    }
-}
-
 /// A complete colour palette for the map render layer. Centralises every colour that
-/// was previously scattered across `PlaceVisualState` and `MapView`, so the whole map
-/// can be re-skinned by swapping one value.
+/// was previously scattered across `PlaceVisualState` and `MapView`. `atlas` is the only
+/// palette.
 struct MapTheme: Equatable {
-    let id: MapThemeID
-
     // Base layers
     let ocean: Color
     let lake: Color
@@ -65,12 +17,12 @@ struct MapTheme: Equatable {
     let landStrokeWidth: CGFloat
 
     // Question / progression roles
-    var currentFill: Color
-    var currentStroke: Color
+    let currentFill: Color
+    let currentStroke: Color
     /// Highlight colour for the current-place marker (pin core and pulse ring).
-    var accent: Color
-    var contextFill: Color
-    var contextStroke: Color
+    let accent: Color
+    let contextFill: Color
+    let contextStroke: Color
     let correctFill: Color
     let correctStroke: Color
     let correctBadge: Color
@@ -95,27 +47,6 @@ struct MapTheme: Equatable {
     /// Primary text-on-panel colour, also used for the completion sheet's call-to-action
     /// buttons (solid ink with `panelBackground` text, or an ink outline).
     let ink: Color
-
-    static func resolve(_ id: MapThemeID) -> MapTheme {
-        switch id {
-        case .classic: .classic
-        case .atlas: .atlas
-        }
-    }
-
-    /// Returns a copy with every map-accent role swapped to `accentID`'s colour, using the
-    /// same opacities as the classic orange so candidates compare like-for-like. Control
-    /// tint is left alone so only the map highlight is being compared.
-    func withAccent(_ accentID: MapAccentID) -> MapTheme {
-        guard let color = accentID.accent else { return self }
-        var theme = self
-        theme.accent = color
-        theme.currentFill = color.opacity(0.7)
-        theme.currentStroke = color
-        theme.contextFill = color.opacity(0.48)
-        theme.contextStroke = color.opacity(0.95)
-        return theme
-    }
 }
 
 // MARK: - Role resolution
@@ -163,42 +94,9 @@ extension MapTheme {
 // MARK: - Palettes
 
 extension MapTheme {
-    /// The original soft-pastel cartographic look.
-    static let classic = MapTheme(
-        id: .classic,
-        ocean: Color(red: 0.53, green: 0.73, blue: 0.87),
-        lake: Color(red: 0.53, green: 0.73, blue: 0.87),
-        haloColor: Color(red: 0.84, green: 0.92, blue: 0.98, opacity: 0.7),
-        haloWidth: 3.5,
-        backgroundFill: Color(red: 0.76, green: 0.80, blue: 0.74, opacity: 0.5),
-        backgroundStroke: .white.opacity(0.2),
-        landFill: Color(red: 0.84, green: 0.87, blue: 0.80, opacity: 0.85),
-        landStroke: .white.opacity(0.55),
-        landStrokeWidth: 0.5,
-        currentFill: .orange.opacity(0.7),
-        currentStroke: .orange,
-        accent: .orange,
-        contextFill: .orange.opacity(0.48),
-        contextStroke: .orange.opacity(0.95),
-        correctFill: Color.correctGreen.opacity(0.65),
-        correctStroke: Color(red: 0.35, green: 0.65, blue: 0.40, opacity: 0.80),
-        correctBadge: Color(red: 0.35, green: 0.65, blue: 0.40),
-        missedFill: Color.missedRed.opacity(0.70),
-        missedStroke: Color(red: 0.72, green: 0.28, blue: 0.23, opacity: 0.82),
-        missedBadge: .missedRed,
-        trail: .white.opacity(0.7),
-        border: Color(red: 0.28, green: 0.26, blue: 0.32, opacity: 0.85),
-        labelPill: .black.opacity(0.45),
-        labelText: .white,
-        controlTint: .orange,
-        panelBackground: Color(uiColor: .systemBackground),
-        ink: .primary
-    )
-
     /// A parchment/sepia atlas look: paper-toned ocean, tan land, ink-brown coastlines,
     /// a Prussian blue accent, and muted olive/brick-red feedback colours.
     static let atlas = MapTheme(
-        id: .atlas,
         ocean: Color(red: 0.79, green: 0.83, blue: 0.84),
         lake: Color(red: 0.79, green: 0.83, blue: 0.84),
         haloColor: Color(red: 0.90, green: 0.89, blue: 0.83, opacity: 0.78),
