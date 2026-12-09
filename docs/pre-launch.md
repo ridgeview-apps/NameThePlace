@@ -19,7 +19,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] String catalog: move all user-facing text into `Localizable.xcstrings` (English only for now), so adding a language later only needs translations. Decide between plain literal keys and generated symbol keys (Tube Service uses symbols, e.g. `Text(.tubeServicePlusTitle)`). Done in Chunk 4c with symbol keys; `StringCatalogTests` keeps it that way
 - [ ] ±180° pan gap on the map
 - [ ] Confirm the 10-tap Feature Flags screen behaves as intended in Release
-- [ ] Zero build warnings (app and tests)
+- [x] Zero build warnings (app and tests)
 
 ### In-app purchase
 
@@ -59,7 +59,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [ ] Create the "Beta Testers" external TestFlight group in the main app (the App Store workflow distributes release builds to it). App Store Connect only allows external groups once the app has a build, so upload a first build to the main app before the first release run
 - [x] First Beta build on TestFlight
 - [ ] Screenshots workflow (needs UI tests), or capture v1 screenshots manually
-- [ ] Run `verify_data.py` in branch checks, so generated data that's drifted from its generators can't reach `main` (today it's only run by hand)
+- [x] Run `verify_data.py` in branch checks, so generated data that's drifted from its generators can't reach `main` (today it's only run by hand)
 - [x] Match Tube Service's GitHub repo settings (via `gh api`): turn on "Automatically delete head branches" (`delete_branch_on_merge`), and add a "Protect Main" branch ruleset on the default branch that blocks deletion and force pushes (Tube Service's ruleset has no required checks or reviews, so direct pushes to `main` still work)
 
 ## App Store Connect
@@ -78,7 +78,7 @@ Everything still to do before the first App Store release. Tick items off as the
 
 - [ ] Name, subtitle, keywords, description, promo text in `fastlane/metadata/en-GB/` (it doesn't exist yet). The `upload_metadata` and submit lanes need it, plus `fastlane/metadata/rating_config.json`
 - [ ] Release notes for 1.0 (`•` bullets, full stops, no "What's new" heading)
-- [ ] Course titles use two patterns: most read "Asia Capitals" / "Africa Countries", but "Countries of Europe", "Countries of South America", "Capitals of Europe" and "Counties of Ireland" read the other way. Pick one (they show side by side in the Continue row and course lists)
+- [x] Course titles use two patterns: most read "Asia Capitals" / "Africa Countries", but "Countries of Europe", "Countries of South America", "Capitals of Europe" and "Counties of Ireland" read the other way. Pick one (they show side by side in the Continue row and course lists). Went with "Europe Countries" / "Irish Counties"
 - [x] App icon: `Resources/AppIcon.icon` (Icon Composer: ring and land layers on navy). Xcode generates the pre-iOS 26 icons from it, so no fallback set is needed
 - [x] Beta app icon: `Resources/AppIconBeta.icon`, the same navy icon with a red BETA banner layer (as in Tube Service)
 

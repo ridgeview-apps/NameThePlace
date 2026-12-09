@@ -2,7 +2,7 @@
 """
 Generates Resources/Subnational/ireland-border.geojson: the Republic of Ireland / Northern
 Ireland land border, as a single MultiLineString drawn as a dashed overlay on
-the "Counties of Ireland" course.
+the "Irish Counties" course.
 
 The border is derived the same way — and from the same pinned Natural Earth
 release — as generate-ireland-counties.py, so it sits exactly on the shared edge

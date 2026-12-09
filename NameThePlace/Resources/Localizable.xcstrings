@@ -817,38 +817,38 @@
         }
       }
     },
-    "game.leave.alert.confirm" : {
-      "comment" : "Button in the leave-course alert that closes the course and saves progress.",
+    "game.leave.dialog.confirm" : {
+      "comment" : "Button in the dialog shown when the player taps the close button during a course. It closes the course and saves progress so it can be continued later.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leave"
+            "value" : "Save and Quit"
           }
         }
       }
     },
-    "game.leave.alert.message" : {
-      "comment" : "Message of the alert shown when the player taps the close button during a course.",
+    "game.leave.dialog.keep.playing" : {
+      "comment" : "Cancel button in the dialog shown when the player taps the close button during a course. It closes the dialog and carries on with the course.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can continue from this question later."
+            "value" : "Keep Playing"
           }
         }
       }
     },
-    "game.leave.alert.title" : {
-      "comment" : "Title of the alert shown when the player taps the close button during a course.",
+    "game.leave.dialog.start.over" : {
+      "comment" : "Button in the dialog shown when the player taps the close button during a course. It discards the player's progress and restarts the course from its first place.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leave course?"
+            "value" : "Start Over"
           }
         }
       }
@@ -900,7 +900,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leave course"
+            "value" : "Quit course"
           }
         }
       }

@@ -50,12 +50,6 @@ struct GameScreen: View {
         .overlay(alignment: .top) { progressHUD }
         .overlay(alignment: .topLeading) { leaveButton }
         .overlay(alignment: .topTrailing) { returnToCurrentButton }
-        .alert(Text(.gameLeaveAlertTitle), isPresented: $showQuitConfirmation) {
-            Button(.gameLeaveAlertConfirm) { game.leaveCourse() }
-            Button(.commonCancel, role: .cancel) {}
-        } message: {
-            Text(.gameLeaveAlertMessage)
-        }
         .task { game.loadMapData() }
         .animation(.spring(duration: 0.35), value: game.session?.state)
         .onChange(of: game.session?.state) { _, newState in
@@ -110,6 +104,18 @@ struct GameScreen: View {
     @ViewBuilder private var leaveButton: some View {
         if game.isPlaying {
             LeaveCourseButton { showQuitConfirmation = true }
+                // Attached to the button itself, before its padding, so the dialog's popover
+                // (iPad) points at the button rather than the padded area or the whole screen.
+                // Titled with the course name, since the buttons say what each choice does.
+                .confirmationDialog(
+                    Text(verbatim: game.session?.courseTitle ?? ""),
+                    isPresented: $showQuitConfirmation,
+                    titleVisibility: .visible
+                ) {
+                    Button(.gameLeaveDialogConfirm) { game.leaveCourse() }
+                    Button(.gameLeaveDialogStartOver, role: .destructive) { game.restartCourse() }
+                    Button(.gameLeaveDialogKeepPlaying, role: .cancel) {}
+                }
                 .padding(.top, 8)
                 .padding(.leading, 16)
                 .transition(.scale.combined(with: .opacity))
