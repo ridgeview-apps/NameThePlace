@@ -70,9 +70,9 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Price (£2.99), plus localised display name and description for English (UK) as well as English (US)
 - [ ] Join the App Store Small Business Program
 - [x] StoreKit config: fill in `policyURL`
-- [ ] App Privacy nutrition label (likely "Data Not Collected")
+- [x] App Privacy nutrition label: "Data Not Collected"
 - [ ] Age rating (incl. the 2025 questions), uploaded via `rating_config.json`
-- [ ] Privacy policy URL and support URL
+- [x] Privacy policy URL and support URL (the shared ridgeviewapps.com privacy and support pages)
 
 ## Content and metadata
 
