@@ -129,17 +129,59 @@ When changing a `labelAnchor`, verify the point is **on-land** (point-in-polygon
 - No third-party dependencies for the MVP. If SPM packages are added later, note them here.
 - Country/place geometry comes from Natural Earth data (public domain), preprocessed offline into bundled simplified GeoJSON (see design doc §4). Never fetch map data over the network at runtime — offline is a hard requirement.
 
-## Project structure
+## Architecture
 
-- `App/` — the app entry point.
-- `Models/` — `Place`, `Course`, `Node` and related data structures (design doc §5).
-- `Engine/` — domain-agnostic game engine: course/node progression, question generation, distractor selection, scoring, state machine (design doc §8). Must not import anything Canvas/rendering-specific — this layer is meant to be reusable for future non-geography "Name the ___" games (design doc §3, §13).
-- `DataStores/` — the loader that parses bundled place/course data into `Place`/`Course` at launch, and the purchase/entitlement store.
-- `Rendering/` — the map renderer: Canvas drawing, projection math, geometry simplification, camera model (design doc §6), hit-testing, map state/trail visualization (design doc §7).
-- `PresentationViews/` — "dumb", previewable SwiftUI views, including the question panel (design doc §11) and shared styling.
-- `Screens/` — stateful top-level SwiftUI screens that compose the presentation views.
-- `Resources/` — bundled Natural Earth-derived assets, course JSON files.
-- `Tests/` — unit tests.
+The app uses MV with data stores, the same pattern as Tube Service: there are no view models. State and logic live in `@MainActor` stores (`@Observable` where views read them), and views read them from the environment.
+
+### Data stores
+
+`NameThePlaceApp` creates one `AppDataStore` and shares it, plus each store it owns, through `appEnvironment(_:)`.
+
+| Store | Owned by | Responsibility |
+|---|---|---|
+| `AppDataStore` | `NameThePlaceApp` | Creates and owns the stores below; `start()` starts `PurchaseStore` |
+| `PurchaseStore` | `AppDataStore` | The Full Version purchase, restore, and the paywall bypass (`hasFullAccess`). Holds `FeatureFlagsStore` to read the bypass flag |
+| `ProgressStore` | `AppDataStore` | SwiftData writes: `CourseRecord` best scores and the single `SavedCourseSession` |
+| `FeatureFlagsStore` | `AppDataStore` | The hidden testing flags (`FeatureFlags`), saved to `UserDefaults` |
+| `GameStore` | `AppDataStore` | Map data, the camera, the current `CourseSession` and its state machine, course select and completion state. Calls `ProgressStore` to save |
+| `ReviewPromptStore` | `GameStore` | When to ask for an App Store review, saved to `UserDefaults` |
+
+- `FeatureFlagsStore` is an `@Observable` store rather than `@AppStorage`, so `hasFullAccess` updates every view as soon as the bypass flag changes.
+- `GameScreen` forwards `CourseSession` state changes to `GameStore.handleStateChange` from `.onChange`, rather than the store observing the session itself, to keep the flight timing as it was before the store existed.
+- `GameStore+MapInputs` derives `MapView`'s inputs (visual states, pulse, travel marker, answer feedback, arrival label) from the store, so `MapView` itself stays a plain input-driven view.
+- `AppDependencies` holds only what tests inject: `UserDefaults`, the Full Version product ID and `readInstallEnvironment`. `.live` reads the real values. Don't add anything to it that tests don't need to replace.
+- Unit tests run inside the app. The scheme's `-unit-tests` argument (`ProcessInfo.isRunningUnitTests`) swaps `GameScreen` for a placeholder and uses an in-memory model container, so tests never start StoreKit, load the map or touch saved progress.
+
+### Folders
+
+The app's source folders mirror Tube Service's Swift packages, but they're plain folders in one target, so the compiler doesn't enforce the boundaries. Keep to them by hand.
+
+| Folder | Contents | Rule |
+|---|---|---|
+| `NameThePlace/App/` | App entry point, `AppDataStore`, `AppDependencies`, `AppConfig`, small app-wide extensions | Wiring only |
+| `NameThePlace/Models/` | `Place`, `Course`, `Node`, `CourseCatalogue`, `FeatureFlags`, SwiftData models (design doc §5) | Value types plus the `@Model` classes; no logic that needs a store |
+| `NameThePlace/Engine/` | `CourseSession`, `Question`: progression, questions, distractors, scoring, state machine (design doc §8) | No SwiftUI, Canvas or map knowledge — reusable for future "Name the ___" games (design doc §3, §13) |
+| `NameThePlace/DataStores/` | The stores above, plus `PlaceLoader` for the bundled data | No views |
+| `NameThePlace/Rendering/` | `MapView` (Canvas), projection, camera, geometry simplification, themes, visual states (design doc §6, §7) | Read "Rendering performance" first |
+| `NameThePlace/PresentationViews/` | "Dumb", previewable views: question panel, completion sheet, course-select rows, map overlays, Settings view, shared styling, `OlderOSFallbacks` | Take values and closures; never read a store from the environment |
+| `NameThePlace/Screens/` | `GameScreen`, `CourseSelectView`, `SettingsScreen`, `FullVersionPaywallView`, `FeatureFlagsView` | Read stores and compose presentation views |
+| `NameThePlace/Resources/` | Generated GeoJSON and course JSON (`World/`, `Subnational/`, `Basemap/`), `Localizable.xcstrings`, asset catalog, app icons | Generated data comes from `Scripts/python/` (see "Data pipeline") |
+| `NameThePlaceTests/` | Swift Testing unit tests and `TestFixtures` | — |
+| `Config/` | xcconfigs (Base, Debug, Release, `CI/Beta`, `CI/Prod`) and the local StoreKit config | — |
+| `Scripts/`, `fastlane/`, `.github/` | Data generators, lint, release lanes and workflows | Shown in the Xcode `Tooling` group, where `fastlane/` and `Scripts/` files are listed by hand |
+| `docs/` | Design doc and the pre-launch checklist | — |
+
+### Where new code goes
+
+- **Shared state or logic** → a store in `DataStores/`, owned by `AppDataStore` (or by `GameStore` if only the game uses it), and added to `appEnvironment(_:)` if views need it.
+- **Something tests need to replace** (defaults, IDs, system reads) → `AppDependencies`.
+- **Pure game rules** → `Engine/`.
+- **Map drawing** → `Rendering/`, following "Rendering performance" below.
+- **A view that only displays values** → `PresentationViews/`, with a preview. **A view that reads stores** → `Screens/`.
+- **An iOS 26 API with an older-OS fallback** → a helper in `PresentationViews/OlderOSFallbacks.swift`; call sites don't do their own `#available` checks.
+- **User-facing text** → `Localizable.xcstrings` as a symbol key with English text and a translator comment (e.g. `course.select.section.continue`, used as `.courseSelectSectionContinue`), never a plain literal. `StringCatalogTests` checks this after an Xcode build has synced the catalog. Debug-only text is marked "Don't translate". Place names and course titles from the bundled data stay English.
+- **Build-time config** (URLs, emails, product IDs) → an xcconfig, exposed through Info.plist and read by `AppConfig` (or `AppDependencies` for the product ID).
+- **A new course** → see "Adding a course".
 
 ## Build & project management
 
@@ -153,7 +195,7 @@ This is a standard Xcode-managed project (`.xcodeproj`), created and maintained 
 
 - SwiftUI views stay small and composable — no giant `body` closures. Extract subviews.
 - No force-unwraps (`!`) or force-tries in shipped code paths.
-- Models are value types (`struct`); engine/game state is `@Observable` (or `ObservableObject` if targeting an iOS version that needs it).
+- Models are value types (`struct`), apart from the SwiftData `@Model` classes; store and engine state is `@Observable`.
 - Respect the engine/renderer split (design doc §3): the core engine has zero knowledge of maps, Canvas, or SwiftUI rendering details.
 - Limit changes to what was asked; do not make unrelated edits.
 - Use the Testing framework for unit tests and XCUIAutomation for UI tests.
