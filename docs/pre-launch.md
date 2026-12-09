@@ -19,7 +19,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] String catalog: move all user-facing text into `Localizable.xcstrings` (English only for now), so adding a language later only needs translations. Decide between plain literal keys and generated symbol keys (Tube Service uses symbols, e.g. `Text(.tubeServicePlusTitle)`). Done in Chunk 4c with symbol keys; `StringCatalogTests` keeps it that way
 - [ ] ±180° pan gap on the map
 - [ ] Confirm the 10-tap Feature Flags screen behaves as intended in Release
-- [ ] Zero build warnings (app and tests)
+- [x] Zero build warnings (app and tests)
 
 ### In-app purchase
 
