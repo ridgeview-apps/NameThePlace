@@ -377,18 +377,6 @@
         }
       }
     },
-    "course.complete.choose.course" : {
-      "comment" : "Button on the course-finished sheet that opens the course picker.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose Course"
-          }
-        }
-      }
-    },
     "course.complete.incorrect.answers" : {
       "comment" : "Header above the list of places the player got wrong, on the course-finished sheet.",
       "extractionState" : "manual",
@@ -397,6 +385,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Incorrect answers"
+          }
+        }
+      }
+    },
+    "course.complete.new.course" : {
+      "comment" : "Button on the course-finished sheet that opens the course picker to start a different course. Pairs with \"Play Again\", which replays the same course.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Course"
           }
         }
       }

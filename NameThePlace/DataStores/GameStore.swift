@@ -80,7 +80,7 @@ final class GameStore {
     }
 
     /// The sheet can't be swiped away (it collapses instead), so it only closes when
-    /// Play Again or Choose Course clears `completionData`.
+    /// Play Again or New Course clears `completionData`.
     var isCompletionSheetPresented: Bool {
         get { completionData != nil }
         set { if !newValue { completionData = nil } }

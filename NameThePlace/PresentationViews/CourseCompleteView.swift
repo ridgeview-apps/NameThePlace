@@ -143,7 +143,7 @@ struct CourseCompleteView: View {
     }
 
     private var chooseCourseButton: some View {
-        Button(.courseCompleteChooseCourse, action: onChooseCourse)
+        Button(.courseCompleteNewCourse, action: onChooseCourse)
             .buttonStyle(InkButtonStyle(ink: theme.ink, paper: theme.panelBackground, isFilled: false))
     }
 }
