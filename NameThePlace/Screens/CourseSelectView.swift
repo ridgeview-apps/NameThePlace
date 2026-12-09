@@ -45,10 +45,10 @@ struct CourseSelectView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(spacing: 0) {
-                    heroHeader
+                    CourseSelectHeader(onSettings: { showSettings = true })
                     LazyVStack(alignment: .leading, spacing: 10) {
                         if let latestSavedCourseSession {
-                            sectionHeader(.courseSelectSectionContinue)
+                            CourseSectionHeader(title: .courseSelectSectionContinue)
                             continueRow(
                                 entry: latestSavedCourseSession.entry,
                                 course: latestSavedCourseSession.course,
@@ -56,7 +56,7 @@ struct CourseSelectView: View {
                             )
                         }
 
-                        sectionHeader(.courseSelectSectionBrowse)
+                        CourseSectionHeader(title: .courseSelectSectionBrowse)
                             .padding(
                                 .top,
                                 latestSavedCourseSession == nil ? 0 : 8
@@ -127,45 +127,6 @@ struct CourseSelectView: View {
         }
     }
 
-    private var heroHeader: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "globe.europe.africa.fill")
-                .font(.system(size: 66))
-                .foregroundStyle(.white)
-                .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
-            Text(.courseSelectHeroTitle)
-                .font(.largeTitle.weight(.bold))
-                .foregroundStyle(.white)
-            Text(.courseSelectHeroTagline)
-                .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.75))
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 32)
-        .padding(.bottom, 24)
-        .overlay(alignment: .topTrailing) {
-            settingsButton
-        }
-    }
-
-    private var settingsButton: some View {
-        Button {
-            showSettings = true
-        } label: {
-            Image(systemName: "gearshape.fill")
-                .font(.title2)
-                .foregroundStyle(.white.opacity(0.85))
-                .padding(16)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(.settingsTitle))
-    }
-
-    private func sectionHeader(_ title: LocalizedStringResource) -> some View {
-        CourseSectionHeader(title: title)
-    }
-
     /// Category card. Until everything is unlocked, a category with locked courses shows a
     /// lock, and one that mixes free and locked courses names its free courses up front so
     /// the player knows what they can play before tapping in.
@@ -178,7 +139,7 @@ struct CourseSelectView: View {
             lockedCount > 0 && !freeTitles.isEmpty
             ? Text(.courseSelectCategoryFreeSummary(freeTitles.formatted(.list(type: .and)), lockedCount))
             : Text(category.subtitle)
-        return browseRow(
+        return CourseBrowseRow(
             title: Text(category.title),
             subtitle: subtitle,
             symbol: category.symbol,
@@ -191,124 +152,28 @@ struct CourseSelectView: View {
         course: Course,
         savedSession: SavedCourseSession
     ) -> some View {
-        HStack(spacing: 0) {
-            Button {
-                resumeSavedSession(entry: entry, course: course, savedSession: savedSession)
-            } label: {
-                continueRowContent(course: course, savedSession: savedSession)
-            }
-            .buttonStyle(.plain)
-
-            Menu {
-                Button {
-                    resumeSavedSession(entry: entry, course: course, savedSession: savedSession)
-                } label: {
-                    Label(.courseSelectMenuContinue, systemImage: "play.fill")
-                }
-                // A submenu rather than a section, so starting over doesn't read as another way
-                // to continue.
-                Menu {
-                    PlaybackModeButtons { mode in
-                        startOverSavedSession(
-                            entry: entry,
-                            course: course,
-                            savedSession: savedSession,
-                            playback: mode
-                        )
-                    }
-                } label: {
-                    Label(.courseSelectMenuStartOver, systemImage: "arrow.counterclockwise")
-                }
-                Divider()
-                Button(role: .destructive) {
-                    savedSessionPendingDiscard = savedSession
-                } label: {
-                    Label(.courseSelectMenuDiscardProgress, systemImage: "trash")
-                }
-            } label: {
-                Image(systemName: "ellipsis.circle")
-                    .foregroundStyle(.secondary)
-                    .padding(16)
-            }
-        }
-        .courseCardBackground()
-    }
-
-    private func continueRowContent(course: Course, savedSession: SavedCourseSession) -> some View {
-        browseRow(
-            title: Text(verbatim: course.title),
-            subtitle: Text(
-                .courseSelectContinueProgress(
-                    savedSession.currentNodeIndex + 1,
-                    course.nodes.count,
-                    String(localized: savedSession.playbackMode.progressLabel)
-                )
-            ),
-            symbol: "play.circle.fill",
-            showsChevron: false,
-            appliesBackground: false
+        ContinueRow(
+            courseTitle: course.title,
+            questionNumber: savedSession.currentNodeIndex + 1,
+            questionCount: course.nodes.count,
+            playbackMode: savedSession.playbackMode,
+            onContinue: {
+                openUnlessLocked(entry: entry, course: course) { onResume(savedSession) }
+            },
+            onStartOver: { playback in
+                openUnlessLocked(entry: entry, course: course) { onStartOver(savedSession, playback) }
+            },
+            onDiscard: { savedSessionPendingDiscard = savedSession }
         )
     }
 
-    @ViewBuilder
-    private func browseRow(
-        title: Text,
-        subtitle: Text,
-        symbol: String,
-        showsLock: Bool = false,
-        showsChevron: Bool = true,
-        appliesBackground: Bool = true
-    ) -> some View {
-        let row = HStack(spacing: 14) {
-            Image(systemName: symbol).font(.title2).frame(width: 28)
-                .foregroundStyle(.correctGreen)
-            VStack(alignment: .leading, spacing: 2) {
-                title.font(.headline).foregroundStyle(.primary)
-                subtitle.font(.subheadline).foregroundStyle(.secondary)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(2)
-            }
-            Spacer()
-            if showsLock {
-                Image(systemName: "lock.fill").foregroundStyle(.tertiary)
-            }
-            if showsChevron {
-                Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-
-        if appliesBackground {
-            row.courseCardBackground()
-        } else {
-            row
-        }
-    }
-
-    private func resumeSavedSession(
-        entry: CourseEntry,
-        course: Course,
-        savedSession: SavedCourseSession
-    ) {
+    /// Runs `open`, or shows the paywall if the course is locked (e.g. the bypass was turned
+    /// off after the game was saved).
+    private func openUnlessLocked(entry: CourseEntry, course: Course, open: () -> Void) {
         if entry.isPremium && !purchases.hasFullAccess {
             lockedCourse = LockedCourse(course: course)
         } else {
-            onResume(savedSession)
-        }
-    }
-
-    private func startOverSavedSession(
-        entry: CourseEntry,
-        course: Course,
-        savedSession: SavedCourseSession,
-        playback: PlaybackMode
-    ) {
-        if entry.isPremium && !purchases.hasFullAccess {
-            lockedCourse = LockedCourse(course: course)
-        } else {
-            onStartOver(savedSession, playback)
+            open()
         }
     }
 }
