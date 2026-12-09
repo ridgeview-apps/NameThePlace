@@ -818,13 +818,13 @@
       }
     },
     "game.leave.dialog.confirm" : {
-      "comment" : "Button in the dialog shown when the player taps the close button during a course. It closes the course and saves progress so it can be continued later.",
+      "comment" : "Button in the dialog shown when the player taps the close button during a course. It closes the course. Progress is saved without the player being told, so it can be continued later.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Save and Quit"
+            "value" : "Quit"
           }
         }
       }

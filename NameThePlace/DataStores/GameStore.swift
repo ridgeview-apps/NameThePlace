@@ -55,6 +55,10 @@ final class GameStore {
     /// The flight or feedback pause `handleStateChange` last started. Camera flights can't be
     /// cancelled, so restarting waits for it rather than flying two routes at once.
     private var stateChangeTask: Task<Void, Never>?
+    /// The place this visit to the course started at: 0, or the saved place when resuming.
+    /// Progress is only saved once the player answers beyond it, so opening a course and
+    /// leaving without answering never replaces the saved game.
+    private var visitStartNodeIndex = 0
 
     private let progress: ProgressStore
     private let featureFlags: FeatureFlagsStore
@@ -173,6 +177,7 @@ final class GameStore {
     func replay() {
         completionData = nil
         arrivalPlaceId = nil
+        visitStartNodeIndex = 0
         session?.restart()
     }
 
@@ -281,6 +286,7 @@ final class GameStore {
     private func saveSessionProgress() {
         guard let resource = selectedCourseResource else { return }
         if let session {
+            guard session.savedProgressNodeIndex != visitStartNodeIndex else { return }
             progress.saveProgress(courseResource: resource, session: session)
         } else {
             progress.deleteSavedSession(for: resource)
@@ -310,6 +316,7 @@ final class GameStore {
                 places: placesById,
                 playback: playback
             )
+            visitStartNodeIndex = 0
             session = newSession
             newSession.start()
         } catch {
@@ -322,6 +329,7 @@ final class GameStore {
         do {
             let (course, placesById) = try loadCourse(savedSession.courseResource)
             prepareMap(course: course, places: placesById)
+            visitStartNodeIndex = savedSession.currentNodeIndex
             session = CourseSession(
                 course: course,
                 places: placesById,

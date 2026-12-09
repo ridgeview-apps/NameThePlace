@@ -57,10 +57,10 @@ struct GameStoreTests {
         let game = try makeGame(nodeCount: 2)
         await game.startCourse("europe", playback: .inOrder).value
         let session = try #require(game.session)
+        answer(session, correctly: true)
         game.handleStateChange(session.state)
         #expect(try savedSessions().count == 1)
 
-        answer(session, correctly: true)
         answer(session, correctly: false)
         game.handleStateChange(session.state)
 
@@ -254,9 +254,59 @@ struct GameStoreTests {
         #expect(newSession.currentPlace?.id == "A")
     }
 
+    @Test func leavingWithoutAnsweringKeepsTheOtherCoursesSave() async throws {
+        let game = try makeGame()
+        await game.startCourse("europe", playback: .inOrder).value
+        answer(try #require(game.session), correctly: true)
+        game.leaveCourse()
+
+        await game.startCourse("asia", playback: .inOrder).value
+        game.handleStateChange(try #require(game.session).state)
+        game.leaveCourse()
+
+        let saved = try #require(try savedSessions().first)
+        #expect(try savedSessions().count == 1)
+        #expect(saved.courseResource == "europe")
+        #expect(saved.currentNodeIndex == 1)
+    }
+
+    @Test func leavingAResumedGameWithoutAnsweringKeepsItsSave() async throws {
+        let game = try makeGame()
+        await game.startCourse("europe", playback: .inOrder).value
+        answer(try #require(game.session), correctly: true)
+        game.leaveCourse()
+        let saved = try #require(try savedSessions().first)
+        let savedAt = saved.updatedAt
+
+        await game.resume(saved).value
+        game.handleStateChange(try #require(game.session).state)
+        game.leaveCourse()
+
+        #expect(try savedSessions().count == 1)
+        #expect(saved.currentNodeIndex == 1)
+        #expect(saved.updatedAt == savedAt)
+    }
+
+    @Test func answeringAfterResumingSavesTheNewProgress() async throws {
+        let game = try makeGame()
+        await game.startCourse("europe", playback: .inOrder).value
+        answer(try #require(game.session), correctly: true)
+        game.leaveCourse()
+
+        await game.resume(try #require(try savedSessions().first)).value
+        answer(try #require(game.session), correctly: false)
+        game.leaveCourse()
+
+        let saved = try #require(try savedSessions().first)
+        #expect(saved.currentNodeIndex == 2)
+        #expect(saved.correctPlaceIds == ["A"])
+        #expect(saved.missedPlaceIds == ["B"])
+    }
+
     @Test func discardingProgressDeletesTheSave() async throws {
         let game = try makeGame()
         await game.startCourse("europe", playback: .inOrder).value
+        answer(try #require(game.session), correctly: true)
         game.leaveCourse()
 
         game.discardProgress(try #require(try savedSessions().first))
