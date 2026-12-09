@@ -2,7 +2,7 @@ import StoreKit
 import SwiftData
 import SwiftUI
 
-struct FullVersionPaywallView: View {
+struct FullVersionPaywallScreen: View {
     let courseTitle: String
 
     @Environment(PurchaseStore.self) private var purchases
@@ -13,7 +13,7 @@ struct FullVersionPaywallView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
-                header
+                FullVersionPaywallHeader(courseTitle: courseTitle)
 
                 FullVersionFeatures()
 
@@ -27,6 +27,12 @@ struct FullVersionPaywallView: View {
             .padding(.bottom, 32)
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
+        }
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                CloseButton { dismiss() }
+            }
         }
         .paywallAlert($alert)
         // Purchases made here don't appear on `Transaction.updates`, so hand them to the store to
@@ -47,28 +53,6 @@ struct FullVersionPaywallView: View {
         }
         .onChange(of: purchases.hasFullAccess) { _, unlocked in
             if unlocked { dismiss() }
-        }
-    }
-
-    private var header: some View {
-        VStack(spacing: 14) {
-            ZStack {
-                Circle()
-                    .fill(.tint.opacity(0.15))
-                    .frame(width: 72, height: 72)
-                Image(systemName: "lock.open.fill")
-                    .font(.system(size: 30, weight: .semibold))
-                    .foregroundStyle(.tint)
-            }
-
-            VStack(spacing: 8) {
-                Text(.paywallTitle)
-                    .font(.title.bold())
-                Text(.paywallSubtitle(courseTitle))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .multilineTextAlignment(.center)
         }
     }
 
@@ -129,42 +113,10 @@ extension View {
     }
 }
 
-private struct FullVersionProductStyle: ProductViewStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        switch configuration.state {
-        case .loading:
-            ProgressView()
-                .frame(maxWidth: .infinity, minHeight: 56)
-        case .success(let product):
-            VStack(spacing: 8) {
-                Button {
-                    configuration.purchase()
-                } label: {
-                    Text(.paywallBuyButton(product.displayPrice))
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, minHeight: 56)
-                }
-                .buttonStyle(.borderedProminent)
-
-                // The feature list above already says what's included, so the product's own
-                // description isn't repeated here.
-                Text(.paywallOneOffPurchase)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-        case .failure:
-            Text(.paywallProductUnavailable)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-        default:
-            EmptyView()
-        }
-    }
-}
-
 #Preview {
     let modelContainer = ModelContainer.appContainer(isStoredInMemoryOnly: true)
-    FullVersionPaywallView(courseTitle: "Asia Capitals")
-        .appEnvironment(AppDataStore(dependencies: .live, modelContext: modelContainer.mainContext))
+    NavigationStack {
+        FullVersionPaywallScreen(courseTitle: "Asia Capitals")
+    }
+    .appEnvironment(AppDataStore(dependencies: .live, modelContext: modelContainer.mainContext))
 }

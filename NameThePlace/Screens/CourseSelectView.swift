@@ -97,7 +97,7 @@ struct CourseSelectView: View {
             NavigationStack { SettingsScreen() }
         }
         .sheet(item: $lockedCourse) { lockedCourse in
-            FullVersionPaywallView(courseTitle: lockedCourse.title)
+            NavigationStack { FullVersionPaywallScreen(courseTitle: lockedCourse.title) }
                 .presentationDetents([.large])
                 .presentationBackgroundInteraction(.disabled)
                 .presentationDragIndicator(.visible)

@@ -26,7 +26,7 @@ Pre-launch. The gameplay loop, persistence, purchases and CI are in place. Open 
 
 - Add it through the generated-data pipeline (see "Data pipeline" below): a deterministic generator script, the bundled resources, the course config, a `CourseCatalogue` entry, any `verify_data.py` updates, then `verify_data.py`, build and tests.
 - **Subnational courses** — make the place-type decision explicit before generating data (e.g. council areas vs historic counties vs ceremonial/traditional counties).
-- **Any new premium course** — also update `PresentationViews/FullVersionFeatures.swift`, the paywall's hand-maintained list of what the Full Version includes.
+- **Any new premium course** — also update `PresentationViews/Paywall/FullVersionFeatures.swift`, the paywall's hand-maintained list of what the Full Version includes.
 
 ## Architectural decisions (already made — do not relitigate)
 
@@ -164,7 +164,7 @@ The app's source folders mirror Tube Service's Swift packages, but they're plain
 | `NameThePlace/DataStores/` | The stores above, plus `PlaceLoader` for the bundled data | No views |
 | `NameThePlace/Rendering/` | `MapView` (Canvas), projection, camera, geometry simplification, themes, visual states (design doc §6, §7) | Read "Rendering performance" first |
 | `NameThePlace/PresentationViews/` | "Dumb", previewable views: question panel, completion sheet, course-select rows, map overlays, Settings view, shared styling, `OlderOSFallbacks` | Take values and closures; never read a store from the environment |
-| `NameThePlace/Screens/` | `GameScreen`, `CourseSelectView`, `SettingsScreen`, `FullVersionPaywallView`, `FeatureFlagsScreen` | Read stores and compose presentation views |
+| `NameThePlace/Screens/` | `GameScreen`, `CourseSelectView`, `SettingsScreen`, `FullVersionPaywallScreen`, `FeatureFlagsScreen` | Read stores and compose presentation views |
 | `NameThePlace/Resources/` | Generated GeoJSON and course JSON (`World/`, `Subnational/`, `Basemap/`), `Localizable.xcstrings`, asset catalog, app icons | Generated data comes from `Scripts/python/` (see "Data pipeline") |
 | `NameThePlaceTests/` | Swift Testing unit tests and `TestFixtures` | — |
 | `Config/` | xcconfigs (Base, Debug, Release, `CI/Beta`, `CI/Prod`) and the local StoreKit config | — |
