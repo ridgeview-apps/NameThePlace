@@ -67,13 +67,7 @@ struct GameScreen: View {
         }
         .onChange(of: featureFlags.flags.isFastPlayEnabled) { game.syncAnimationSpeed() }
         .fullScreenCover(isPresented: $game.isCourseSelectPresented) {
-            CourseSelectScreen(
-                allCourses: game.allCourses,
-                onSelect: { game.startCourse($0, playback: $1) },
-                onResume: { game.resume($0) },
-                onStartOver: { game.startOver($0, playback: $1) },
-                onDiscardProgress: { game.discardProgress($0) }
-            )
+            CourseSelectScreen()
         }
         .sheet(isPresented: $game.isCompletionSheetPresented) {
             if let data = game.completionData {

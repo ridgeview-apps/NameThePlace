@@ -2,14 +2,7 @@ import SwiftData
 import SwiftUI
 
 struct CourseSelectScreen: View {
-    /// Pre-loaded course metadata keyed by resource name, provided by GameStore so it
-    /// survives across sheet presentations.
-    let allCourses: [String: Course]
-    let onSelect: (String, PlaybackMode) -> Void
-    let onResume: (SavedCourseSession) -> Void
-    let onStartOver: (SavedCourseSession, PlaybackMode) -> Void
-    let onDiscardProgress: (SavedCourseSession) -> Void
-
+    @Environment(GameStore.self) private var game
     @Environment(PurchaseStore.self) private var purchases
     @State private var path: [CourseSelectDestination] = []
     @State private var showSettings = false
@@ -34,7 +27,7 @@ struct CourseSelectScreen: View {
             .compactMap { savedSession -> (entry: CourseEntry, course: Course, savedSession: SavedCourseSession)? in
                 guard
                     let entry = CourseCatalogue.entry(forResource: savedSession.courseResource),
-                    let course = allCourses[savedSession.courseResource]
+                    let course = game.allCourses[savedSession.courseResource]
                 else { return nil }
                 return (entry: entry, course: course, savedSession: savedSession)
             }
@@ -84,10 +77,10 @@ struct CourseSelectScreen: View {
                 case .category(let category):
                     CategoryDetailView(
                         category: category,
-                        allCourses: allCourses,
+                        allCourses: game.allCourses,
                         hasFullAccess: purchases.hasFullAccess,
                         records: recordsByResource,
-                        onSelect: onSelect,
+                        onSelect: { game.startCourse($0, playback: $1) },
                         onLockedCourse: { course in lockedCourse = LockedCourse(course: course) }
                     )
                 }
@@ -115,7 +108,7 @@ struct CourseSelectScreen: View {
         ) {
             Button(.courseSelectDiscardAlertConfirm, role: .destructive) {
                 if let savedSessionPendingDiscard {
-                    onDiscardProgress(savedSessionPendingDiscard)
+                    game.discardProgress(savedSessionPendingDiscard)
                 }
                 savedSessionPendingDiscard = nil
             }
@@ -158,10 +151,10 @@ struct CourseSelectScreen: View {
             questionCount: course.nodes.count,
             playbackMode: savedSession.playbackMode,
             onContinue: {
-                openUnlessLocked(entry: entry, course: course) { onResume(savedSession) }
+                openUnlessLocked(entry: entry, course: course) { game.resume(savedSession) }
             },
             onStartOver: { playback in
-                openUnlessLocked(entry: entry, course: course) { onStartOver(savedSession, playback) }
+                openUnlessLocked(entry: entry, course: course) { game.startOver(savedSession, playback: playback) }
             },
             onDiscard: { savedSessionPendingDiscard = savedSession }
         )
