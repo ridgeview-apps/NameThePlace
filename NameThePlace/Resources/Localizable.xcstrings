@@ -474,13 +474,25 @@
       }
     },
     "course.select.continue.progress %lld %lld %@" : {
-      "comment" : "Subtitle of the saved course in the Continue section. %1$lld is the question the player is on, %2$lld the course's question count, %3$@ the play order (e.g. \"Shuffle\").",
+      "comment" : "Subtitle of the saved course in the Continue section. %1$lld is the question the player is on, %2$lld the course's question count, %3$@ the play order (\"Reverse\" or \"Shuffle\").",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Question %1$lld / %2$lld • %3$@"
+          }
+        }
+      }
+    },
+    "course.select.continue.progress.in.order %lld %lld" : {
+      "comment" : "Subtitle of the saved course in the Continue section when it's played in order, the default, so no play order is named. %1$lld is the question the player is on, %2$lld the course's question count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Question %1$lld / %2$lld"
           }
         }
       }
@@ -625,18 +637,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start over"
-          }
-        }
-      }
-    },
-    "course.select.playback.in.order" : {
-      "comment" : "Play order of a saved course, shown after its progress (e.g. \"Question 3 / 46 • In Order\").",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Order"
           }
         }
       }

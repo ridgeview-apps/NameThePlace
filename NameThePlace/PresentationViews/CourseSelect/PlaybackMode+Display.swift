@@ -13,10 +13,11 @@ extension PlaybackMode {
         }
     }
 
-    /// The saved game's mode, shown after its progress, e.g. "In Order".
-    var progressLabel: LocalizedStringResource {
+    /// The saved game's mode, shown after its progress, e.g. "Shuffle". Nil for in order, the
+    /// default, which isn't named.
+    var progressLabel: LocalizedStringResource? {
         switch self {
-        case .inOrder: .courseSelectPlaybackInOrder
+        case .inOrder: nil
         case .reverseOrder: .courseSelectPlaybackReverse
         case .random: .courseSelectPlaybackShuffle
         }
