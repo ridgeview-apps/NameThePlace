@@ -195,9 +195,13 @@ def _formatted_json(data):
 
 def _resource_json_paths():
     """Every hand-authored course JSON under Resources/ (recursing subfolders),
-    excluding the asset catalog's own Contents.json files."""
+    excluding the asset catalog's own Contents.json files and the icon.json
+    inside Icon Composer's .icon bundles (both are Xcode's own format)."""
     return [
-        p for p in RESOURCES_DIR.rglob("*.json") if "Assets.xcassets" not in p.parts
+        p
+        for p in RESOURCES_DIR.rglob("*.json")
+        if "Assets.xcassets" not in p.parts
+        and not any(part.endswith(".icon") for part in p.parts)
     ]
 
 
