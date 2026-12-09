@@ -74,6 +74,39 @@ struct ArrivalLabel: Equatable {
         guard labelWidth > 0 else { return scale }
         return max(1.0, min(scale, availableWidth / labelWidth))
     }
+
+    /// Where a label of `size` sits when its pin-side edge is at `anchor`, e.g. a label to the
+    /// right of the pin starts at `anchor` and is centred on it vertically.
+    static func frame(size: CGSize, direction: LabelDirection, anchor: CGPoint) -> CGRect {
+        let origin =
+            switch direction {
+            case .right: CGPoint(x: anchor.x, y: anchor.y - size.height / 2)
+            case .left: CGPoint(x: anchor.x - size.width, y: anchor.y - size.height / 2)
+            case .below: CGPoint(x: anchor.x - size.width / 2, y: anchor.y)
+            case .above: CGPoint(x: anchor.x - size.width / 2, y: anchor.y - size.height)
+            }
+        return CGRect(origin: origin, size: size)
+    }
+
+    /// How far to move the enlarged label (`frame`) so it stays inside `bounds`, e.g. Dublin's
+    /// label near the right edge moves left rather than spilling off screen. It's never moved
+    /// further in than the normal-size label (`normalFrame`) already is: that one is drawn by the
+    /// Canvas, so the enlarged label then hands back to it without a jump.
+    static func inwardShift(for frame: CGRect, normalFrame: CGRect, within bounds: CGRect) -> CGSize {
+        let allowed = bounds.union(normalFrame)
+        return CGSize(
+            width: shift(frame.minX, frame.maxX, into: allowed.minX, allowed.maxX),
+            height: shift(frame.minY, frame.maxY, into: allowed.minY, allowed.maxY)
+        )
+    }
+
+    /// The move along one axis that brings `low...high` inside `minimum...maximum`, keeping the
+    /// low edge in when it can't fit.
+    private static func shift(_ low: CGFloat, _ high: CGFloat, into minimum: CGFloat, _ maximum: CGFloat) -> CGFloat {
+        if low < minimum { return minimum - low }
+        if high > maximum { return max(maximum - high, minimum - low) }
+        return 0
+    }
 }
 
 struct MapView: View {
@@ -162,7 +195,7 @@ struct MapView: View {
                         point: projectRouteCopy(place.pinCoordinate, routeProjection: routeProjection),
                         phase: arrivalLabel.phase,
                         flightProgress: camera.trailRevealProgress,
-                        availableWidth: camera.viewportSize.width - 32,
+                        bounds: CGRect(origin: .zero, size: camera.viewportSize).insetBy(dx: 16, dy: 16),
                         pillColor: theme.labelPill,
                         textColor: theme.labelText
                     )
@@ -1037,11 +1070,13 @@ private struct ArrivalLabelMarker: View {
     let phase: ArrivalLabel.Phase
     /// The camera's flight progress, used while `phase` is `.followsFlight`.
     let flightProgress: Double
-    let availableWidth: CGFloat
+    /// The area to keep the enlarged label inside, in the map's coordinates.
+    let bounds: CGRect
     let pillColor: Color
     let textColor: Color
 
-    @State private var labelWidth: CGFloat = 0
+    /// The label's size at normal scale.
+    @State private var labelSize: CGSize = .zero
     @State private var hasAppeared = false
     @State private var hasShrunk = false
 
@@ -1053,7 +1088,7 @@ private struct ArrivalLabelMarker: View {
         // Fades in at normal size, then springs up to full size just after the badge lands.
         let displayedScale =
             hasAppeared
-            ? ArrivalLabel.cappedScale(scale, labelWidth: labelWidth, availableWidth: availableWidth)
+            ? ArrivalLabel.cappedScale(scale, labelWidth: labelSize.width, availableWidth: bounds.width)
             : 1.0
         Text(verbatim: text)
             .font(VisitedLabelStyle.font)
@@ -1063,17 +1098,18 @@ private struct ArrivalLabelMarker: View {
             .padding(.horizontal, VisitedLabelStyle.hPad)
             .padding(.vertical, VisitedLabelStyle.vPad)
             .background(pillColor, in: .rect(cornerRadius: VisitedLabelStyle.cornerRadius))
-            .onGeometryChange(for: CGFloat.self) {
-                $0.size.width
+            .onGeometryChange(for: CGSize.self) {
+                $0.size
             } action: {
-                labelWidth = $0
+                labelSize = $0
             }
             .scaleEffect(displayedScale, anchor: pinSideAnchor)
             .opacity(hasAppeared ? 1 : 0)
             // A zero-size frame at the pin, aligned so the pill's pin-side edge sits on it,
-            // then pushed out by the Canvas clearance plus the scale-dependent extra gap.
+            // then pushed out by the Canvas clearance plus the scale-dependent extra gap, and
+            // moved in from the screen edge if the enlarged pill would spill over it.
             .frame(width: 0, height: 0, alignment: pinSide)
-            .offset(pinClearance(scale: displayedScale))
+            .offset(offset(scale: displayedScale))
             .position(point)
             .onAppear {
                 withAnimation(.spring(response: 0.38, dampingFraction: 0.6).delay(0.08)) {
@@ -1114,6 +1150,23 @@ private struct ArrivalLabelMarker: View {
         }
     }
 
+    private func offset(scale: Double) -> CGSize {
+        let clearance = pinClearance(scale: scale)
+        let normalClearance = pinClearance(scale: 1.0)
+        let frame = ArrivalLabel.frame(
+            size: CGSize(width: labelSize.width * scale, height: labelSize.height * scale),
+            direction: direction,
+            anchor: CGPoint(x: point.x + clearance.width, y: point.y + clearance.height)
+        )
+        let normalFrame = ArrivalLabel.frame(
+            size: labelSize,
+            direction: direction,
+            anchor: CGPoint(x: point.x + normalClearance.width, y: point.y + normalClearance.height)
+        )
+        let shift = ArrivalLabel.inwardShift(for: frame, normalFrame: normalFrame, within: bounds)
+        return CGSize(width: clearance.width + shift.width, height: clearance.height + shift.height)
+    }
+
     private func pinClearance(scale: Double) -> CGSize {
         let distance =
             VisitedLabelStyle.pinRadius + VisitedLabelStyle.gap
@@ -1127,14 +1180,16 @@ private struct ArrivalLabelMarker: View {
     }
 }
 
-/// Departing (2×), mid-flight (1.5×) and landed (1×), plus a long name capped to the width.
+/// Departing (2×), mid-flight (1.5×) and landed (1×), a long name capped to the width, and a
+/// label near the right edge moved in to stay on screen.
 #Preview("Arrival label") {
     let theme = MapTheme.atlas
     let labels: [(text: String, direction: LabelDirection, progress: Double, point: CGPoint)] = [
         ("🇫🇷 France", .right, 0.0, CGPoint(x: 60, y: 120)),
         ("🇫🇷 France", .right, 0.5, CGPoint(x: 60, y: 220)),
         ("🇫🇷 France", .right, 1.0, CGPoint(x: 60, y: 320)),
-        ("🇺🇸 Washington D.C., United States of America", .below, 0.0, CGPoint(x: 195, y: 420))
+        ("🇺🇸 Washington D.C., United States of America", .below, 0.0, CGPoint(x: 195, y: 420)),
+        ("🇮🇪 Dublin, Ireland", .right, 0.0, CGPoint(x: 260, y: 520))
     ]
     ZStack {
         theme.ocean
@@ -1146,7 +1201,7 @@ private struct ArrivalLabelMarker: View {
                 point: label.point,
                 phase: .followsFlight,
                 flightProgress: label.progress,
-                availableWidth: 358,
+                bounds: CGRect(x: 16, y: 16, width: 358, height: 812),
                 pillColor: theme.labelPill,
                 textColor: theme.labelText
             )
