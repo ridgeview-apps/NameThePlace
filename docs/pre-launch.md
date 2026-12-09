@@ -73,7 +73,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] App Privacy nutrition label: "Data Not Collected"
 - [ ] Age rating (incl. the 2025 questions), uploaded via `rating_config.json`
 - [x] Privacy policy URL and support URL (the shared ridgeviewapps.com privacy and support pages)
-- [ ] Accessibility nutrition labels: claim Larger Text and Sufficient Contrast. Not VoiceOver, because naming the highlighted place needs sight of the map
+- [ ] Accessibility nutrition labels: Larger Text and Sufficient Contrast are saved for iPhone and iPad. Publish them once 1.0 is live, because App Store Connect only allows that after a release. Not VoiceOver, because naming the highlighted place needs sight of the map
 
 ## Content and metadata
 
