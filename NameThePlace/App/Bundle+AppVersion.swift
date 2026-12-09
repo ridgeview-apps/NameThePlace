@@ -1,9 +1,13 @@
 import Foundation
 
 extension Bundle {
+    var appVersion: String? {
+        object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+    }
+
     var appVersionDisplayString: String? {
         Self.appVersionDisplayString(
-            version: object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+            version: appVersion,
             build: object(forInfoDictionaryKey: "CFBundleVersion") as? String
         )
     }

@@ -22,7 +22,14 @@ final class AppDataStore {
         )
         self.progress = progress
         self.featureFlags = featureFlags
-        self.game = GameStore(progress: progress, featureFlags: featureFlags)
+        self.game = GameStore(
+            progress: progress,
+            featureFlags: featureFlags,
+            reviewPrompt: ReviewPromptStore(
+                userDefaults: dependencies.userDefaults,
+                appVersion: Bundle.main.appVersion ?? ""
+            )
+        )
     }
 
     func start() async {

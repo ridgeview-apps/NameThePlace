@@ -14,13 +14,14 @@ struct GameStoreTests {
     private let modelContainer = ModelContainer.appContainer(isStoredInMemoryOnly: true)
     private let progress: ProgressStore
     private let featureFlags: FeatureFlagsStore
+    private let reviewPrompt: ReviewPromptStore
 
     init() throws {
         progress = ProgressStore(modelContext: modelContainer.mainContext)
         // A fresh, empty suite per test, so tests never touch the app's real defaults.
-        featureFlags = FeatureFlagsStore(
-            userDefaults: try #require(UserDefaults(suiteName: "GameStoreTests-\(UUID().uuidString)"))
-        )
+        let userDefaults = try #require(UserDefaults(suiteName: "GameStoreTests-\(UUID().uuidString)"))
+        featureFlags = FeatureFlagsStore(userDefaults: userDefaults)
+        reviewPrompt = ReviewPromptStore(userDefaults: userDefaults, appVersion: "1.0")
     }
 
     // MARK: - Starting
@@ -39,7 +40,9 @@ struct GameStoreTests {
     }
 
     @Test func courseThatFailsToLoadReturnsToCourseSelect() async {
-        let game = GameStore(progress: progress, featureFlags: featureFlags) { _ in throw LoadError() }
+        let game = GameStore(progress: progress, featureFlags: featureFlags, reviewPrompt: reviewPrompt) { _ in
+            throw LoadError()
+        }
 
         await game.startCourse("europe", playback: .inOrder).value
 
@@ -114,6 +117,56 @@ struct GameStoreTests {
         #expect(game.selectedCourseResource == nil)
         #expect(game.completionData == nil)
         #expect(game.isCourseSelectPresented)
+    }
+
+    // MARK: - Review prompt
+
+    @Test func thirdGoodFinishRequestsAReviewAndPlayAgainCounts() async throws {
+        let game = try makeGame()
+        await game.startCourse("europe", playback: .inOrder).value
+        var requests: [Bool] = []
+
+        for _ in 0..<3 {
+            try finish(game)
+            requests.append(try #require(game.completionData).requestsReview)
+            game.replay()
+        }
+
+        #expect(requests == [false, false, true])
+    }
+
+    @Test func lowScoreDoesNotRequestAReview() async throws {
+        let game = try makeGame(nodeCount: 2)
+        await game.startCourse("europe", playback: .inOrder).value
+        try finish(game)
+        game.replay()
+        try finish(game)
+        game.replay()
+
+        let session = try #require(game.session)
+        answer(session, correctly: true)
+        answer(session, correctly: false)
+        game.handleStateChange(session.state)
+
+        #expect(try #require(game.completionData).requestsReview == false)
+    }
+
+    @Test func leavingDoesNotCountAsFinishing() async throws {
+        let game = try makeGame()
+        await game.startCourse("europe", playback: .inOrder).value
+        answer(try #require(game.session), correctly: true)
+
+        game.leaveCourse()
+
+        #expect(reviewPrompt.finishedCourseCount == 0)
+    }
+
+    @Test func requestingAReviewSavesTheAppVersion() throws {
+        let game = try makeGame()
+
+        game.reviewRequested()
+
+        #expect(reviewPrompt.lastRequestedAppVersion == "1.0")
     }
 
     // MARK: - Leaving and resuming
@@ -244,7 +297,9 @@ struct GameStoreTests {
     private func makeGame(nodeCount: Int = 3) throws -> GameStore {
         let nodes = ["A", "B", "C", "D", "E"].prefix(nodeCount).map { makeNode(placeId: $0) }
         let course = try makeCourse(nodes: Array(nodes))
-        let game = GameStore(progress: progress, featureFlags: featureFlags) { _ in (course, fivePlaces) }
+        let game = GameStore(progress: progress, featureFlags: featureFlags, reviewPrompt: reviewPrompt) { _ in
+            (course, fivePlaces)
+        }
         game.camera.viewportSize = CGSize(width: 390, height: 844)
         return game
     }

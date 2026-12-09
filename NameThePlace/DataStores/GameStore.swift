@@ -18,6 +18,7 @@ final class GameStore {
         let totalCount: Int
         let missedEntries: [(name: String, flagEmoji: String?)]
         let playbackMode: PlaybackMode
+        let requestsReview: Bool
     }
 
     // MARK: - State
@@ -54,15 +55,18 @@ final class GameStore {
 
     private let progress: ProgressStore
     private let featureFlags: FeatureFlagsStore
+    private let reviewPrompt: ReviewPromptStore
     private let loadCourse: CourseLoader
 
     init(
         progress: ProgressStore,
         featureFlags: FeatureFlagsStore,
+        reviewPrompt: ReviewPromptStore,
         loadCourse: @escaping CourseLoader = GameStore.bundledCourse
     ) {
         self.progress = progress
         self.featureFlags = featureFlags
+        self.reviewPrompt = reviewPrompt
         self.loadCourse = loadCourse
         syncAnimationSpeed()
     }
@@ -163,6 +167,11 @@ final class GameStore {
         closeCourse()
     }
 
+    /// Called once the completion sheet has asked for a review.
+    func reviewRequested() {
+        reviewPrompt.recordReviewRequested()
+    }
+
     private func closeCourse() {
         session = nil
         selectedCourseResource = nil
@@ -212,12 +221,17 @@ final class GameStore {
             saveRecord()
             Task { await camera.animateTo(overviewBBox, paddingFraction: 0.05, duration: 1.5) }
             if let session {
+                let correctCount = session.correctPlaceIds.count
                 completionData = CompletionData(
                     courseTitle: session.courseTitle,
-                    correctCount: session.correctPlaceIds.count,
+                    correctCount: correctCount,
                     totalCount: session.totalNodeCount,
                     missedEntries: session.missedPlaceEntries,
-                    playbackMode: session.playbackMode
+                    playbackMode: session.playbackMode,
+                    requestsReview: reviewPrompt.recordFinishedCourse(
+                        correctCount: correctCount,
+                        totalCount: session.totalNodeCount
+                    )
                 )
             }
             return nil
