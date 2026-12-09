@@ -8,7 +8,6 @@ struct FullVersionPaywallView: View {
     @Environment(PurchaseStore.self) private var purchases
     @Environment(\.dismiss) private var dismiss
 
-    @State private var isRestoring = false
     @State private var alert: PaywallAlert?
 
     var body: some View {
@@ -73,64 +72,39 @@ struct FullVersionPaywallView: View {
         }
     }
 
+    /// A restore that finds the purchase needs no alert here: `hasFullAccess` changing closes the
+    /// paywall.
     private var restoreButton: some View {
-        Button(action: restorePurchases) {
-            if isRestoring {
-                ProgressView()
-            } else {
-                Text(.paywallRestoreButton)
-            }
+        RestorePurchasesButton {
+            try await purchases.restorePurchases()
+            return purchases.hasFullVersion
+        } label: {
+            Text(.restorePurchasesButton)
         }
         .font(.subheadline)
         .buttonStyle(.borderless)
-        .disabled(isRestoring)
-    }
-
-    /// A restore that finds the purchase needs no feedback here: `hasFullAccess` changing closes
-    /// the paywall. "Nothing to restore" checks the purchase itself, not the paywall bypass.
-    private func restorePurchases() {
-        isRestoring = true
-        Task {
-            defer { isRestoring = false }
-            do {
-                try await purchases.restorePurchases()
-                if !purchases.hasFullVersion {
-                    alert = .nothingToRestore
-                }
-            } catch StoreKitError.userCancelled {
-                // Dismissing the Apple Account sign-in isn't an error worth reporting.
-            } catch {
-                alert = .restoreFailed(errorMessage: error.localizedDescription)
-            }
-        }
     }
 }
 
-/// Purchase and restore outcomes the product view doesn't report itself. Success needs no alert:
-/// the paywall closes once the purchase unlocks the courses.
+/// Purchase outcomes the product view doesn't report itself (`RestorePurchasesButton` handles
+/// restores). Success needs no alert: the paywall closes once the purchase unlocks the courses.
 private enum PaywallAlert {
     case purchaseFailed(errorMessage: String)
     case purchasePending
-    case nothingToRestore
-    case restoreFailed(errorMessage: String)
 
     var title: LocalizedStringResource {
         switch self {
         case .purchaseFailed: .paywallAlertPurchaseFailedTitle
         case .purchasePending: .paywallAlertPurchasePendingTitle
-        case .nothingToRestore: .paywallAlertNothingToRestoreTitle
-        case .restoreFailed: .paywallAlertRestoreFailedTitle
         }
     }
 
     var message: Text {
         switch self {
-        case .purchaseFailed(let errorMessage), .restoreFailed(let errorMessage):
+        case .purchaseFailed(let errorMessage):
             Text(verbatim: errorMessage)
         case .purchasePending:
             Text(.paywallAlertPurchasePendingMessage)
-        case .nothingToRestore:
-            Text(.paywallAlertNothingToRestoreMessage)
         }
     }
 }

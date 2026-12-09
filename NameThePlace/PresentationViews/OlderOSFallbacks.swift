@@ -17,3 +17,21 @@ extension View {
         }
     }
 }
+
+struct CloseButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        if #available(iOS 26.0, *) {
+            Button(role: .close, action: action)
+        } else {
+            Button(action: action) {
+                Label {
+                    Text(.commonClose)
+                } icon: {
+                    Image(systemName: "xmark")
+                }
+            }
+        }
+    }
+}
