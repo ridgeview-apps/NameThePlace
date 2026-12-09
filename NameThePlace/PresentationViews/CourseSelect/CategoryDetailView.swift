@@ -9,6 +9,8 @@ struct CategoryDetailView: View {
     let onSelect: (String, PlaybackMode) -> Void
     let onLockedCourse: (Course) -> Void
 
+    @ScaledMetric(relativeTo: .title2) private var iconWidth: CGFloat = 28
+
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 10) {
@@ -84,8 +86,9 @@ struct CategoryDetailView: View {
         isLocked: Bool
     ) -> some View {
         HStack(spacing: 14) {
-            Image(systemName: entry.symbol).font(.title2).frame(width: 28)
+            Image(systemName: entry.symbol).font(.title2).frame(width: iconWidth)
                 .foregroundStyle(.correctGreen)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(entry.title).font(.headline).foregroundStyle(.primary)
                 Text(.courseSelectCourseQuestionCount(course.nodes.count))
@@ -98,16 +101,16 @@ struct CategoryDetailView: View {
                 if let record {
                     Text(.courseSelectCourseBestScore(record.bestCorrect, record.bestTotal))
                         .font(.caption)
+                        // The darker answer green: `correctGreen` is too light to read as text.
                         .foregroundStyle(
                             record.bestCorrect == record.bestTotal
-                                ? Color.correctGreen : .secondary
+                                ? Color.answerCorrectText : .secondary
                         )
                 }
             }
             Spacer()
             if isLocked {
-                Image(systemName: "lock.fill")
-                    .foregroundStyle(.tertiary)
+                LockIcon()
             }
         }
         .padding(.vertical, 16)

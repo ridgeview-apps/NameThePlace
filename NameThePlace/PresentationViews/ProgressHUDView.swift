@@ -40,8 +40,15 @@ struct ProgressHUDView: View {
         // the readout at full size in the Large Content Viewer instead.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityShowsLargeContentViewer {
-            Text(.gameHudAccessibilitySummary(correctCount, missedCount, questionNumber, totalCount))
+            summary
         }
+        // One sentence for VoiceOver, rather than the chips' symbols and digits one by one.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(summary)
+    }
+
+    private var summary: Text {
+        Text(.gameHudAccessibilitySummary(correctCount, missedCount, questionNumber, totalCount))
     }
 
     private func scoreChip(count: Int, icon: String, color: Color) -> some View {

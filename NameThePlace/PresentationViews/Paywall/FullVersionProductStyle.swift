@@ -13,9 +13,7 @@ struct FullVersionProductStyle: ProductViewStyle {
                 Button {
                     configuration.purchase()
                 } label: {
-                    Text(.paywallBuyButton(product.displayPrice))
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, minHeight: 56)
+                    BuyButtonLabel(price: product.displayPrice)
                 }
                 .buttonStyle(.borderedProminent)
 
@@ -33,5 +31,21 @@ struct FullVersionProductStyle: ProductViewStyle {
         default:
             EmptyView()
         }
+    }
+}
+
+/// The buy button's text in paper colour, like the completion sheet's ink buttons. The button
+/// is filled with the ink tint, which turns cream in Dark Mode, where the style's default white
+/// text would be unreadable.
+private struct BuyButtonLabel: View {
+    let price: String
+
+    @Environment(\.mapTheme) private var theme
+
+    var body: some View {
+        Text(.paywallBuyButton(price))
+            .font(.headline)
+            .foregroundStyle(theme.panelBackground)
+            .frame(maxWidth: .infinity, minHeight: 56)
     }
 }
