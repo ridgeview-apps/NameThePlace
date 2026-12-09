@@ -38,21 +38,7 @@ struct CoursePlaybackMenu: View {
 
     var body: some View {
         Menu {
-            Button {
-                onSelect(resource, .inOrder)
-            } label: {
-                Label(.playbackMenuInOrder, systemImage: "forward.fill")
-            }
-            Button {
-                onSelect(resource, .reverseOrder)
-            } label: {
-                Label(.playbackMenuReverse, systemImage: "backward.fill")
-            }
-            Button {
-                onSelect(resource, .random)
-            } label: {
-                Label(.playbackMenuShuffle, systemImage: "shuffle")
-            }
+            PlaybackModeButtons { mode in onSelect(resource, mode) }
         } label: {
             Image(systemName: "ellipsis.circle")
                 .foregroundStyle(.secondary)

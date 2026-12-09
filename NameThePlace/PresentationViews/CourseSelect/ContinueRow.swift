@@ -1,0 +1,80 @@
+import SwiftUI
+
+/// The saved game's row: tap to continue, or use its menu to continue, start over in any
+/// playback mode, or discard the progress.
+struct ContinueRow: View {
+    let courseTitle: String
+    let questionNumber: Int
+    let questionCount: Int
+    let playbackMode: PlaybackMode
+    let onContinue: () -> Void
+    let onStartOver: (PlaybackMode) -> Void
+    let onDiscard: () -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Button {
+                onContinue()
+            } label: {
+                CourseBrowseRow(
+                    title: Text(verbatim: courseTitle),
+                    subtitle: Text(
+                        .courseSelectContinueProgress(
+                            questionNumber,
+                            questionCount,
+                            String(localized: playbackMode.progressLabel)
+                        )
+                    ),
+                    symbol: "play.circle.fill",
+                    showsChevron: false,
+                    appliesBackground: false
+                )
+            }
+            .buttonStyle(.plain)
+
+            menu
+        }
+        .courseCardBackground()
+    }
+
+    private var menu: some View {
+        Menu {
+            Button {
+                onContinue()
+            } label: {
+                Label(.courseSelectMenuContinue, systemImage: "play.fill")
+            }
+            // A submenu rather than a section, so starting over doesn't read as another way to
+            // continue.
+            Menu {
+                PlaybackModeButtons(onSelect: onStartOver)
+            } label: {
+                Label(.courseSelectMenuStartOver, systemImage: "arrow.counterclockwise")
+            }
+            Divider()
+            Button(role: .destructive) {
+                onDiscard()
+            } label: {
+                Label(.courseSelectMenuDiscardProgress, systemImage: "trash")
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .foregroundStyle(.secondary)
+                .padding(16)
+        }
+    }
+}
+
+#Preview(traits: .sizeThatFitsLayout) {
+    ContinueRow(
+        courseTitle: "Europe Countries",
+        questionNumber: 3,
+        questionCount: 46,
+        playbackMode: .reverseOrder,
+        onContinue: {},
+        onStartOver: { _ in },
+        onDiscard: {}
+    )
+    .padding()
+    .pickerBackground()
+}

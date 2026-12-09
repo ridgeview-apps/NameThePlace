@@ -20,7 +20,9 @@ struct SettingsScreen: View {
             },
             onOpenFeatureFlags: { showFeatureFlags = true }
         )
-        .sheet(isPresented: $showFeatureFlags) { FeatureFlagsView() }
+        .sheet(isPresented: $showFeatureFlags) {
+            NavigationStack { FeatureFlagsScreen() }
+        }
         .navigationTitle(Text(.settingsTitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
