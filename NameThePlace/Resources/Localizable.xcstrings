@@ -785,6 +785,42 @@
       "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
       "shouldTranslate" : false
     },
+    "mail.unavailable.copy.address" : {
+      "comment" : "Button in the Mail Isn't Set Up alert that copies the support email address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Address"
+          }
+        }
+      }
+    },
+    "mail.unavailable.message %@" : {
+      "comment" : "Alert message when Mail isn't set up on the device. %@ is the support email address, so the player can write in from another app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can email us at %@."
+          }
+        }
+      }
+    },
+    "mail.unavailable.title" : {
+      "comment" : "Alert title when the player taps Contact us but Mail isn't set up on the device, so the email can't be opened.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail Isn't Set Up"
+          }
+        }
+      }
+    },
     "Map Theme" : {
       "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
       "shouldTranslate" : false
