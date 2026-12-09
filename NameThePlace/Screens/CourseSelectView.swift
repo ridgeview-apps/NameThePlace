@@ -208,35 +208,13 @@ struct CourseSelectView: View {
                 // A submenu rather than a section, so starting over doesn't read as another way
                 // to continue.
                 Menu {
-                    Button {
+                    PlaybackModeButtons { mode in
                         startOverSavedSession(
                             entry: entry,
                             course: course,
                             savedSession: savedSession,
-                            playback: .inOrder
+                            playback: mode
                         )
-                    } label: {
-                        Label(.playbackMenuInOrder, systemImage: "forward.fill")
-                    }
-                    Button {
-                        startOverSavedSession(
-                            entry: entry,
-                            course: course,
-                            savedSession: savedSession,
-                            playback: .reverseOrder
-                        )
-                    } label: {
-                        Label(.playbackMenuReverse, systemImage: "backward.fill")
-                    }
-                    Button {
-                        startOverSavedSession(
-                            entry: entry,
-                            course: course,
-                            savedSession: savedSession,
-                            playback: .random
-                        )
-                    } label: {
-                        Label(.playbackMenuShuffle, systemImage: "shuffle")
                     }
                 } label: {
                     Label(.courseSelectMenuStartOver, systemImage: "arrow.counterclockwise")
@@ -263,7 +241,7 @@ struct CourseSelectView: View {
                 .courseSelectContinueProgress(
                     savedSession.currentNodeIndex + 1,
                     course.nodes.count,
-                    String(localized: playbackModeLabel(savedSession.playbackMode))
+                    String(localized: savedSession.playbackMode.progressLabel)
                 )
             ),
             symbol: "play.circle.fill",
@@ -306,14 +284,6 @@ struct CourseSelectView: View {
             row.courseCardBackground()
         } else {
             row
-        }
-    }
-
-    private func playbackModeLabel(_ playbackMode: PlaybackMode) -> LocalizedStringResource {
-        switch playbackMode {
-        case .inOrder: .courseSelectPlaybackInOrder
-        case .reverseOrder: .courseSelectPlaybackReverse
-        case .random: .courseSelectPlaybackShuffle
         }
     }
 
