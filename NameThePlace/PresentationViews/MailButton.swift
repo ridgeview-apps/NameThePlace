@@ -1,8 +1,6 @@
 import MessageUI
 import SwiftUI
 
-/// Opens a pre-filled email in Mail. Where Mail isn't set up (always the case in the simulator),
-/// an alert gives the address instead, with a button to copy it.
 struct MailButton<Label: View>: View {
     let recipient: String
     let subject: String

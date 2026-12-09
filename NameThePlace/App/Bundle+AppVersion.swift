@@ -1,7 +1,6 @@
 import Foundation
 
 extension Bundle {
-    /// The version and build, e.g. "1.0.0 (42)", for Settings and support emails.
     var appVersionDisplayString: String? {
         Self.appVersionDisplayString(
             version: object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,

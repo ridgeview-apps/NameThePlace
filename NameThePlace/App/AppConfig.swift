@@ -1,11 +1,8 @@
 import Foundation
 import SwiftUI
 
-/// App-wide settings that come from `Config/*.xcconfig` through Info.plist.
 struct AppConfig {
     let contactUsEmail: String
-    /// The main app's App Store page. Beta builds use it too, so reviews always go to the app
-    /// players install.
     let appStoreProductURL: URL
 
     /// Opens the App Store page straight on its "Write a Review" sheet.
