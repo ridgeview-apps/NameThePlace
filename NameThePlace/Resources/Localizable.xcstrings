@@ -1257,6 +1257,18 @@
         }
       }
     },
+    "settings.privacy.policy" : {
+      "comment" : "Settings row that opens the app's privacy policy web page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        }
+      }
+    },
     "settings.rate.app" : {
       "comment" : "Settings row that opens the app's App Store page to write a review.",
       "extractionState" : "manual",
