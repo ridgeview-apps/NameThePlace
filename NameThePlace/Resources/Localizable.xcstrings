@@ -1,16 +1,8 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Accent" : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
-      "shouldTranslate" : false
-    },
-    "Appearance" : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
-      "shouldTranslate" : false
-    },
     "Bypass Paywall" : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "comment" : "Debug-only: the hidden Feature Flags screen. Players never see it.",
       "shouldTranslate" : false
     },
     "catalogue.category.capitals.subtitle" : {
@@ -482,13 +474,25 @@
       }
     },
     "course.select.continue.progress %lld %lld %@" : {
-      "comment" : "Subtitle of the saved course in the Continue section. %1$lld is the question the player is on, %2$lld the course's question count, %3$@ the play order (e.g. \"Shuffle\").",
+      "comment" : "Subtitle of the saved course in the Continue section. %1$lld is the question the player is on, %2$lld the course's question count, %3$@ the play order (\"Reverse\" or \"Shuffle\").",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Question %1$lld / %2$lld • %3$@"
+          }
+        }
+      }
+    },
+    "course.select.continue.progress.in.order %lld %lld" : {
+      "comment" : "Subtitle of the saved course in the Continue section when it's played in order, the default, so no play order is named. %1$lld is the question the player is on, %2$lld the course's question count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Question %1$lld / %2$lld"
           }
         }
       }
@@ -637,18 +641,6 @@
         }
       }
     },
-    "course.select.playback.in.order" : {
-      "comment" : "Play order of a saved course, shown after its progress (e.g. \"Question 3 / 46 • In Order\").",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Order"
-          }
-        }
-      }
-    },
     "course.select.playback.reverse" : {
       "comment" : "Play order of a saved course, shown after its progress (e.g. \"Question 3 / 46 • Reverse\").",
       "extractionState" : "manual",
@@ -697,16 +689,12 @@
         }
       }
     },
-    "Debug appearance" : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
-      "shouldTranslate" : false
-    },
     "Fast Play" : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "comment" : "Debug-only: the hidden Feature Flags screen. Players never see it.",
       "shouldTranslate" : false
     },
     "Feature Flags" : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "comment" : "Debug-only: the hidden Feature Flags screen. Players never see it.",
       "shouldTranslate" : false
     },
     "full.version.feature.canadian.provinces.description" : {
@@ -866,7 +854,7 @@
       }
     },
     "Gameplay" : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "comment" : "Debug-only: the hidden Feature Flags screen. Players never see it.",
       "shouldTranslate" : false
     },
     "mail.unavailable.copy.address" : {
@@ -905,10 +893,6 @@
         }
       }
     },
-    "Map Theme" : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
-      "shouldTranslate" : false
-    },
     "map.overlay.leave.course" : {
       "comment" : "Accessibility label of the close button on the map during a course.",
       "extractionState" : "manual",
@@ -932,10 +916,6 @@
           }
         }
       }
-    },
-    "Overrides the current-place highlight and pin for comparison." : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
-      "shouldTranslate" : false
     },
     "paywall.alert.purchase.failed.title" : {
       "comment" : "Alert title when buying the Full Version fails. The message is the system's error description.",
@@ -1070,7 +1050,7 @@
       }
     },
     "Purchases" : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "comment" : "Debug-only: the hidden Feature Flags screen. Players never see it.",
       "shouldTranslate" : false
     },
     "question.prompt.capital" : {
@@ -1326,11 +1306,11 @@
       }
     },
     "Speeds up camera animations to 0.15× and shortens the answer-feedback pause to 150 ms." : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "comment" : "Debug-only: the hidden Feature Flags screen. Players never see it.",
       "shouldTranslate" : false
     },
     "Unlocks every course without buying. Only works on TestFlight and Xcode installs." : {
-      "comment" : "Debug-only: the hidden Feature Flags screen or the debug appearance menu. Players never see it.",
+      "comment" : "Debug-only: the hidden Feature Flags screen. Players never see it.",
       "shouldTranslate" : false
     }
   },

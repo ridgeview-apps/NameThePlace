@@ -22,8 +22,6 @@ struct FeatureFlagsStoreTests {
     @Test func savesChangesForTheNextLaunch() {
         let store = FeatureFlagsStore(userDefaults: userDefaults)
         store.flags.isFastPlayEnabled = true
-        store.flags.mapThemeID = .classic
-        store.flags.mapAccentID = .violet
         store.flags.isPaywallBypassed = true
 
         let reloaded = FeatureFlagsStore(userDefaults: userDefaults)
@@ -39,8 +37,16 @@ struct FeatureFlagsStoreTests {
         #expect(store.flags == FeatureFlags(isFastPlayEnabled: true))
     }
 
-    @Test func unknownValueFallsBackWithoutResettingOtherFlags() {
-        save(#"{"isFastPlayEnabled": true, "mapThemeID": "removedTheme"}"#)
+    @Test func invalidValueFallsBackWithoutResettingOtherFlags() {
+        save(#"{"isFastPlayEnabled": true, "isPaywallBypassed": "yes"}"#)
+
+        let store = FeatureFlagsStore(userDefaults: userDefaults)
+
+        #expect(store.flags == FeatureFlags(isFastPlayEnabled: true))
+    }
+
+    @Test func removedFlagsAreIgnored() {
+        save(#"{"isFastPlayEnabled": true, "mapThemeID": "classic", "mapAccentID": "violet"}"#)
 
         let store = FeatureFlagsStore(userDefaults: userDefaults)
 

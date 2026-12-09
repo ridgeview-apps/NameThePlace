@@ -63,4 +63,57 @@ struct CameraZoomTests {
         #expect(abs(camera.zoomScale - 30_000) < 0.5)
     }
 
+    // MARK: - Place size cap
+
+    private let iceland = BoundingBox(minLatitude: 63.3, maxLatitude: 66.6, minLongitude: -24.5, maxLongitude: -13.5)
+    private let chile = BoundingBox(minLatitude: -56, maxLatitude: -17.5, minLongitude: -76, maxLongitude: -66.4)
+    private let luxembourg = BoundingBox(minLatitude: 49.4, maxLatitude: 50.2, minLongitude: 5.7, maxLongitude: 6.5)
+
+    /// The longest side `bbox` spans on screen at `zoomScale`.
+    private func longestSide(of bbox: BoundingBox, at zoomScale: Double) -> Double {
+        let rect = MapProjection.worldRect(for: bbox)
+        return max(rect.width, rect.height) * zoomScale
+    }
+
+    private func zooms(for bbox: BoundingBox, on camera: CameraState) -> (fitted: Double, capped: Double) {
+        let fitted = camera.frameParameters(for: bbox).zoomScale
+        let capped = camera.frameParameters(for: bbox, maxPlaceSize: CameraState.maxFramedPlaceSize).zoomScale
+        return (fitted, capped)
+    }
+
+    @Test func iPadFramesALargePlaceNoBiggerThanTheCap() {
+        // A 13-inch iPad in landscape, with the question panel showing (Europe Countries' Iceland).
+        let camera = CameraState(viewportSize: CGSize(width: 1376, height: 1032), panelHeight: 224)
+
+        let (fitted, capped) = zooms(for: iceland, on: camera)
+
+        #expect(longestSide(of: iceland, at: fitted) > CameraState.maxFramedPlaceSize)
+        #expect(abs(longestSide(of: iceland, at: capped) - CameraState.maxFramedPlaceSize) < 0.5)
+    }
+
+    @Test(arguments: [
+        CGSize(width: 393, height: 852),  // iPhone 17
+        CGSize(width: 440, height: 956)  // iPhone 17 Pro Max
+    ])
+    func iPhoneFramingIsUnchanged(viewport: CGSize) {
+        let camera = CameraState(viewportSize: viewport, panelHeight: 240)
+
+        for place in [iceland, chile, luxembourg] {
+            let (fitted, capped) = zooms(for: place, on: camera)
+            #expect(capped == fitted)
+        }
+    }
+
+    @Test func cappedPlaceStaysCentredAboveThePanel() {
+        let camera = CameraState(viewportSize: CGSize(width: 1376, height: 1032), panelHeight: 224)
+        let (center, zoom) = camera.frameParameters(for: iceland, maxPlaceSize: CameraState.maxFramedPlaceSize)
+        camera.center = center
+        camera.zoomScale = zoom
+
+        let rect = MapProjection.worldRect(for: iceland)
+        let middle = camera.project(MapProjection.coordinate(for: CGPoint(x: rect.midX, y: rect.midY)))
+
+        #expect(abs(middle.x - 1376 / 2) < 0.5)
+        #expect(abs(middle.y - (1032 - 224) / 2) < 0.5)
+    }
 }

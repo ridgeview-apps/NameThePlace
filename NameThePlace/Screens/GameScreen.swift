@@ -10,9 +10,7 @@ struct GameScreen: View {
     @Environment(\.requestReview) private var requestReview
     @State private var showQuitConfirmation = false
 
-    private var mapTheme: MapTheme {
-        MapTheme.resolve(featureFlags.flags.mapThemeID).withAccent(featureFlags.flags.mapAccentID)
-    }
+    private let mapTheme = MapTheme.atlas
 
     // MARK: - Body
 
@@ -52,7 +50,6 @@ struct GameScreen: View {
         .overlay(alignment: .top) { progressHUD }
         .overlay(alignment: .topLeading) { leaveButton }
         .overlay(alignment: .topTrailing) { returnToCurrentButton }
-        .overlay(alignment: .trailing) { debugAppearanceMenu }
         .alert(Text(.gameLeaveAlertTitle), isPresented: $showQuitConfirmation) {
             Button(.gameLeaveAlertConfirm) { game.leaveCourse() }
             Button(.commonCancel, role: .cancel) {}
@@ -126,16 +123,6 @@ struct GameScreen: View {
                 .padding(.trailing, 16)
                 .transition(.scale.combined(with: .opacity))
         }
-    }
-
-    @ViewBuilder private var debugAppearanceMenu: some View {
-        #if DEBUG
-            DebugAppearanceMenu(
-                accentID: Bindable(featureFlags).flags.mapAccentID,
-                themeID: Bindable(featureFlags).flags.mapThemeID
-            )
-            .padding(.trailing, 16)
-        #endif
     }
 
     // MARK: - Review prompt

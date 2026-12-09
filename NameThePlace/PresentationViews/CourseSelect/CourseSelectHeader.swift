@@ -25,18 +25,21 @@ struct CourseSelectHeader: View {
         }
     }
 
+    /// Same glass circle and size as the map buttons, but white so it reads on the gradient
+    /// (with the thinnest material before iOS 26, so the gradient shows through the disc).
     private var settingsButton: some View {
         Button {
             onSettings()
         } label: {
             Image(systemName: "gearshape.fill")
-                .font(.title2)
-                .foregroundStyle(.white.opacity(0.85))
-                .padding(16)
-                .contentShape(Rectangle())
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 32, height: 32)
         }
-        .buttonStyle(.plain)
+        .circularGlassButtonOrMaterial(material: .ultraThinMaterial)
         .accessibilityLabel(Text(.settingsTitle))
+        .padding(.top, 8)
+        .padding(.trailing, 16)
     }
 }
 

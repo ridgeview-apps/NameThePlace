@@ -7,38 +7,29 @@ struct FeatureFlags: Codable, Equatable, Sendable {
 
     /// Speeds up camera animations and shortens the answer-feedback pause.
     var isFastPlayEnabled: Bool
-    var mapThemeID: MapThemeID
-    var mapAccentID: MapAccentID
     var isPaywallBypassed: Bool
 
     init(
         isFastPlayEnabled: Bool = false,
-        mapThemeID: MapThemeID = .atlas,
-        mapAccentID: MapAccentID = .themeDefault,
         isPaywallBypassed: Bool = false
     ) {
         self.isFastPlayEnabled = isFastPlayEnabled
-        self.mapThemeID = mapThemeID
-        self.mapAccentID = mapAccentID
         self.isPaywallBypassed = isPaywallBypassed
     }
 
     private enum CodingKeys: String, CodingKey {
         case isFastPlayEnabled
-        case mapThemeID
-        case mapAccentID
         case isPaywallBypassed
     }
 
     // Decoding each flag separately means a flag that's missing (newly added) or no longer
-    // valid (e.g. a removed theme) falls back to its default without resetting the others.
+    // valid falls back to its default without resetting the others. Keys for removed flags
+    // (e.g. the old map theme and accent) are ignored.
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let defaults = FeatureFlags.default
         isFastPlayEnabled =
             (try? container.decode(Bool.self, forKey: .isFastPlayEnabled)) ?? defaults.isFastPlayEnabled
-        mapThemeID = (try? container.decode(MapThemeID.self, forKey: .mapThemeID)) ?? defaults.mapThemeID
-        mapAccentID = (try? container.decode(MapAccentID.self, forKey: .mapAccentID)) ?? defaults.mapAccentID
         isPaywallBypassed =
             (try? container.decode(Bool.self, forKey: .isPaywallBypassed)) ?? defaults.isPaywallBypassed
     }

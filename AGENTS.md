@@ -162,7 +162,7 @@ The app's source folders mirror Tube Service's Swift packages, but they're plain
 | `NameThePlace/Models/` | `Place`, `Course`, `Node`, `CourseCatalogue`, `FeatureFlags`, SwiftData models (design doc §5) | Value types plus the `@Model` classes; no logic that needs a store |
 | `NameThePlace/Engine/` | `CourseSession`, `Question`: progression, questions, distractors, scoring, state machine (design doc §8) | No SwiftUI, Canvas or map knowledge — reusable for future "Name the ___" games (design doc §3, §13) |
 | `NameThePlace/DataStores/` | The stores above, plus `PlaceLoader` for the bundled data | No views |
-| `NameThePlace/Rendering/` | `MapView` (Canvas), projection, camera, geometry simplification, themes, visual states (design doc §6, §7) | Read "Rendering performance" first |
+| `NameThePlace/Rendering/` | `MapView` (Canvas), projection, camera, geometry simplification, the Vintage Atlas `MapTheme`, visual states (design doc §6, §7) | Read "Rendering performance" first |
 | `NameThePlace/PresentationViews/` | "Dumb", previewable views: question panel, completion sheet, course-select header and rows, paywall parts, map overlays, Settings view, shared styling, `OlderOSFallbacks` | Take values and closures; never read a store from the environment |
 | `NameThePlace/Screens/` | `GameScreen`, `CourseSelectScreen`, `SettingsScreen`, `FullVersionPaywallScreen`, `FeatureFlagsScreen` | Read stores and compose presentation views |
 | `NameThePlace/Resources/` | Generated GeoJSON and course JSON (`World/`, `Subnational/`, `Basemap/`), `Localizable.xcstrings`, asset catalog, app icons | Generated data comes from `Scripts/python/` (see "Data pipeline") |

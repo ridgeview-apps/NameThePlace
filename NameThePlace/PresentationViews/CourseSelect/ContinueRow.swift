@@ -18,13 +18,7 @@ struct ContinueRow: View {
             } label: {
                 CourseBrowseRow(
                     title: Text(verbatim: courseTitle),
-                    subtitle: Text(
-                        .courseSelectContinueProgress(
-                            questionNumber,
-                            questionCount,
-                            String(localized: playbackMode.progressLabel)
-                        )
-                    ),
+                    subtitle: Text(progress),
                     symbol: "play.circle.fill",
                     showsChevron: false,
                     appliesBackground: false
@@ -35,6 +29,14 @@ struct ContinueRow: View {
             menu
         }
         .courseCardBackground()
+    }
+
+    /// "Question 3 / 46", plus "• Reverse" or "• Shuffle" when the game isn't in order.
+    private var progress: LocalizedStringResource {
+        guard let modeLabel = playbackMode.progressLabel else {
+            return .courseSelectContinueProgressInOrder(questionNumber, questionCount)
+        }
+        return .courseSelectContinueProgress(questionNumber, questionCount, String(localized: modeLabel))
     }
 
     private var menu: some View {
@@ -71,6 +73,20 @@ struct ContinueRow: View {
         questionNumber: 3,
         questionCount: 46,
         playbackMode: .reverseOrder,
+        onContinue: {},
+        onStartOver: { _ in },
+        onDiscard: {}
+    )
+    .padding()
+    .pickerBackground()
+}
+
+#Preview("In order", traits: .sizeThatFitsLayout) {
+    ContinueRow(
+        courseTitle: "Europe Countries",
+        questionNumber: 3,
+        questionCount: 46,
+        playbackMode: .inOrder,
         onContinue: {},
         onStartOver: { _ in },
         onDiscard: {}

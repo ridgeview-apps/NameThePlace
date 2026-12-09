@@ -18,7 +18,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [ ] Decide whether localization (design doc §19) blocks launch. The string catalog covers all UI text, but place names and course titles come from the bundled JSON/GeoJSON and stay English; translating those would need per-language data
 - [x] String catalog: move all user-facing text into `Localizable.xcstrings` (English only for now), so adding a language later only needs translations. Decide between plain literal keys and generated symbol keys (Tube Service uses symbols, e.g. `Text(.tubeServicePlusTitle)`). Done in Chunk 4c with symbol keys; `StringCatalogTests` keeps it that way
 - [ ] ±180° pan gap on the map
-- [ ] Confirm the debug-only palette menu and the 10-tap Feature Flags screen behave as intended in Release
+- [ ] Confirm the 10-tap Feature Flags screen behaves as intended in Release
 - [ ] Zero build warnings (app and tests)
 
 ### In-app purchase
@@ -34,6 +34,8 @@ Everything still to do before the first App Store release. Tick items off as the
 ### Course select
 
 - [x] Continue row menu: "Continue" and "Play in order" both use `play.fill`, so they look the same at a glance. Change one or both icons and/or labels
+- [x] Settings gear on the home screen: use the same glass circle as the map buttons (a material disc before iOS 26)
+- [x] Continue card: drop "In Order" from the progress line ("Question 3 / 46"); only Reverse and Shuffle are named
 
 ### Game polish
 
@@ -41,6 +43,9 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Enlarged label on arrival: after answering, show the place's label and flag at about 2× size, then shrink it to the normal 10pt as the camera flies to the next place (tied to flight progress). On the last answer, shrink it after a 2–3 s pause. Do this after chunk 5 (`GameStore` will own the just-answered place and flight progress)
 - [x] Stronger glow around the question's place: the breathing coastline glow was too subtle to notice
 - [x] Review prompt on the completion sheet: after 3 finished courses since the last ask, on a score of at least 70%, at most once per app version
+- [x] Single map theme: Vintage Atlas only. The Classic theme, the accent override, the Feature Flags Appearance section and the debug palette menu are gone
+- [x] Arrival label: keep the 2× label inside the screen when the place is near an edge (Dublin on the capitals course, Juneau on US state capitals)
+- [x] iPad over-zoom: cap how big a place is framed on screen, so iPad shows the surrounding land instead of filling the screen (e.g. Iceland at the start of Europe Countries). iPhone framing unchanged
 
 ## CI and builds
 

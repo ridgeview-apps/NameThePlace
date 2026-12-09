@@ -94,12 +94,24 @@ import Observation
 
     // MARK: - Framing
 
+    /// The most points a framed place's longest side may span on screen. Fitting a place to
+    /// the viewport makes it as big as the screen allows, so on an iPad Iceland fills the
+    /// screen; this cap shows more of the land around it instead. Set above what any iPhone
+    /// framing reaches in normal play (about 310pt wide, 500pt tall in portrait), so iPhone
+    /// framing is unchanged.
+    static let maxFramedPlaceSize: CGFloat = 540
+
     /// Computes the center coordinate and zoom scale that would frame `bbox` within
-    /// the current viewport, with symmetric padding on all sides.
+    /// the current viewport, with symmetric padding on all sides. `maxPlaceSize`, when set,
+    /// also caps the zoom so the bbox's longest side spans at most that many points.
     ///
     /// Returns the current values unchanged when the viewport or bbox has zero area,
     /// so it is safe to call before `viewportSize` is known.
-    func frameParameters(for bbox: BoundingBox, paddingFraction: Double = 0.15) -> (
+    func frameParameters(
+        for bbox: BoundingBox,
+        paddingFraction: Double = 0.15,
+        maxPlaceSize: CGFloat? = nil
+    ) -> (
         center: Coordinate, zoomScale: Double
     ) {
         let worldRect = MapProjection.worldRect(for: bbox)
@@ -115,10 +127,11 @@ import Observation
             width: viewportSize.width * (1.0 - 2.0 * paddingFraction),
             height: visibleHeight * (1.0 - 2.0 * paddingFraction)
         )
-        let frameScale = max(
-            worldWidthFloor,
-            min(available.width / worldRect.width, available.height / worldRect.height)
-        )
+        var fitScale = min(available.width / worldRect.width, available.height / worldRect.height)
+        if let maxPlaceSize {
+            fitScale = min(fitScale, maxPlaceSize / max(worldRect.width, worldRect.height))
+        }
+        let frameScale = max(worldWidthFloor, fitScale)
 
         // Shift the camera center south so the bbox center projects to the middle of the
         // visible area (not the full viewport). yOffset is in world units: positive = south.
@@ -156,7 +169,8 @@ import Observation
 
         let (endCenter, endZoom) = frameParameters(
             for: arriving,
-            paddingFraction: arrivingPaddingFraction
+            paddingFraction: arrivingPaddingFraction,
+            maxPlaceSize: Self.maxFramedPlaceSize
         )
 
         guard let departing else {
@@ -207,19 +221,25 @@ import Observation
         _frameZoom = endZoom
     }
 
-    /// Smoothly animates the camera to frame `bbox` over `duration` seconds.
+    /// Smoothly animates the camera to frame `bbox` over `duration` seconds. Pass
+    /// `maxPlaceSize` when `bbox` is a place rather than a whole course (see
+    /// `frameParameters`).
     ///
     /// Canvas does not participate in SwiftUI's animation system, so this drives the
     /// transition manually: it interpolates `center` and `zoomScale` at ~60 fps using
     /// a wall-clock easeInOut curve, triggering a re-render on each frame.
-    func animateTo(_ bbox: BoundingBox, paddingFraction: Double = 0.15, duration: Double = 1.0)
-        async
-    {
+    func animateTo(
+        _ bbox: BoundingBox,
+        paddingFraction: Double = 0.15,
+        maxPlaceSize: CGFloat? = nil,
+        duration: Double = 1.0
+    ) async {
         scriptedMoveCount += 1
         defer { scriptedMoveCount -= 1 }
         let (targetCenter, targetZoom) = frameParameters(
             for: bbox,
-            paddingFraction: paddingFraction
+            paddingFraction: paddingFraction,
+            maxPlaceSize: maxPlaceSize
         )
         let startLat = center.latitude
         let startLon = center.longitude
@@ -331,7 +351,11 @@ import Observation
         paddingFraction: Double,
         duration: Double
     ) async {
-        let (targetCenter, targetZoom) = frameParameters(for: bbox, paddingFraction: paddingFraction)
+        let (targetCenter, targetZoom) = frameParameters(
+            for: bbox,
+            paddingFraction: paddingFraction,
+            maxPlaceSize: Self.maxFramedPlaceSize
+        )
         let startLat = center.latitude
         let startLon = center.longitude
         let startLogZoom = log(zoomScale)
