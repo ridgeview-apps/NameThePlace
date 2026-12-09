@@ -34,6 +34,6 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v6
       - name: Install uv # uv installs the Python in Scripts/python/.python-version
-        uses: astral-sh/setup-uv@v10
+        uses: astral-sh/setup-uv@v10.4.2
       - name: Verify generated data
         run: uv run --project Scripts/python python Scripts/python/verify_data.py
