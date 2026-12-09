@@ -254,7 +254,7 @@ Courses are organised by *what the player is asked to name*, in three top-level 
 
 A `CourseCategory` has `id`, `title`, `symbol`, `subtitle`, and `sections[]`; each `CourseSection` has an optional header `title` and `courses[]`. Each course is a `CourseEntry` with `resource` (bundle JSON name), a short list `title` (e.g. "Europe" — the category already says what is being named), `symbol`, and `isPremium`. The catalogue is hardcoded in `CourseCatalogue.swift`; new courses are added there without structural changes to the engine or views.
 
-**Select screen structure (`CourseSelectView`):** the first screen shows `Continue` for the unfinished saved game (if any) plus the three category cards. Selecting a category pushes `CategoryDetailView`, which lists its courses directly under any section headers. Until everything is unlocked, a category card with locked courses shows a lock, and one that mixes free and locked courses names its free courses up front ("Europe free · 7 more"). Individual course rows show a lock icon and "Included in the Full Version" if `entry.isPremium && !purchases.hasFullAccess`.
+**Select screen structure (`CourseSelectScreen`):** the first screen shows `Continue` for the unfinished saved game (if any) plus the three category cards. Selecting a category pushes `CategoryDetailView`, which lists its courses directly under any section headers. Until everything is unlocked, a category card with locked courses shows a lock, and one that mixes free and locked courses names its free courses up front ("Europe free · 7 more"). Individual course rows show a lock icon and "Included in the Full Version" if `entry.isPremium && !purchases.hasFullAccess`.
 
 **Playback modes:** `PlaybackMode` supports in-order, reverse-order, and shuffled playback over the authored route. Course rows default to in-order, and the shared ellipsis menu (`CoursePlaybackMenu`) allows explicitly choosing another mode. Player-editable route order was removed before launch as low-demand; routes are authored with `Scripts/python/reorder-course.py`.
 
@@ -305,7 +305,7 @@ Each UK and Ireland course made its place-type decision explicit before generati
 SwiftData persistence is implemented for course records and unfinished sessions.
 
 **Built:**
-- `CourseRecord`, keyed by course resource name, stores best score and last-played date. `GameStore` updates it when a session finishes; `CourseSelectView` shows the best score on course rows. A home-screen `Play Again` row was removed before launch — the completion screen's Play Again button covers immediate replays.
+- `CourseRecord`, keyed by course resource name, stores best score and last-played date. `GameStore` updates it when a session finishes; `CourseSelectScreen` shows the best score on course rows. A home-screen `Play Again` row was removed before launch — the completion screen's Play Again button covers immediate replays.
 - `SavedCourseSession`, keyed by course resource name, stores unfinished progress: playback mode, resolved play order, current node index, correct IDs, missed IDs, and update date. Leaving a course saves progress; finishing deletes the saved session. Only one unfinished game is kept — saving progress in one course deletes any other course's saved session, so discarding `Continue` leaves nothing behind. `Continue` resumes from the saved play order and node; its menu can also start over in any playback mode.
 
 **Open questions before implementing:**

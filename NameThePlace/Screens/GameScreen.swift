@@ -67,7 +67,7 @@ struct GameScreen: View {
         }
         .onChange(of: featureFlags.flags.isFastPlayEnabled) { game.syncAnimationSpeed() }
         .fullScreenCover(isPresented: $game.isCourseSelectPresented) {
-            CourseSelectView(
+            CourseSelectScreen(
                 allCourses: game.allCourses,
                 onSelect: { game.startCourse($0, playback: $1) },
                 onResume: { game.resume($0) },
