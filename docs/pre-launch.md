@@ -73,6 +73,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] App Privacy nutrition label: "Data Not Collected"
 - [ ] Age rating (incl. the 2025 questions), uploaded via `rating_config.json`
 - [x] Privacy policy URL and support URL (the shared ridgeviewapps.com privacy and support pages)
+- [ ] Accessibility nutrition labels: claim Larger Text and Sufficient Contrast. Not VoiceOver, because naming the highlighted place needs sight of the map
 
 ## Content and metadata
 
@@ -84,9 +85,10 @@ Everything still to do before the first App Store release. Tick items off as the
 
 ## QA
 
-- [ ] VoiceOver audit
-- [ ] Dynamic Type audit
-- [ ] Contrast check on the Vintage Atlas theme
+- [x] VoiceOver audit
+- [ ] VoiceOver run-through on a device: answers announce right/wrong, the HUD reads as one sentence, the map is skipped
+- [x] Dynamic Type audit
+- [x] Contrast check on the Vintage Atlas theme
 - [ ] Full play-through of every course on a device
 - [ ] Purchase, restore and bypass checked on TestFlight
 
