@@ -39,6 +39,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Remove the lat/long grid (graticule) from the map
 - [x] Enlarged label on arrival: after answering, show the place's label and flag at about 2× size, then shrink it to the normal 10pt as the camera flies to the next place (tied to flight progress). On the last answer, shrink it after a 2–3 s pause. Do this after chunk 5 (`GameStore` will own the just-answered place and flight progress)
 - [x] Stronger glow around the question's place: the breathing coastline glow was too subtle to notice
+- [x] Review prompt on the completion sheet: after 3 finished courses since the last ask, on a score of at least 70%, at most once per app version
 
 ## CI and builds
 
