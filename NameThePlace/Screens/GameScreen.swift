@@ -33,6 +33,9 @@ struct GameScreen: View {
                 theme: mapTheme
             )
             .ignoresSafeArea()
+            // The map only shows which place to name, and anything VoiceOver read out about it
+            // would give the answer away, so VoiceOver skips it for the question panel.
+            .accessibilityHidden(true)
 
             if let session = game.session, game.isQuestionPanelVisible,
                 let question = session.currentQuestion

@@ -115,13 +115,15 @@ extension MapTheme {
         contextStroke: Color(red: 0.18, green: 0.33, blue: 0.52, opacity: 0.95),
         correctFill: Color(red: 0.52, green: 0.60, blue: 0.36, opacity: 0.68),
         correctStroke: Color(red: 0.40, green: 0.48, blue: 0.26, opacity: 0.85),
-        correctBadge: Color(red: 0.42, green: 0.50, blue: 0.28),
+        // Dark enough for white HUD digits (4.5:1) and to stand out from the tan land (3:1).
+        correctBadge: Color(red: 0.38, green: 0.46, blue: 0.25),
         missedFill: Color(red: 0.76, green: 0.30, blue: 0.27, opacity: 0.72),
         missedStroke: Color(red: 0.58, green: 0.18, blue: 0.16, opacity: 0.85),
         missedBadge: Color(red: 0.68, green: 0.22, blue: 0.20),
         trail: Color(red: 0.42, green: 0.33, blue: 0.24, opacity: 0.8),
         border: Color(red: 0.34, green: 0.25, blue: 0.17, opacity: 0.9),
-        labelPill: Color(red: 0.28, green: 0.22, blue: 0.16, opacity: 0.60),
+        // Opaque enough for the label text to read at 4.5:1 over plain land or sea.
+        labelPill: Color(red: 0.28, green: 0.22, blue: 0.16, opacity: 0.70),
         labelText: Color(red: 0.98, green: 0.96, blue: 0.90),
         // Same sepia ink as `ink`: the old caramel tint looked muddy on switches and alerts.
         controlTint: atlasInk,

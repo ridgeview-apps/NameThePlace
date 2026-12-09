@@ -6,26 +6,37 @@ struct QuestionPanelView: View {
     let onAnswer: (String) -> Void
 
     @Environment(\.mapTheme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var selectedId: String?
 
     var body: some View {
         VStack(spacing: 16) {
             Text(question.prompt).font(.headline).foregroundStyle(.primary)
+                .accessibilityAddTraits(.isHeader)
 
             Grid(horizontalSpacing: 10, verticalSpacing: 10) {
-                GridRow {
-                    answerButton(for: question.options[0])
-                    answerButton(for: question.options[1])
-                }
-                GridRow {
-                    answerButton(for: question.options[2])
-                    answerButton(for: question.options[3])
+                // One answer per row at accessibility sizes, where two side by side would wrap
+                // every name onto several lines.
+                if isSingleColumn {
+                    ForEach(question.options, id: \.id) { place in
+                        GridRow { answerButton(for: place) }
+                    }
+                } else {
+                    GridRow {
+                        answerButton(for: question.options[0])
+                        answerButton(for: question.options[1])
+                    }
+                    GridRow {
+                        answerButton(for: question.options[2])
+                        answerButton(for: question.options[3])
+                    }
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
         }
-        // Cap the text size so the panel never grows tall enough to bury the map.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        // Cap the text size so the panel never grows tall enough to bury the map, while still
+        // reaching twice the default size.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         .padding(20).background(theme.panelBackground, in: RoundedRectangle(cornerRadius: 20)).shadow(
             color: .black.opacity(0.12),
             radius: 16,
@@ -39,12 +50,31 @@ struct QuestionPanelView: View {
         .onChange(of: question.correctPlace.id) { selectedId = nil }
     }
 
+    private var isSingleColumn: Bool { dynamicTypeSize.isAccessibilitySize }
+
     private func answerButton(for place: Place) -> some View {
-        AnswerButton(name: place.name, state: buttonState(for: place.id)) {
+        AnswerButton(
+            name: place.name,
+            state: buttonState(for: place.id),
+            usesTwoLineMinimumHeight: !isSingleColumn
+        ) {
             guard selectedId == nil else { return }
             selectedId = place.id
             onAnswer(place.id)
+            announceResult(for: place.id)
         }
+    }
+
+    /// Speaks the result, since VoiceOver can't see the ✓/✗ and the panel leaves soon after.
+    /// High priority so the focus moving off the departing panel doesn't cut it short.
+    private func announceResult(for placeId: String) {
+        let text =
+            question.isCorrect(placeId)
+            ? String(localized: .gameQuestionAnnouncementCorrect)
+            : String(localized: .gameQuestionAnnouncementWrong(question.correctPlace.name))
+        var announcement = AttributedString(text)
+        announcement.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(announcement).post()
     }
 
     private var answeredCorrectly: Bool { selectedId == question.correctPlace.id }
@@ -67,6 +97,8 @@ private enum AnswerButtonState: Equatable { case unanswered, correct, wrong, uns
 private struct AnswerButton: View {
     let name: String
     let state: AnswerButtonState
+    /// False in the single-column layout, where rows needn't match a wrapped neighbour.
+    let usesTwoLineMinimumHeight: Bool
     let onTap: () -> Void
 
     @State private var isShaking = false
@@ -79,6 +111,7 @@ private struct AnswerButton: View {
             HStack(spacing: 6) {
                 if let resultSymbol {
                     Image(systemName: resultSymbol)
+                        .accessibilityHidden(true)
                 }
                 Text(name)
             }
@@ -90,11 +123,12 @@ private struct AnswerButton: View {
             .padding(.horizontal, 8)
             // In a Grid cell, .infinity fills only the row's natural max height, not the
             // screen. Background applied after so it fills the full equalised height.
-            .frame(minHeight: minButtonHeight, maxHeight: .infinity)
+            .frame(minHeight: usesTwoLineMinimumHeight ? minButtonHeight : nil, maxHeight: .infinity)
             .background(fillColor, in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(strokeColor, lineWidth: strokeWidth))
         }
         .buttonStyle(.plain)
+        .accessibilityValue(accessibilityResult.map { Text($0) } ?? Text(verbatim: ""))
         // Block taps after answering without `.disabled`, which would grey out the text of
         // the very answers the player needs to read.
         .allowsHitTesting(state == .unanswered)
@@ -144,6 +178,15 @@ private struct AnswerButton: View {
         case .correct: .answerCorrectText
         case .wrong: .answerWrongText
         case .unselected: .secondary
+        }
+    }
+
+    /// Spoken in place of the ✓/✗ symbol.
+    private var accessibilityResult: LocalizedStringResource? {
+        switch state {
+        case .correct: .gameQuestionAccessibilityCorrect
+        case .wrong: .gameQuestionAccessibilityWrong
+        case .unanswered, .unselected: nil
         }
     }
 
