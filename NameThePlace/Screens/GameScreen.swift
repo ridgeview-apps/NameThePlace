@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftData
 import SwiftUI
 
@@ -6,6 +7,7 @@ import SwiftUI
 struct GameScreen: View {
     @Environment(GameStore.self) private var game
     @Environment(FeatureFlagsStore.self) private var featureFlags
+    @Environment(\.requestReview) private var requestReview
     @State private var showQuitConfirmation = false
 
     private var mapTheme: MapTheme {
@@ -85,6 +87,10 @@ struct GameScreen: View {
                     onShuffle: { game.shuffle() },
                     onChooseCourse: { game.chooseCourse() }
                 )
+                .task {
+                    guard data.requestsReview else { return }
+                    await requestReviewAfterAPause()
+                }
             }
         }
         // Tint every control (including the presented course-select and completion screens
@@ -136,6 +142,17 @@ struct GameScreen: View {
             )
             .padding(.trailing, 16)
         #endif
+    }
+
+    // MARK: - Review prompt
+
+    /// Waits so the prompt doesn't cover the score the moment it appears. Closing the sheet
+    /// first cancels the task, so the request isn't recorded and a later finish can ask.
+    private func requestReviewAfterAPause() async {
+        try? await Task.sleep(for: .seconds(1.5))
+        guard !Task.isCancelled else { return }
+        requestReview()
+        game.reviewRequested()
     }
 }
 
