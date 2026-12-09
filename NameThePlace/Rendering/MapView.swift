@@ -702,13 +702,14 @@ struct MapView: View {
             guard visualStates[place.id] == .context else { continue }
             let resolved = context.resolve(
                 Text(place.name)
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                    .font(ContextLabelStyle.font)
                     .foregroundStyle(theme.labelText)
             )
-            let textSize = resolved.measure(in: CGSize(width: 200, height: 40))
-            let hPad: CGFloat = 5
-            let vPad: CGFloat = 2.5
-            let half = CGSize(width: textSize.width / 2 + hPad, height: textSize.height / 2 + vPad)
+            let textSize = resolved.measure(in: ContextLabelStyle.maxTextSize)
+            let half = CGSize(
+                width: textSize.width / 2 + ContextLabelStyle.hPad,
+                height: textSize.height / 2 + ContextLabelStyle.vPad
+            )
             // A context label is anchored on its place's visual center (labelAnchor). Where
             // that lands on the pulsing question pin (e.g. a capital near the country's
             // centre), nudge it vertically clear — so labelAnchor can stay the true centre
@@ -725,7 +726,7 @@ struct MapView: View {
                 height: half.height * 2
             )
             context.fill(
-                Path(roundedRect: pillRect, cornerRadius: 4),
+                Path(roundedRect: pillRect, cornerRadius: ContextLabelStyle.cornerRadius),
                 with: .color(theme.labelPill)
             )
             context.draw(resolved, at: pt, anchor: .center)
@@ -736,7 +737,7 @@ struct MapView: View {
     /// Returns `center` unchanged when the pill is already clear (or there is no pin), so
     /// labels that already sit away from the pin are untouched. `pinClearance` covers the
     /// marker dot plus a small gap (not the faint pulse ring, which may overlap harmlessly).
-    private static func clearingPin(
+    static func clearingPin(
         _ center: CGPoint,
         half: CGSize,
         pin: CGPoint?,
@@ -1055,6 +1056,17 @@ private enum VisitedLabelStyle {
     /// Distance from the pin centre to the near edge of the pill is `pinRadius + gap`.
     static let pinRadius: CGFloat = 8
     static let gap: CGFloat = 2
+}
+
+/// The country or region label in capital games (e.g. "Ireland" while Dublin is asked). Larger
+/// than the 10pt visited labels because the prompt doesn't name the place: this label is the
+/// only place it appears. Wide enough to keep "Democratic Republic of the Congo" on one line.
+enum ContextLabelStyle {
+    static let font = Font.system(size: 14, weight: .medium, design: .rounded)
+    static let maxTextSize = CGSize(width: 300, height: 50)
+    static let hPad: CGFloat = 7
+    static let vPad: CGFloat = 3.5
+    static let cornerRadius: CGFloat = 5.5
 }
 
 /// The just-answered place's label, drawn enlarged beside its pin and shrinking back to the
