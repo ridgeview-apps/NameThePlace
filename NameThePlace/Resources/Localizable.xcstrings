@@ -461,6 +461,42 @@
         }
       }
     },
+    "course.select.accessibility.locked" : {
+      "comment" : "VoiceOver: read on a course or category row that needs the Full Version to play.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locked"
+          }
+        }
+      }
+    },
+    "course.select.accessibility.play.options" : {
+      "comment" : "VoiceOver label for the ⋯ menu on a course row, which starts the course in order, in reverse or shuffled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play options"
+          }
+        }
+      }
+    },
+    "course.select.accessibility.saved.game.options" : {
+      "comment" : "VoiceOver label for the ⋯ menu on the Continue row, which continues, starts over or discards the saved game.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved game options"
+          }
+        }
+      }
+    },
     "course.select.category.free.summary %@ %lld" : {
       "comment" : "Subtitle of a category card that mixes free and locked courses. %1$@ is a list of the free course names (e.g. \"Europe\"); %2$lld is how many locked courses the category also has.",
       "extractionState" : "manual",
@@ -849,6 +885,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start Over"
+          }
+        }
+      }
+    },
+    "game.question.accessibility.correct" : {
+      "comment" : "VoiceOver: read on the right answer's button once the player has answered.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct answer"
+          }
+        }
+      }
+    },
+    "game.question.accessibility.wrong" : {
+      "comment" : "VoiceOver: read on the player's wrong answer's button once they have answered.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrong answer"
+          }
+        }
+      }
+    },
+    "game.question.announcement.correct" : {
+      "comment" : "VoiceOver announcement after the player picks the right answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct"
+          }
+        }
+      }
+    },
+    "game.question.announcement.wrong %@" : {
+      "comment" : "VoiceOver announcement after the player picks a wrong answer: %@ is the right answer's place name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrong. It's %@."
           }
         }
       }

@@ -27,8 +27,10 @@ struct CourseSectionHeader: View {
         Text(title)
             .font(.caption.weight(.semibold))
             .textCase(.uppercase)
-            .foregroundStyle(.white.opacity(0.7))
+            // Bright enough to read at 4.5:1 down at the gradient's lighter teal end.
+            .foregroundStyle(.white.opacity(0.85))
             .padding(.horizontal, 2)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -44,6 +46,7 @@ struct CoursePlaybackMenu: View {
                 .foregroundStyle(.secondary)
                 .padding(16)
         }
+        .accessibilityLabel(Text(.courseSelectAccessibilityPlayOptions))
     }
 }
 

@@ -64,6 +64,7 @@ struct ContinueRow: View {
                 .foregroundStyle(.secondary)
                 .padding(16)
         }
+        .accessibilityLabel(Text(.courseSelectAccessibilitySavedGameOptions))
     }
 }
 
