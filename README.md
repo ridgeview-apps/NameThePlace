@@ -1,85 +1,145 @@
 # Name the Place
 
-Name the Place is an offline-first iOS geography quiz game built with SwiftUI. Players travel along authored routes, answering multiple-choice questions while a custom map camera pans and zooms from place to place.
+Name the Place is an offline-first iOS geography quiz game built with SwiftUI. Each course travels from place to place across a region (e.g. Iceland → Ireland → UK), asking a multiple-choice question at every stop while a custom map camera pans and zooms along the way. Courses cover the countries and capitals of every continent, plus US states, Canadian provinces and territories, and counties and council areas across the UK and Ireland.
 
-The current game focuses on countries, capitals, and selected subnational courses. It uses bundled Natural Earth-derived data and does not fetch map tiles or geography data at runtime.
+All map and place data is bundled with the app. Nothing is fetched at runtime.
 
-## Features
+## Screenshots
 
-- Route-based geography quizzes with smooth camera travel between places
-- Multiple-choice questions for countries, capitals, states, and provinces
-- Custom SwiftUI `Canvas` map renderer with Web Mercator projection
-- Offline bundled GeoJSON resources
-- Course progress, best scores, and saved sessions persisted with SwiftData
-- Playback modes for authored routes: in order, reverse order, and random
-- Premium course support through StoreKit configuration
+Screenshots will be added with the first App Store release.
 
-## Requirements
+## Getting Started
 
-- Xcode 16 or newer
-- iOS 18 simulator or device
-- Swift 6
-- `uv` for Python data-generation and verification scripts
+1. Install the Xcode version in [`.xcode-version`](.xcode-version).
+1. Open `NameThePlace.xcodeproj`, select an iOS simulator and tap "Run".
 
-## Project Structure
+Debug builds use their own bundle ID (`.debug` suffix), so they install alongside the App Store app on a device. The scheme runs with the local StoreKit configuration ([`NameThePlace.storekit`](Config/Storekit/NameThePlace.storekit)), so the Full Version purchase can be tested without App Store Connect.
 
-- `NameThePlace/App/` - app entry point
-- `NameThePlace/Models/` - course, node, place, route, and persistence models
-- `NameThePlace/Engine/` - domain-agnostic game flow, scoring, questions, and route progression
-- `NameThePlace/DataStores/` - bundled data loading and purchase state
-- `NameThePlace/Rendering/` - custom map renderer, projection, camera, and visual states
-- `NameThePlace/PresentationViews/` - reusable gameplay and course-select UI
-- `NameThePlace/Screens/` - top-level SwiftUI screens
-- `NameThePlace/Resources/` - bundled course JSON, GeoJSON, basemap data, and assets
-- `NameThePlaceTests/` - unit tests
-- `Scripts/python/` - deterministic data generators and verification tools
-- `docs/` - design notes and agent-facing project guidance
+To run fastlane locally, install the Ruby version in [`.ruby-version`](.ruby-version), then:
 
-## Build
-
-From the repository root:
-
-```bash
-xcodebuild -scheme NameThePlace -destination 'platform=iOS Simulator,name=iPhone 16' build
+```sh
+bundle install
+bundle exec fastlane unit_tests
 ```
 
-## Test
+The test lane needs no secrets. The signing and App Store Connect lanes run on CI, which holds the keys.
 
-```bash
-xcodebuild -scheme NameThePlace -destination 'platform=iOS Simulator,name=iPhone 16' test
+The data scripts in [`Scripts/python`](Scripts/python) need [uv](https://docs.astral.sh/uv/) (see [Map data](#map-data)).
+
+## Architecture
+
+The app uses the [MV architecture](https://azamsharp.com/2023/02/28/building-large-scale-apps-swiftui.html): there are no view models. State and logic live in data stores, which views read from the SwiftUI environment.
+
+The source is split into folders that mirror the Swift packages of [Tube Service](https://github.com/ridgeview-apps/tube-service), the app this one shares its structure with:
+
+* `Models` - the data types used across the app (e.g. `Place`, `Course`, `CourseCatalogue`) and the SwiftData models for saved progress
+* `Engine` - the game rules: course progression, questions, distractors and scoring. It knows nothing about maps or SwiftUI, so it could drive a future "Name the ___" game in another subject
+* `Rendering` - the map: a SwiftUI `Canvas` renderer with its own Web Mercator projection, camera and level-of-detail geometry. There's no MapKit
+* `DataStores` - the app's state and business logic
+* `PresentationViews` - plain ("dumb") views and reusable components, with no business logic, so they work well in SwiftUI previews
+* `Screens` - the screens, which read the data stores and wire everything together
+* `App` - the app entry point and the store container
+
+Each arrow points from a folder to the folders that use it:
+
+```mermaid
+graph TD
+    Models --> Engine
+    Models --> Rendering
+    Models --> DataStores
+    Models --> PresentationViews
+    Engine --> DataStores
+    Engine --> PresentationViews
+    Rendering --> DataStores
+    Rendering --> PresentationViews
+    Rendering --> Screens
+    DataStores --> Screens
+    PresentationViews --> Screens
+    Screens --> App
+    DataStores --> App
 ```
 
-## Data Pipeline
+These are folders in one target rather than packages, so the compiler doesn't enforce the boundaries. The main point is the same as in Tube Service: `PresentationViews` and `DataStores` never use each other, and `Screens` brings them together.
 
-GeoJSON and course resources are generated outputs. Do not hand-edit bundled generated data files.
+### Data stores
 
-Run the full data drift check after generator or course-data changes:
+`AppDataStore` is created once by the app and owns the other stores:
 
-```bash
-uv run --project Scripts/python python Scripts/python/verify_data.py
-```
+* `PurchaseStore` - the Full Version in-app purchase, restore, and a paywall bypass that only works on TestFlight and Xcode installs
+* `ProgressStore` - best scores and the saved game, using SwiftData
+* `FeatureFlagsStore` - hidden testing flags (e.g. Fast Play), saved in `UserDefaults`
+* `GameStore` - the map data, camera, current course and its state machine. It holds `ReviewPromptStore`, which decides when to ask for an App Store review
 
-For faster iteration:
+`AppDependencies` holds only the values tests need to replace (`UserDefaults`, the product ID and the install environment).
 
-```bash
-uv run --project Scripts/python python Scripts/python/verify_data.py --quick
-```
+### Map data
 
-To regenerate a world region:
+Map and place data comes from [Natural Earth](https://www.naturalearthdata.com) and is turned into bundled GeoJSON by deterministic Python generators in [`Scripts/python`](Scripts/python). The GeoJSON files are generated outputs, so changes go through the generators rather than the files.
 
-```bash
+To regenerate a world region (`europe`, `north-america`, `asia`, `africa`, `south-america` or `oceania`):
+
+```sh
 uv run --project Scripts/python python Scripts/python/generate-country-places.py europe
 ```
 
-Supported regions are `europe`, `north-america`, `asia`, `africa`, `south-america`, and `oceania`.
+Each subnational course and the basemap have their own generator (`generate-us-states.py`, `generate-world-land.py` and so on).
 
-## Development Notes
+See [AGENTS.md](AGENTS.md) for the detailed conventions and [the design doc](docs/name-the-place-design-doc.md) for the reasoning behind them.
 
-- The map is a custom renderer, not MapKit.
-- Keep the engine independent of SwiftUI rendering and map-specific concepts.
-- Avoid Combine; prefer Swift concurrency and `@Observable`.
-- Run `xcrun swift-format format --in-place <file>` on edited Swift files before committing.
-- See `AGENTS.md` and `docs/name-the-place-design-doc.md` before changing renderer behavior or data-generation logic.
+## Tests
+
+### Unit tests
+
+Unit tests (`NameThePlaceTests`) use [Swift Testing](https://developer.apple.com/documentation/testing/) and cover the data stores, the game engine, the camera and projection maths, the course catalogue and the string catalog. Run them from Xcode or with `bundle exec fastlane unit_tests`.
+
+The tests run inside the app, which shows a placeholder instead of the game while they do, so they never start StoreKit or touch saved progress.
+
+### Data checks
+
+`verify_data.py` regenerates every bundled data file and compares it byte for byte with the committed copy. It also checks the course files' formatting and that each country, state or county course and its capitals course follow the same route:
+
+```sh
+uv run --project Scripts/python python Scripts/python/verify_data.py
+```
+
+### UI tests
+
+There are no UI tests yet.
+
+## Config
+
+The app's config uses `.xcconfig` files, which are easier to merge than a `.pbxproj` file:
+
+1. Base (see [`Base.xcconfig`](Config/Base.xcconfig)). This holds the app version and the values every build shares (display name, App Store link, contact email), and the others include it.
+1. Debug (see [`Debug.xcconfig`](Config/Debug.xcconfig)). This is used for previews, tests and running the app from Xcode, and uses automatic code signing.
+1. Release (see [`Release.xcconfig`](Config/Release.xcconfig)). This is used for CI / App Store builds and uses manual code signing (see [fastlane](#fastlane) below).
+1. CI builds add an environment on top of Release: [`CI/Beta.xcconfig`](Config/CI/Beta.xcconfig) for TestFlight betas (with their own bundle ID, icon and in-app purchase product ID) or [`CI/Prod.xcconfig`](Config/CI/Prod.xcconfig) for the App Store.
+
+Values the app reads at runtime are exposed in `Info.plist` and loaded by [`AppConfig`](NameThePlace/App/AppConfig.swift). The Beta and App Store apps are separate App Store Connect apps, so each has its own Full Version product ID.
+
+## fastlane
+
+* [fastlane](https://fastlane.tools) is used to build and distribute the app.
+* fastlane's [`match`](https://docs.fastlane.tools/actions/match/) handles code signing for CI builds.
+* fastlane uses the [App Store Connect API](https://docs.fastlane.tools/app-store-connect-api/), so CI needs no Apple ID password or 2-factor authentication.
+* [`deliver`](https://docs.fastlane.tools/actions/deliver/) uploads the App Store metadata. Screenshots aren't automated yet.
+
+The lanes are listed in [`fastlane/README.md`](fastlane/README.md), which fastlane generates from the [`Fastfile`](fastlane/Fastfile).
+
+## CI and releases
+
+GitHub Actions workflows build, test and release the app. Their comments explain the details.
+
+* [Branch checks](.github/workflows/branch-checks.yml) lints and runs the unit tests on every push to a `feature/**` or `hotfix/**` branch.
+* [Beta](.github/workflows/beta.yml) lints, tests and builds every push to `main` with the Beta config, and uploads it to [TestFlight](https://developer.apple.com/testflight/).
+* [Check Secret](.github/workflows/check-secret.yml) prints a fingerprint of a repository secret, to compare with a local value from [`Scripts/fingerprint-secret.sh`](Scripts/fingerprint-secret.sh).
+
+To release a version:
+
+1. Run [Start release](.github/workflows/start-release.yml) on `main`. It's a dry run unless you untick it. It creates `release/<version>` for the version in `Base.xcconfig`, bumps `main` to the next version, and starts the App Store workflow on the release branch and Beta on `main`.
+1. The [App Store](.github/workflows/app-store.yml) workflow's **Build and upload** job builds with the Prod config, uploads to TestFlight and syncs the App Store metadata.
+1. Approve **Submit for review** to send the build to App Review. It also tags the commit with the version and creates a draft GitHub release.
+1. Once Apple approves the version, approve **Publish** to release it on the App Store. It also publishes the GitHub release and deletes the release branch.
 
 ## Acknowledgements
 
