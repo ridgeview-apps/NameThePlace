@@ -2,11 +2,11 @@
 
 *iOS / SwiftUI geography learning game. Offline-first, zoomable map, route-based learning.*
 
-Last updated: 2026-08-04
+Last updated: 2026-12-09
 
 ## 1. Concept
 
-A geography quiz game that teaches places of the world by "traveling" along pre-planned routes rather than jumping randomly around the map. Starting scope: countries and capitals. Planned expansion: cities, states/provinces, counties. Longer-term: the same engine repurposed for other "Name the ___" games outside geography (e.g. history — kings/queens; science — elements).
+A geography quiz game that teaches places of the world by "traveling" along pre-planned routes rather than jumping randomly around the map. Courses cover countries and capitals, plus states, provinces and counties. Planned expansion: cities. Longer-term: the same engine repurposed for other "Name the ___" games outside geography (e.g. history — kings/queens; science — elements).
 
 Must work fully offline. Country polygons need enough detail that shapes are recognizable (good coastlines), not simplified blobs.
 
@@ -234,9 +234,9 @@ These items were deliberately deferred during the MVP to avoid complexity. They 
 
 **Animation timing / speed tuning.** Transition durations and easing curves have not been calibrated holistically — they were chosen to be "roughly right" during development. A single tuning pass over all durations (zoom-out phase, zoom-in phase, panel slide, feedback pause) should happen once all animations are in their final form. The user noted the zoom speed may be too fast; confirm against feel on a real device.
 
-## 18. Deferred: Flags on Map Labels
+## 18. Flags on Map Labels
 
-The data model is fully ready: `isoAlpha2` is set on all country and capital `Place` entries, and `flagEmoji` computes the Unicode flag from it. What remains is the render-layer work: drawing the flag glyph alongside the pill label text in `drawVisitedLabels` (Canvas). The main consideration is sizing — emoji render at a fixed system size and need to be visually balanced with the 10pt semibold label text. Suggested approach: draw the flag as a separate `Text` resolved image to the left of the pill, vertically centred with the text baseline.
+Built. `isoAlpha2` is set on all country and capital `Place` entries, and `flagEmoji` computes the Unicode flag from it. Visited labels put the flag before the name (e.g. "🇫🇷 France"), drawn in `drawVisitedLabels` (Canvas), and the completion screen's missed-places list does the same. Subnational places have no ISO code, so their labels have no flag.
 
 ## 19. Deferred: Localization
 
@@ -276,15 +276,29 @@ The split has a clear user-facing logic: *world geography at the country level i
 
 **StoreKit entitlement:** the Full Version is a single non-consumable in-app purchase, managed by `PurchaseStore`. Its product IDs predate the name and can't be renamed (`…unlockeverything`; set per build in `Config/*.xcconfig` as `FULL_VERSION_PRODUCT_ID`). `hasFullVersion` is the purchase itself; `hasFullAccess` adds the TestFlight/Xcode paywall bypass, and every lock checks `hasFullAccess`. The price is £2.99, with Apple's localized equivalents. It's called the "Full Version" everywhere: a named tier such as "Name the Place Plus" was rejected because it reads like a subscription. Locked course rows stay browseable and open the Full Version paywall (`FullVersionPaywallView`) when tapped. It has purchase and restore actions, closes itself once the purchase goes through, and reports failed, pending and empty restores in alerts.
 
-## 21. Deferred: Future Course Types
+## 21. Future Course Types
 
-Planned but not yet built. Each requires data pipeline work (GeoJSON + course JSON) more than engine changes — the engine is already generic:
+New course types need data pipeline work (GeoJSON + course JSON) more than engine changes — the engine is already generic.
 
-- **US states** — all 50 states and capitals complete (`us-states`, `us-state-capitals`). Add new states by extending `STATES` in `Scripts/python/generate-us-states.py` and re-running.
-- **Canada provinces** — provinces and capitals complete (`canada-provinces`, `canada-province-capitals`). Add changes through `Scripts/python/generate-canada-provinces.py`.
-- **English counties** — planned first course in a future premium UK pack under `Regions`. Use ceremonial counties for recognizability. Do not label the pack/course "UK Counties" until Scotland/Wales/Northern Ireland content exists. Polygon complexity is higher than US/Canada; may need an additional zoom tier.
+### Shipped subnational courses
+
+All are premium and listed in `CourseCatalogue` (the Regions category, plus Capitals for the US and Canada):
+
+| Course | Places | Generator |
+|---|---|---|
+| US States + US State Capitals (`us-states`, `us-state-capitals`) | 50 states | `generate-us-states.py` |
+| Canadian Provinces & Territories + Canadian Capitals (`canada-provinces`, `canada-province-capitals`) | 13 provinces and territories | `generate-canada-provinces.py` |
+| English Counties (`english-counties`) | 48 ceremonial counties | `generate-uk-counties.py` |
+| Welsh Counties (`welsh-counties`) | 8 preserved counties | `generate-welsh-counties.py` |
+| Scottish Council Areas (`scotland-councils`) | 32 council areas | `generate-scotland-councils.py` |
+| Counties of Ireland (`ireland-counties`) | 32 traditional counties, Republic and Northern Ireland | `generate-ireland-counties.py` |
+
+Each UK and Ireland course made its place-type decision explicit before generating data: ceremonial counties for England (the most recognisable set), the 8 preserved counties for Wales, council areas for Scotland, and the 32 traditional counties for the island of Ireland.
+
+### Still deferred
+
 - **Cities of a country** — "Name the city" where `subtitle` is left nil (no parent country label reveal). Distractors must be filtered by country to avoid cross-country confusion.
-- **Additional UK courses** — Scotland, Wales, and Northern Ireland can be added later once the place definition is explicit (e.g. council areas vs historic counties vs ceremonial/traditional counties).
+- **Regions of other countries** (e.g. Regions of France) — slot into the Regions category, plus Capitals where they have capitals (§20). Decide the place type first, as for the UK and Ireland courses.
 
 ## 22. Persistence
 
