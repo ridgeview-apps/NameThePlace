@@ -8,11 +8,13 @@ struct QuestionPanelView: View {
     @Environment(\.mapTheme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var selectedId: String?
+    @AccessibilityFocusState private var isPromptFocused: Bool
 
     var body: some View {
         VStack(spacing: 16) {
             Text(question.prompt).font(.headline).foregroundStyle(.primary)
                 .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused($isPromptFocused)
 
             Grid(horizontalSpacing: 10, verticalSpacing: 10) {
                 // One answer per row at accessibility sizes, where two side by side would wrap
@@ -48,6 +50,14 @@ struct QuestionPanelView: View {
         )
         .sensoryFeedback(.error, trigger: answeredIncorrectly)
         .onChange(of: question.correctPlace.id) { selectedId = nil }
+        .task(id: question.correctPlace.id) {
+            // VoiceOver's focus falls back to the Quit button when the previous panel leaves,
+            // so bring it to each new question. Waits for the slide-in to finish first, since
+            // VoiceOver can't focus the prompt until it's on screen.
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            isPromptFocused = true
+        }
     }
 
     private var isSingleColumn: Bool { dynamicTypeSize.isAccessibilitySize }
