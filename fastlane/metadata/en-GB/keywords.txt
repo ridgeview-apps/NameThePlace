@@ -1,0 +1,1 @@
+map,world,learn,trivia,atlas,usa,canada,uk,ireland,europe,africa,asia,counties,provinces,offline

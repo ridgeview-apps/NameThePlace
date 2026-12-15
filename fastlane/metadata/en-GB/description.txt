@@ -1,0 +1,12 @@
+Name the Place is a geography quiz that takes you on a journey. Instead of random questions, each course follows a route from neighbour to neighbour across a continent or country, so you learn how the map fits together. At each stop, the map zooms in on a new place. Can you name it?
+
+• Countries of Europe, Asia, Africa, North America, South America and Oceania.
+• Capital cities of every continent, plus US state and Canadian province capitals.
+• US states, Canadian provinces and territories, English, Welsh and Irish counties, and Scottish council areas.
+• Watch your route build up on the map as you go, then pan and zoom around it when you finish.
+• Follow the route in order or in reverse, or shuffle it for a tougher test.
+• Leave mid-course and pick up where you left off.
+• Track your best score for every course.
+• Works fully offline, with no ads and no account.
+
+Free to play: every Countries course, plus Europe's capitals. The Full Version, a one-off in-app purchase, unlocks every course.
