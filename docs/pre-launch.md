@@ -15,7 +15,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Settings screen (gear on the home screen): Contact Us, Rate This App, Restore Purchases, app version and acknowledgements. The hidden Feature Flags screen now opens from 10 taps on the App Version row
 - [x] Add a privacy policy link to Settings once the URL exists (Settings → Privacy Policy, opening the shared ridgeviewapps.com policy)
 - [x] Flags on visited labels (design doc §18): already rendered as "🇫🇷 France" in `drawVisitedLabels`, despite §18 calling it deferred
-- [ ] Decide whether localization (design doc §19) blocks launch. The string catalog covers all UI text, but place names and course titles come from the bundled JSON/GeoJSON and stay English; translating those would need per-language data
+- [x] Decide whether localization (design doc §19) blocks launch. No: English only at launch, because the premium content is mostly for English-speaking markets. The string catalog covers all UI text, but place names and course titles come from the bundled JSON/GeoJSON and stay English; translating those would need per-language data
 - [x] String catalog: move all user-facing text into `Localizable.xcstrings` (English only for now), so adding a language later only needs translations. Decide between plain literal keys and generated symbol keys (Tube Service uses symbols, e.g. `Text(.tubeServicePlusTitle)`). Done in Chunk 4c with symbol keys; `StringCatalogTests` keeps it that way
 - [ ] ±180° pan gap on the map
 - [ ] Confirm the 10-tap Feature Flags screen behaves as intended in Release
