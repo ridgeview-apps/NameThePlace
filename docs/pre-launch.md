@@ -82,6 +82,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Course titles use two patterns: most read "Asia Capitals" / "Africa Countries", but "Countries of Europe", "Countries of South America", "Capitals of Europe" and "Counties of Ireland" read the other way. Pick one (they show side by side in the Continue row and course lists). Went with "Europe Countries" / "Irish Counties"
 - [x] App icon: `Resources/AppIcon.icon` (Icon Composer: ring and land layers on navy). Xcode generates the pre-iOS 26 icons from it, so no fallback set is needed
 - [x] Beta app icon: `Resources/AppIconBeta.icon`, the same navy icon with a red BETA banner layer (as in Tube Service)
+- [ ] Marketing URL: add `fastlane/metadata/en-GB/marketing_url.txt` once the website revamp has a Name the Place page (not a launch blocker)
 
 ## QA
 
