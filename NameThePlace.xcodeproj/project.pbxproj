@@ -90,6 +90,11 @@
 			path = .github;
 			sourceTree = "<group>";
 		};
+		316F952D30C710CB00D2C81E /* metadata */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = metadata;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -161,6 +166,7 @@
 		582A35728BA10524E0424564 /* fastlane */ = {
 			isa = PBXGroup;
 			children = (
+				316F952D30C710CB00D2C81E /* metadata */,
 				75F4B2F9BF35AAB0B39BDD93 /* Appfile */,
 				99FB6F47D2328335ECB470DE /* Deliverfile */,
 				540EBFCB1A64C5878E28C9F6 /* Fastfile */,
