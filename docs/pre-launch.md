@@ -10,7 +10,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Show a "Running unit tests…" placeholder instead of `RootView` when the app hosts unit tests (as Tube Service does), so tests don't start StoreKit or touch the real UserDefaults
 - [x] Screens vs views: every view that reads a store is a `…Screen` in `Screens/` (`CourseSelectScreen`, `FullVersionPaywallScreen`, `FeatureFlagsScreen`), with the course-select rows and paywall parts split out into `PresentationViews/`
 - [x] "Bypass Paywall" feature flag, only honoured on TestFlight / Xcode installs
-- [ ] Decide the minimum iOS version: the app targets 18.6 (with iOS 26 fallbacks), the project and tests 26.5
+- [x] Decide the minimum iOS version: 1.0 shipped targeting iOS 18.6 (with iOS 26 fallbacks); the project and tests stay on 26.5
 - [x] Natural Earth credit in an acknowledgements / about screen (Settings → Acknowledgements)
 - [x] Settings screen (gear on the home screen): Contact Us, Rate This App, Restore Purchases, app version and acknowledgements. The hidden Feature Flags screen now opens from 10 taps on the App Version row
 - [x] Add a privacy policy link to Settings once the URL exists (Settings → Privacy Policy, opening the shared ridgeviewapps.com policy)
@@ -18,7 +18,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Decide whether localization (design doc §19) blocks launch. No: English only at launch, because the premium content is mostly for English-speaking markets. The string catalog covers all UI text, but place names and course titles come from the bundled JSON/GeoJSON and stay English; translating those would need per-language data
 - [x] String catalog: move all user-facing text into `Localizable.xcstrings` (English only for now), so adding a language later only needs translations. Decide between plain literal keys and generated symbol keys (Tube Service uses symbols, e.g. `Text(.tubeServicePlusTitle)`). Done in Chunk 4c with symbol keys; `StringCatalogTests` keeps it that way
 - [ ] ±180° pan gap on the map
-- [ ] Confirm the 10-tap Feature Flags screen behaves as intended in Release
+- [x] Confirm the 10-tap Feature Flags screen behaves as intended in Release (checked with TestFlight build 1.0.0 (5), a Release build)
 - [x] Zero build warnings (app and tests)
 
 ### In-app purchase
@@ -68,7 +68,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Home screen name "Name the Place" for both apps (the Beta icon has a BETA banner to tell them apart)
 - [x] Unlock Everything in-app purchase in both apps, with the product IDs from `Config/*.xcconfig`: `com.ridgeviewapps.nametheplace.appstore.unlockeverything` (main) and `com.ridgeviewapps.nametheplace.unlockeverything` (Beta)
 - [x] Price (£2.99), plus localised display name and description for English (UK) as well as English (US)
-- [ ] Join the App Store Small Business Program
+- [x] Join the App Store Small Business Program
 - [x] StoreKit config: fill in `policyURL`
 - [x] App Privacy nutrition label: "Data Not Collected"
 - [x] Age rating (incl. the 2025 questions) in `fastlane/metadata/rating_config.json`: every answer None or No. `upload_metadata` uploads it
@@ -91,7 +91,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [ ] VoiceOver focus rests on the Quit button during the flight between questions, before moving to the next prompt. Idea to try: give the HUD a higher `accessibilitySortPriority` so focus falls back to the score instead (unverified)
 - [x] Dynamic Type audit
 - [x] Contrast check on the Vintage Atlas theme
-- [ ] Full play-through of every course on a device
+- [x] Full play-through of every course on a device
 - [x] Purchase, restore and bypass checked on TestFlight
 
 ## Before making the repo public
@@ -101,7 +101,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Re-scan history for secrets just before switching (clean on 2026-12-07: no keys, certs or tokens; the author email is already public on Tube Service)
 - [x] CI secrets only via GitHub secrets (never in xcconfigs, workflows or fastlane files); no secrets exposed to workflows triggered by forks or PRs
 - [x] Review AGENTS.md, docs/ and the design doc for anything that shouldn't be public (pricing ideas, internal notes)
-- [ ] App Store Connect review notes and any test account details stay out of the repo
+- [x] App Store Connect review notes and any test account details stay out of the repo (they're kept on App Store Connect only)
 
 ## Docs
 
