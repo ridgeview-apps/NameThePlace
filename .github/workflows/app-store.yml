@@ -15,9 +15,7 @@ env:
   APP_STORE_CONNECT_API_KEY_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY }}
   MATCH_GIT_PRIVATE_KEY: ${{ secrets.MATCH_GIT_PRIVATE_KEY }}
   MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
-  # External TestFlight groups for release builds, one per line. While the
-  # repository variable is unset, builds go to internal testers only
-  DISTRIBUTION_GROUPS: ${{ vars.APP_STORE_DISTRIBUTION_GROUPS }}
+  DISTRIBUTION_GROUPS: 'Beta Testers'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
