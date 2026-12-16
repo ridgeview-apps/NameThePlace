@@ -16,5 +16,5 @@ cd "$REPO_ROOT"
 find NameThePlace NameThePlaceTests NameThePlaceUITests \
     -path "*/.build" -prune -o \
     -name "*.swift" \
-    ! -path "NameThePlaceUITests/SnapshotHelper.swift" \
+    ! -path "NameThePlaceUITests/Support/SnapshotHelper.swift" \
     -print0 | xargs -0 "$SWIFT_FORMAT" lint --configuration "$REPO_ROOT/.swift-format" --parallel

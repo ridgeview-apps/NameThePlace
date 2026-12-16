@@ -61,6 +61,7 @@ struct CourseSelectScreen: View {
                                 categoryRow(category)
                             }
                             .buttonStyle(.plain)
+                            .accessibilityIdentifier("courseSelect.category-\(category.id)")
                         }
                     }
                     .padding(.horizontal, 16)

@@ -184,6 +184,7 @@ struct CourseCompleteView: View {
             Text(.courseCompletePlayAgain)
         }
         .buttonStyle(InkButtonStyle(ink: theme.ink, paper: theme.panelBackground, isFilled: true))
+        .accessibilityIdentifier("courseComplete.playAgain")
     }
 
     private var chooseCourseButton: some View {

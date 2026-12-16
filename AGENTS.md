@@ -151,6 +151,7 @@ The app uses MV with data stores, the same pattern as Tube Service: there are no
 - `GameStore+MapInputs` derives `MapView`'s inputs (visual states, pulse, travel marker, answer feedback, arrival label) from the store, so `MapView` itself stays a plain input-driven view.
 - `AppDependencies` holds only what tests inject: `UserDefaults`, the Full Version product ID and `readInstallEnvironment`. `.live` reads the real values. Don't add anything to it that tests don't need to replace.
 - Unit tests run inside the app. The scheme's `-unit-tests` argument (`ProcessInfo.isRunningUnitTests`) swaps `GameScreen` for a placeholder and uses an in-memory model container, so tests never start StoreKit, load the map or touch saved progress.
+- UI tests (`NameThePlaceUITests`, so far only the App Store screenshots) launch the app with `-ui-test-scenario <name>`. `UITestScenario` (Debug only) seeds one saved game and some best scores into an in-memory container, and gives the launch its own emptied `UserDefaults` with Fast Play and the paywall bypass on, plus an `.xcode` install environment so the bypass applies without StoreKit. Tests find controls by accessibility identifiers (`courseSelect.continue`, `answer-<placeId>`, …); keep the test target's copy of the scenario names in step with the app's.
 
 ### Folders
 
@@ -167,6 +168,7 @@ The app's source folders mirror Tube Service's Swift packages, but they're plain
 | `NameThePlace/Screens/` | `GameScreen`, `CourseSelectScreen`, `SettingsScreen`, `FullVersionPaywallScreen`, `FeatureFlagsScreen` | Read stores and compose presentation views |
 | `NameThePlace/Resources/` | Generated GeoJSON and course JSON (`World/`, `Subnational/`, `Basemap/`), `Localizable.xcstrings`, asset catalog, app icons | Generated data comes from `Scripts/python/` (see "Data pipeline") |
 | `NameThePlaceTests/` | Swift Testing unit tests and `TestFixtures` | — |
+| `NameThePlaceUITests/` | XCUIAutomation UI tests: `ScreenshotTests` (captured by `fastlane screenshots` through the `NameThePlaceUITests` scheme and its Screenshots test plan), page objects and `SnapshotHelper` | Only reached through the UI test scheme; branch checks don't run it |
 | `Config/` | xcconfigs (Base, Debug, Release, `CI/Beta`, `CI/Prod`) and the local StoreKit config | — |
 | `Scripts/`, `fastlane/`, `.github/` | Data generators, lint, release lanes and workflows | Shown in the Xcode `Tooling` group, where `fastlane/` and `Scripts/` files are listed by hand |
 | `docs/` | Design doc and the pre-launch checklist | — |

@@ -25,6 +25,7 @@ struct ContinueRow: View {
                 )
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("courseSelect.continue")
 
             menu
         }
