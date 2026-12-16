@@ -56,7 +56,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] GitHub workflows: branch checks, Beta, App Store, start release, check secret
 - [x] Add the repo to the org-level App Store Connect and match secrets
 - [x] Create the `app-store` GitHub environment with required reviewers (it gates Submit for review and Publish)
-- [ ] "Beta Testers" external TestFlight group in the main app. The App Store workflow sends release builds to the groups in the `APP_STORE_DISTRIBUTION_GROUPS` repository variable, or only to internal testers while it's unset, so 1.0 goes to internal testers. App Store Connect only allows external groups once the app has a build, so after the 1.0 build is on TestFlight: create the group, add that build to it, then set the variable to `Beta Testers` for later releases
+- [x] "Beta Testers" external TestFlight group in the main app. 1.0 went to internal testers only; from 1.1 the App Store workflow sends release builds to "Beta Testers", as in Tube Service
 - [x] First Beta build on TestFlight
 - [ ] Screenshots workflow (needs UI tests), or capture v1 screenshots manually
 - [x] Run `verify_data.py` in branch checks, so generated data that's drifted from its generators can't reach `main` (today it's only run by hand)
