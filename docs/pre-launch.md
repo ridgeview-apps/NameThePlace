@@ -92,7 +92,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Dynamic Type audit
 - [x] Contrast check on the Vintage Atlas theme
 - [ ] Full play-through of every course on a device
-- [ ] Purchase, restore and bypass checked on TestFlight
+- [x] Purchase, restore and bypass checked on TestFlight
 
 ## Before making the repo public
 
