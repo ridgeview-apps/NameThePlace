@@ -8,12 +8,23 @@ struct NameThePlaceApp: App {
     @State private var appData: AppDataStore
 
     init() {
-        let modelContainer = ModelContainer.appContainer(
-            isStoredInMemoryOnly: ProcessInfo.isRunningUnitTests
-        )
+        var dependencies = AppDependencies.live
+        var isStoredInMemoryOnly = ProcessInfo.isRunningUnitTests
+        #if DEBUG
+            let uiTestScenario = UITestScenario.current
+            if let uiTestScenario {
+                dependencies = uiTestScenario.makeDependencies()
+                isStoredInMemoryOnly = true
+            }
+        #endif
+
+        let modelContainer = ModelContainer.appContainer(isStoredInMemoryOnly: isStoredInMemoryOnly)
+        #if DEBUG
+            uiTestScenario?.seed(into: modelContainer.mainContext)
+        #endif
         self.modelContainer = modelContainer
         _appData = State(
-            initialValue: AppDataStore(dependencies: .live, modelContext: modelContainer.mainContext)
+            initialValue: AppDataStore(dependencies: dependencies, modelContext: modelContainer.mainContext)
         )
     }
 

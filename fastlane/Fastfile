@@ -46,6 +46,33 @@ end
 
 
 #######################
+# Screenshots
+#######################
+
+# Generates the App Store screenshots into an absolute output_directory, e.g.
+# output_directory:/tmp/screenshots. device:"iPhone 18 Pro Max" generates just
+# one of the Snapfile's devices. Needs no App Store Connect key
+lane :screenshots do |options|
+  output_directory = options[:output_directory].to_s
+  UI.user_error!("output_directory must be an absolute path, not '#{output_directory}'") unless output_directory.start_with?("/")
+
+  # snapshot copies everything in its cache into the output, and only empties
+  # the cache after a run that passes, so a failed run would leave screenshots
+  # behind for the next run to pass off as its own
+  FileUtils.rm_rf(File.expand_path("~/Library/Caches/tools.fastlane/screenshots"))
+
+  snapshot_options = { output_directory: output_directory }
+  snapshot_options[:devices] = [options[:device]] if options[:device]
+  snapshot(snapshot_options)
+
+  # ScreenshotTests captures 6 per device
+  expected_count = Snapshot.config[:devices].count * 6
+  actual_count = Dir[File.join(output_directory, "*", "*.png")].count
+  UI.user_error!("Expected #{expected_count} screenshots in #{output_directory}, found #{actual_count}") unless actual_count == expected_count
+end
+
+
+#######################
 # Build & distribute
 #######################
 
@@ -141,6 +168,29 @@ end
 #######################
 # App Store submission
 #######################
+
+# Replaces the App Store version's screenshots with the ones in an absolute
+# screenshots_path, e.g. from the screenshots lane. Never uploads metadata or a
+# binary, or submits for review
+lane :upload_screenshots do |options|
+  screenshots_path = options[:screenshots_path].to_s
+  UI.user_error!("screenshots_path must be an absolute path, not '#{screenshots_path}'") unless screenshots_path.start_with?("/")
+
+  app_store_connect_api_key(duration: 1200)
+
+  # Unlike upload_metadata, fail rather than skip: screenshots are uploaded on
+  # purpose, so a silent skip would look like they'd gone up
+  version = app_version_number
+  app = Spaceship::ConnectAPI::App.find(app_store_app_identifier)
+  existing_version = app.get_app_store_versions(filter: { versionString: version }).first
+  editable_version = app.get_edit_app_store_version
+  if existing_version && existing_version.id != editable_version&.id
+    UI.user_error!("#{version} is #{existing_version.app_version_state} on App Store Connect, so its screenshots can't be changed")
+  end
+  UI.user_error!("#{version} is in review, so its screenshots can't be changed") if build_number_in_review
+
+  upload_to_app_store_connect(screenshots_path: screenshots_path)
+end
 
 # If another build of the version is in review, this is a resubmission, so
 # deliver removes that build from review first. If this build is the one in
@@ -251,6 +301,11 @@ private_lane :upload_to_app_store_connect do |options|
 
   submit_for_review = options[:submit_for_review] || false
   metadata_only = options[:metadata_only] || false
+  # Uploading screenshots replaces all of them, and nothing else. Otherwise
+  # they're left alone. Without overwrite, deliver keeps the shots a version
+  # inherited and only logs an error for each new one past the limit of 10
+  screenshots_path = options[:screenshots_path]
+  screenshots_only = !screenshots_path.nil?
 
   deliver(
     app_identifier: app_identifier,
@@ -258,11 +313,15 @@ private_lane :upload_to_app_store_connect do |options|
     app_version: version,
     automatic_release: false,
     submit_for_review: submit_for_review,
+    overwrite_screenshots: screenshots_only,
+    screenshots_path: screenshots_path,
+    # Re-uploads screenshots stuck processing after 10 minutes, not an hour
+    screenshot_processing_timeout: 600,
     # deliver uploads the newest .ipa in the working directory unless told not
     # to, and the build lane leaves one there
-    skip_binary_upload: metadata_only,
-    # Screenshots are uploaded by hand until UI tests can generate them
-    skip_screenshots: true,
+    skip_binary_upload: metadata_only || screenshots_only,
+    skip_screenshots: !screenshots_only,
+    skip_metadata: screenshots_only,
     # deliver only uploads the age rating when given its path
     app_rating_config_path: File.expand_path("metadata/rating_config.json"),
     precheck_include_in_app_purchases: false,

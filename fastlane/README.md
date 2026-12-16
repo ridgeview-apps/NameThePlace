@@ -21,6 +21,14 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 
 
+### screenshots
+
+```sh
+[bundle exec] fastlane screenshots
+```
+
+
+
 ### sync_signing
 
 ```sh
@@ -41,6 +49,14 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 ```sh
 [bundle exec] fastlane distribute
+```
+
+
+
+### upload_screenshots
+
+```sh
+[bundle exec] fastlane upload_screenshots
 ```
 
 

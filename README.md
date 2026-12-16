@@ -22,7 +22,7 @@ bundle install
 bundle exec fastlane unit_tests
 ```
 
-The test lane needs no secrets. The signing and App Store Connect lanes run on CI, which holds the keys.
+The test and screenshot lanes need no secrets (see [`Scripts/screenshots.sh`](Scripts/screenshots.sh)). The signing and App Store Connect lanes run on CI, which holds the keys.
 
 The data scripts in [`Scripts/python`](Scripts/python) need [uv](https://docs.astral.sh/uv/) (see [Map data](#map-data)).
 
@@ -94,6 +94,10 @@ Unit tests (`NameThePlaceTests`) use [Swift Testing](https://developer.apple.com
 
 The tests run inside the app, which shows a placeholder instead of the game while they do, so they never start StoreKit or touch saved progress.
 
+### UI tests
+
+UI tests (`NameThePlaceUITests`) use [XCUIAutomation](https://developer.apple.com/documentation/xcuiautomation) and run through the `NameThePlaceUITests` scheme. So far they only capture the App Store screenshots (`ScreenshotTests`), which `fastlane screenshots` runs. Each launch starts from a seeded saved game (`UITestScenario`, Debug only) in an in-memory store, with its own settings, so it never touches real progress. Generate them locally with [`Scripts/screenshots.sh`](Scripts/screenshots.sh).
+
 ### Data checks
 
 `verify_data.py` regenerates every bundled data file and compares it byte for byte with the committed copy. It also checks the course files' formatting and that each country, state or county course and its capitals course follow the same route:
@@ -122,7 +126,7 @@ Values the app reads at runtime are exposed in `Info.plist` and loaded by [`AppC
 * [fastlane](https://fastlane.tools) is used to build and distribute the app.
 * fastlane's [`match`](https://docs.fastlane.tools/actions/match/) handles code signing for CI builds.
 * fastlane uses the [App Store Connect API](https://docs.fastlane.tools/app-store-connect-api/), so CI needs no Apple ID password or 2-factor authentication.
-* [`deliver`](https://docs.fastlane.tools/actions/deliver/) uploads the App Store metadata. Screenshots aren't automated yet.
+* [`snapshot`](https://docs.fastlane.tools/actions/snapshot/) generates the App Store screenshots, and [`deliver`](https://docs.fastlane.tools/actions/deliver/) uploads them and the App Store metadata.
 
 The lanes are listed in [`fastlane/README.md`](fastlane/README.md), which fastlane generates from the [`Fastfile`](fastlane/Fastfile).
 
@@ -132,6 +136,7 @@ GitHub Actions workflows build, test and release the app. Their comments explain
 
 * [Branch checks](.github/workflows/branch-checks.yml) lints and runs the unit tests on every push to a `feature/**` or `hotfix/**` branch.
 * [Beta](.github/workflows/beta.yml) lints, tests and builds every push to `main` with the Beta config, and uploads it to [TestFlight](https://developer.apple.com/testflight/).
+* [Screenshots](.github/workflows/screenshots.yml) generates the App Store screenshots on each device and, with "upload" ticked, replaces the version's screenshots on App Store Connect after an approval. Run it on the release branch of the version to change.
 * [Check Secret](.github/workflows/check-secret.yml) prints a fingerprint of a repository secret, to compare with a local value from [`Scripts/fingerprint-secret.sh`](Scripts/fingerprint-secret.sh).
 
 To release a version:

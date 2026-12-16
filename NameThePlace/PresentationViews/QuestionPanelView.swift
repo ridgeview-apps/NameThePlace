@@ -73,6 +73,7 @@ struct QuestionPanelView: View {
             onAnswer(place.id)
             announceResult(for: place.id)
         }
+        .accessibilityIdentifier("answer-\(place.id)")
     }
 
     /// Speaks the result, since VoiceOver can't see the ✓/✗ and the panel leaves soon after.

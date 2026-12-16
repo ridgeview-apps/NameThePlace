@@ -1,0 +1,30 @@
+{
+  "configurations" : [
+    {
+      "id" : "8B2E4C71-5D3A-4F96-A0C8-1E7D9B6F2A54",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "language" : "en-GB",
+    "region" : "GB",
+    "testTimeoutsEnabled" : true
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : false,
+      "selectedTests" : [
+        "ScreenshotTests"
+      ],
+      "target" : {
+        "containerPath" : "container:NameThePlace.xcodeproj",
+        "identifier" : "313E111330D2A4DD001BA28C",
+        "name" : "NameThePlaceUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

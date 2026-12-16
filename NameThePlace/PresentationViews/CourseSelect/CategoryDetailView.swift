@@ -70,6 +70,7 @@ struct CategoryDetailView: View {
                 courseRowContent(entry: entry, course: course, record: record, isLocked: false)
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("courseSelect.course-\(entry.resource)")
 
             CoursePlaybackMenu(
                 resource: entry.resource,
