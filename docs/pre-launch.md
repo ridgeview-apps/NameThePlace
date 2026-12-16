@@ -71,7 +71,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Join the App Store Small Business Program
 - [x] StoreKit config: fill in `policyURL`
 - [x] App Privacy nutrition label: "Data Not Collected"
-- [x] Age rating (incl. the 2025 questions) in `fastlane/metadata/rating_config.json`: every answer None or No. `upload_metadata` uploads it
+- [x] Age rating (incl. the 2025 questions, and Shared Location and Dating and Relationships added in fastlane 2.243.0) in `fastlane/metadata/rating_config.json`: every answer None or No. `upload_metadata` uploads it
 - [x] Privacy policy URL and support URL (the shared ridgeviewapps.com privacy and support pages)
 - [ ] Accessibility nutrition labels: Larger Text and Sufficient Contrast are saved for iPhone and iPad. Publish them once 1.0 is live, because App Store Connect only allows that after a release. Not VoiceOver, because naming the highlighted place needs sight of the map
 
