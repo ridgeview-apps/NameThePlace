@@ -58,7 +58,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] Create the `app-store` GitHub environment with required reviewers (it gates Submit for review and Publish)
 - [x] "Beta Testers" external TestFlight group in the main app. 1.0 went to internal testers only; from 1.1 the App Store workflow sends release builds to "Beta Testers", as in Tube Service
 - [x] First Beta build on TestFlight
-- [ ] Screenshots workflow (needs UI tests), or capture v1 screenshots manually
+- [x] Screenshots workflow (needs UI tests), or capture v1 screenshots manually
 - [x] Run `verify_data.py` in branch checks, so generated data that's drifted from its generators can't reach `main` (today it's only run by hand)
 - [x] Match Tube Service's GitHub repo settings (via `gh api`): turn on "Automatically delete head branches" (`delete_branch_on_merge`), and add a "Protect Main" branch ruleset on the default branch that blocks deletion and force pushes (Tube Service's ruleset has no required checks or reviews, so direct pushes to `main` still work)
 
