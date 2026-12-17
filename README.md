@@ -6,7 +6,14 @@ All map and place data is bundled with the app. Nothing is fetched at runtime.
 
 ## Screenshots
 
-Screenshots will be added with the first App Store release.
+<p>
+<img width="200" alt="Europe countries course" src="docs/images/screenshots/01-EuropeCountries.png" />
+<img width="200" alt="US states course" src="docs/images/screenshots/02-USStates.png" />
+<img width="200" alt="Asia capitals course" src="docs/images/screenshots/03-AsiaCapitals.png" />
+<img width="200" alt="Africa countries course complete" src="docs/images/screenshots/04-AfricaCountriesComplete.png" />
+<img width="200" alt="Course select" src="docs/images/screenshots/05-CourseSelect.png" />
+<img width="200" alt="Regions courses" src="docs/images/screenshots/06-Regions.png" />
+</p>
 
 ## Getting Started
 
@@ -105,10 +112,6 @@ UI tests (`NameThePlaceUITests`) use [XCUIAutomation](https://developer.apple.co
 ```sh
 uv run --project Scripts/python python Scripts/python/verify_data.py
 ```
-
-### UI tests
-
-There are no UI tests yet.
 
 ## Config
 
