@@ -73,7 +73,7 @@ Everything still to do before the first App Store release. Tick items off as the
 - [x] App Privacy nutrition label: "Data Not Collected"
 - [x] Age rating (incl. the 2025 questions, and Shared Location and Dating and Relationships added in fastlane 2.243.0) in `fastlane/metadata/rating_config.json`: every answer None or No. `upload_metadata` uploads it
 - [x] Privacy policy URL and support URL (the shared ridgeviewapps.com privacy and support pages)
-- [ ] Accessibility nutrition labels: Larger Text and Sufficient Contrast are saved for iPhone and iPad. Publish them once 1.0 is live, because App Store Connect only allows that after a release. Not VoiceOver, because naming the highlighted place needs sight of the map
+- [x] Accessibility nutrition labels: Larger Text and Sufficient Contrast, published for iPhone and iPad once 1.0 was live (App Store Connect only allows that after a release). Not VoiceOver, because naming the highlighted place needs sight of the map
 
 ## Content and metadata
 
@@ -107,4 +107,4 @@ Everything still to do before the first App Store release. Tick items off as the
 
 - [x] AGENTS.md architecture section updated after the restructure
 - [x] README rewritten to the shared structure (Screenshots, Getting Started, Architecture, Tests, Config, fastlane, CI and releases)
-- [ ] README: add the App Store link and screenshots once the app is live (the Screenshots section is a placeholder)
+- [x] README: add the App Store link and screenshots once the app is live
