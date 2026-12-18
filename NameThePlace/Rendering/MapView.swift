@@ -151,7 +151,8 @@ struct MapView: View {
                 // across the halo, fill, and stroke passes. Rebuilding paths per pass reprojects
                 // every vertex (a log/tan each) redundantly and is a per-frame jitter source.
                 let viewport = visibleViewport(size: size)
-                let backgroundPaths = preparedBackgroundPaths(viewport: viewport)
+                let canonicalSeam = canonicalSeamOffset(viewport: viewport)
+                let backgroundPaths = preparedBackgroundPaths(viewport: viewport, seamOffset: canonicalSeam)
                 let coursePaths = preparedCoursePaths(viewport: viewport, routeProjection: routeProjection)
                 drawOcean(context: context, size: size)
                 drawCoastlineHalo(
@@ -161,7 +162,7 @@ struct MapView: View {
                 )
                 drawBackground(context: context, paths: backgroundPaths)
                 drawPlaces(context: context, prepared: coursePaths)
-                drawLakes(context: context, size: size)
+                drawLakes(context: context, viewport: viewport, seamOffset: canonicalSeam)
                 drawBorder(context: context, routeProjection: routeProjection)
                 drawTrail(context: context, routeProjection: routeProjection)
                 drawVisitedIcons(context: context, routeProjection: routeProjection)
@@ -253,7 +254,7 @@ struct MapView: View {
     /// borders are painted over by the fills above, keeping the halo on true coastlines only.
     private func drawCoastlineHalo(
         context: GraphicsContext,
-        backgroundPaths: [Path],
+        backgroundPaths: [PreparedPath],
         coursePaths: [PreparedPolygon]
     ) {
         // A single wide, translucent, round-joined stroke rather than a blurred layer: the
@@ -261,28 +262,56 @@ struct MapView: View {
         // Drawn under all land fills (world-land context and course countries alike), so only
         // the soft ocean-side edge survives — interior/shared course borders get painted over.
         let stroke = StrokeStyle(lineWidth: theme.haloWidth, lineCap: .round, lineJoin: .round)
-        for path in backgroundPaths {
-            context.stroke(path, with: .color(theme.haloColor), style: stroke)
+        for prepared in backgroundPaths {
+            Self.forEachCopy(at: prepared.offsets, in: context) { copy in
+                copy.stroke(prepared.path, with: .color(theme.haloColor), style: stroke)
+            }
         }
         for prepared in coursePaths {
-            context.stroke(prepared.path, with: .color(theme.haloColor), style: stroke)
+            Self.forEachCopy(at: prepared.offsets, in: context) { copy in
+                copy.stroke(prepared.path, with: .color(theme.haloColor), style: stroke)
+            }
         }
+    }
+
+    /// A world-land polygon's projected path and the horizontal offsets it is drawn at.
+    private struct PreparedPath {
+        let path: Path
+        let offsets: [CGFloat]
     }
 
     /// A course polygon's projected path paired with the visual state that colours it,
     /// prepared once per frame so the halo and fill/stroke passes can share the geometry.
     private struct PreparedPolygon {
         let path: Path
+        let offsets: [CGFloat]
         let state: PlaceVisualState
     }
 
+    /// Draws a path built once at its own world copy again at each offset, so the copy past
+    /// ±180° reuses it: translate (not `Path.offsetBy` or reprojection), which copies nothing.
+    private static func forEachCopy(
+        at offsets: [CGFloat],
+        in context: GraphicsContext,
+        draw: (GraphicsContext) -> Void
+    ) {
+        for offset in offsets {
+            var copy = context
+            if offset != 0 {
+                copy.translateBy(x: offset, y: 0)
+            }
+            draw(copy)
+        }
+    }
+
     /// Projected paths for every on-screen world-land polygon, built once per frame.
-    private func preparedBackgroundPaths(viewport: CGRect) -> [Path] {
-        var paths: [Path] = []
+    private func preparedBackgroundPaths(viewport: CGRect, seamOffset: CGFloat?) -> [PreparedPath] {
+        var paths: [PreparedPath] = []
         for place in backgroundPlaces {
-            guard isVisible(place.bbox, in: viewport) else { continue }
+            let offsets = copyOffsets(of: place.bbox, viewport: viewport, seamOffset: seamOffset, project: camera.project)
+            guard !offsets.isEmpty else { continue }
             for polygon in place.geometry.polygons(forZoomScale: camera.zoomScale) {
-                paths.append(makePath(for: polygon, useNearestCopy: false))
+                paths.append(PreparedPath(path: makePath(for: polygon, useNearestCopy: false), offsets: offsets))
             }
         }
         return paths
@@ -294,9 +323,13 @@ struct MapView: View {
         viewport: CGRect,
         routeProjection: RouteProjectionContext?
     ) -> [PreparedPolygon] {
+        let seamOffset = courseSeamOffset(viewport: viewport, routeProjection: routeProjection)
         var prepared: [PreparedPolygon] = []
         for place in places {
-            guard isVisible(place.bbox, in: viewport) else { continue }
+            let offsets = copyOffsets(of: place.bbox, viewport: viewport, seamOffset: seamOffset) {
+                projectRouteCopy($0, routeProjection: routeProjection)
+            }
+            guard !offsets.isEmpty else { continue }
             let state = visualStates[place.id] ?? .neutral
             for polygon in place.geometry.polygons(forZoomScale: camera.zoomScale) {
                 let path = makePath(
@@ -304,28 +337,30 @@ struct MapView: View {
                     useNearestCopy: true,
                     routeProjection: routeProjection
                 )
-                prepared.append(PreparedPolygon(path: path, state: state))
+                prepared.append(PreparedPolygon(path: path, offsets: offsets, state: state))
             }
         }
         return prepared
     }
 
-    private func drawBackground(context: GraphicsContext, paths: [Path]) {
-        for path in paths {
-            context.fill(
-                path,
-                with: .color(theme.backgroundFill),
-                style: FillStyle(eoFill: true)
-            )
-            context.stroke(
-                path,
-                with: .color(theme.backgroundStroke),
-                style: StrokeStyle(lineWidth: 0.3)
-            )
+    private func drawBackground(context: GraphicsContext, paths: [PreparedPath]) {
+        for prepared in paths {
+            Self.forEachCopy(at: prepared.offsets, in: context) { copy in
+                copy.fill(
+                    prepared.path,
+                    with: .color(theme.backgroundFill),
+                    style: FillStyle(eoFill: true)
+                )
+                copy.stroke(
+                    prepared.path,
+                    with: .color(theme.backgroundStroke),
+                    style: StrokeStyle(lineWidth: 0.3)
+                )
+            }
         }
     }
 
-    private func drawLakes(context: GraphicsContext, size: CGSize) {
+    private func drawLakes(context: GraphicsContext, viewport: CGRect, seamOffset: CGFloat?) {
         // Filled in ocean colour on top of land and course fills so lakes punch
         // through as water, including where they straddle course borders.
         //
@@ -333,36 +368,66 @@ struct MapView: View {
         // re-renders as the camera moves), so off-screen lakes are culled by
         // their bounding box before any path is built — during a hop only a
         // handful are on screen.
-        let viewport = visibleViewport(size: size)
         for lake in lakePlaces {
-            guard isVisible(lake.bbox, in: viewport) else { continue }
+            let offsets = copyOffsets(of: lake.bbox, viewport: viewport, seamOffset: seamOffset, project: camera.project)
+            guard !offsets.isEmpty else { continue }
             for polygon in lake.geometry.polygons(forZoomScale: camera.zoomScale) {
                 let path = makePath(for: polygon, useNearestCopy: false)
-                context.fill(path, with: .color(theme.lake), style: FillStyle(eoFill: true))
+                Self.forEachCopy(at: offsets, in: context) { copy in
+                    copy.fill(path, with: .color(theme.lake), style: FillStyle(eoFill: true))
+                }
             }
         }
     }
 
-    /// Whether a place with this bounding box may be visible in `viewport`, used to
-    /// cull off-screen polygons before their paths are built each frame.
-    private func isVisible(_ bbox: BoundingBox, in viewport: CGRect) -> Bool {
+    /// The extra world copy world-land and lakes need when the viewport passes ±180°.
+    private func canonicalSeamOffset(viewport: CGRect) -> CGFloat? {
+        WorldCopies.seamOffset(
+            copyMinX: camera.projectUnwrapped(Coordinate(latitude: 0, longitude: -180)).x,
+            copyMaxX: camera.projectUnwrapped(Coordinate(latitude: 0, longitude: 180)).x,
+            viewport: viewport,
+            worldWidth: camera.zoomScale
+        )
+    }
+
+    /// The extra world copy course places need when the viewport passes the edge of the route
+    /// copy, half a world from the route's centre. Without a route, course places follow the
+    /// camera, so they never need one.
+    private func courseSeamOffset(viewport: CGRect, routeProjection: RouteProjectionContext?) -> CGFloat? {
+        guard let routeProjection else { return nil }
+        let middle = routeProjection.reference + routeProjection.shift
+        return WorldCopies.seamOffset(
+            copyMinX: camera.projectUnwrapped(Coordinate(latitude: 0, longitude: middle - 180)).x,
+            copyMaxX: camera.projectUnwrapped(Coordinate(latitude: 0, longitude: middle + 180)).x,
+            viewport: viewport,
+            worldWidth: camera.zoomScale
+        )
+    }
+
+    /// The horizontal offsets to draw a place at, or none when it's off screen, used to cull
+    /// polygons before their paths are built each frame. `project` must be the projection
+    /// its paths are built with.
+    private func copyOffsets(
+        of bbox: BoundingBox,
+        viewport: CGRect,
+        seamOffset: CGFloat?,
+        project: (Coordinate) -> CGPoint
+    ) -> [CGFloat] {
         // Boxes that span the antimeridian can't be reduced to one screen rect, so
         // never cull them — always draw. Two forms occur: the flagged case
         // (maxLongitude < minLongitude, e.g. Fiji) and the unflagged case where naive
         // min/max longitudes wrap the box almost all the way round the globe (Alaska's
         // Aleutians give a ~359°-wide box that is NOT flagged as crossing). A span over
         // 180° catches both, and any genuine >180° landmass is safe to always draw.
-        if bbox.crossesAntimeridian || bbox.longitudeSpan > 180 { return true }
-        return projectedBounds(of: bbox).intersects(viewport)
+        let spansAntimeridian = bbox.crossesAntimeridian || bbox.longitudeSpan > 180
+        return WorldCopies.offsets(
+            for: spansAntimeridian ? nil : projectedBounds(of: bbox, project: project),
+            viewport: viewport,
+            seamOffset: seamOffset
+        )
     }
 
-    /// Screen-space bounding rect of a geographic bounding box, using the nearest
-    /// wrapped longitude copy so boxes near the antimeridian aren't mis-culled.
-    ///
-    /// `projectNearestCopy` returns the closest wrapped copy of the box to the camera
-    /// centre, so if any drawn copy of a polygon lands on screen this bound does too —
-    /// the cull is conservative and never drops a polygon that would be visible.
-    private func projectedBounds(of bbox: BoundingBox) -> CGRect {
+    private func projectedBounds(of bbox: BoundingBox, project: (Coordinate) -> CGPoint) -> CGRect {
         let corners = [
             Coordinate(latitude: bbox.minLatitude, longitude: bbox.minLongitude),
             Coordinate(latitude: bbox.minLatitude, longitude: bbox.maxLongitude),
@@ -374,7 +439,7 @@ struct MapView: View {
         var maxX = -CGFloat.greatestFiniteMagnitude
         var maxY = -CGFloat.greatestFiniteMagnitude
         for corner in corners {
-            let point = camera.projectNearestCopy(corner)
+            let point = project(corner)
             minX = min(minX, point.x)
             minY = min(minY, point.y)
             maxX = max(maxX, point.x)
@@ -391,16 +456,18 @@ struct MapView: View {
 
     private func drawPlaces(context: GraphicsContext, prepared: [PreparedPolygon]) {
         for polygon in prepared {
-            context.fill(
-                polygon.path,
-                with: .color(theme.fill(for: polygon.state)),
-                style: FillStyle(eoFill: true)
-            )
-            context.stroke(
-                polygon.path,
-                with: .color(theme.stroke(for: polygon.state)),
-                style: StrokeStyle(lineWidth: theme.strokeWidth(for: polygon.state))
-            )
+            Self.forEachCopy(at: polygon.offsets, in: context) { copy in
+                copy.fill(
+                    polygon.path,
+                    with: .color(theme.fill(for: polygon.state)),
+                    style: FillStyle(eoFill: true)
+                )
+                copy.stroke(
+                    polygon.path,
+                    with: .color(theme.stroke(for: polygon.state)),
+                    style: StrokeStyle(lineWidth: theme.strokeWidth(for: polygon.state))
+                )
+            }
         }
     }
 
@@ -1225,4 +1292,24 @@ private struct ArrivalLabelMarker: View {
 private struct RouteProjectionContext {
     let reference: Double
     let shift: Double
+}
+
+/// Chooses which copies of the world to draw. A layer's paths are built in one copy, and the
+/// viewport is always narrower than a world, so at most one more copy is ever on screen.
+enum WorldCopies {
+    /// The offset of the extra copy the viewport needs past the edge of a layer's copy
+    /// (`copyMinX...copyMaxX` on screen), or nil when the viewport stays inside it.
+    static func seamOffset(copyMinX: CGFloat, copyMaxX: CGFloat, viewport: CGRect, worldWidth: CGFloat) -> CGFloat? {
+        if viewport.minX < copyMinX { return -worldWidth }
+        if viewport.maxX > copyMaxX { return worldWidth }
+        return nil
+    }
+
+    /// The offsets at which a place with screen bounds `rect` is on screen. A nil `rect` (a
+    /// place spanning the antimeridian) is never culled.
+    static func offsets(for rect: CGRect?, viewport: CGRect, seamOffset: CGFloat?) -> [CGFloat] {
+        let candidates: [CGFloat] = seamOffset.map { [0, $0] } ?? [0]
+        guard let rect else { return candidates }
+        return candidates.filter { rect.offsetBy(dx: $0, dy: 0).intersects(viewport) }
+    }
 }
