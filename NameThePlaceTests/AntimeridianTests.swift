@@ -146,4 +146,38 @@ struct AntimeridianTests {
         #expect(tightened.maxLongitude == 80)
     }
 
+    private let viewport = CGRect(x: 0, y: 0, width: 400, height: 800)
+
+    @Test(arguments: [
+        (copyMinX: CGFloat(-200), copyMaxX: CGFloat(300), expected: CGFloat?(500)),
+        (copyMinX: CGFloat(100), copyMaxX: CGFloat(600), expected: CGFloat?(-500)),
+        (copyMinX: CGFloat(-50), copyMaxX: CGFloat(450), expected: CGFloat?.none)
+    ])
+    func seamOffsetAddsTheCopyPastTheEdgeOnScreen(copyMinX: CGFloat, copyMaxX: CGFloat, expected: CGFloat?) {
+        let offset = WorldCopies.seamOffset(
+            copyMinX: copyMinX,
+            copyMaxX: copyMaxX,
+            viewport: viewport,
+            worldWidth: 500
+        )
+
+        #expect(offset == expected)
+    }
+
+    @Test func placeIsDrawnOnlyAtTheCopiesOnScreen() {
+        let nearRightEdge = CGRect(x: 350, y: 100, width: 100, height: 100)
+        let pastLeftEdge = CGRect(x: -450, y: 100, width: 100, height: 100)
+        let offScreen = CGRect(x: 1_000, y: 100, width: 100, height: 100)
+
+        #expect(WorldCopies.offsets(for: nearRightEdge, viewport: viewport, seamOffset: 500) == [0])
+        #expect(WorldCopies.offsets(for: pastLeftEdge, viewport: viewport, seamOffset: 500) == [500])
+        #expect(WorldCopies.offsets(for: pastLeftEdge, viewport: viewport, seamOffset: nil).isEmpty)
+        #expect(WorldCopies.offsets(for: offScreen, viewport: viewport, seamOffset: -500).isEmpty)
+    }
+
+    @Test func antimeridianPlaceIsNeverCulled() {
+        #expect(WorldCopies.offsets(for: nil, viewport: viewport, seamOffset: nil) == [0])
+        #expect(WorldCopies.offsets(for: nil, viewport: viewport, seamOffset: -500) == [0, -500])
+    }
+
 }
