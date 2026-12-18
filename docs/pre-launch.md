@@ -88,7 +88,7 @@ Everything still to do before the first App Store release. Tick items off as the
 
 - [x] VoiceOver audit
 - [x] VoiceOver run-through on a device: answers announce right/wrong, the HUD reads as one sentence, the map is skipped
-- [ ] VoiceOver focus rests on the Quit button during the flight between questions, before moving to the next prompt. Idea to try: give the HUD a higher `accessibilitySortPriority` so focus falls back to the score instead (unverified)
+- [x] VoiceOver focus rests on the Quit button during the flight between questions, before moving to the next prompt. Fixed by keeping the answered panel up through the flight when VoiceOver is on, and speaking the result as the chosen answer's value ("France, Wrong. It's Spain.") instead of a separate announcement, which VoiceOver followed by reading the answer again
 - [x] Dynamic Type audit
 - [x] Contrast check on the Vintage Atlas theme
 - [x] Full play-through of every course on a device

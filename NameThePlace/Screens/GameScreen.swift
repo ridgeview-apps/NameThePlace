@@ -8,6 +8,7 @@ struct GameScreen: View {
     @Environment(GameStore.self) private var game
     @Environment(FeatureFlagsStore.self) private var featureFlags
     @Environment(\.requestReview) private var requestReview
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverEnabled
     @State private var showQuitConfirmation = false
 
     private let mapTheme = MapTheme.atlas
@@ -37,7 +38,7 @@ struct GameScreen: View {
             // would give the answer away, so VoiceOver skips it for the question panel.
             .accessibilityHidden(true)
 
-            if let session = game.session, game.isQuestionPanelVisible,
+            if let session = game.session, showsQuestionPanel,
                 let question = session.currentQuestion
             {
                 QuestionPanelView(question: question) { placeId in session.submitAnswer(placeId) }
@@ -85,6 +86,13 @@ struct GameScreen: View {
         // and alerts) to match the map theme, so no system blue leaks in.
         .tint(mapTheme.controlTint)
         .environment(\.mapTheme, mapTheme)
+    }
+
+    /// With VoiceOver on, the answered panel stays up through the flight. Removing it sends
+    /// VoiceOver's focus to the Quit button, which VoiceOver reads out mid-flight.
+    private var showsQuestionPanel: Bool {
+        if game.isQuestionPanelVisible { return true }
+        return isVoiceOverEnabled && game.session?.state == .framingNode
     }
 
     // MARK: - Overlays

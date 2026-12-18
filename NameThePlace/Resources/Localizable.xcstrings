@@ -889,32 +889,8 @@
         }
       }
     },
-    "game.question.accessibility.correct" : {
-      "comment" : "VoiceOver: read on the right answer's button once the player has answered.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Correct answer"
-          }
-        }
-      }
-    },
-    "game.question.accessibility.wrong" : {
-      "comment" : "VoiceOver: read on the player's wrong answer's button once they have answered.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wrong answer"
-          }
-        }
-      }
-    },
-    "game.question.announcement.correct" : {
-      "comment" : "VoiceOver announcement after the player picks the right answer.",
+    "game.question.result.correct" : {
+      "comment" : "VoiceOver: read on the player's chosen answer when it's right.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -925,8 +901,8 @@
         }
       }
     },
-    "game.question.announcement.wrong %@" : {
-      "comment" : "VoiceOver announcement after the player picks a wrong answer: %@ is the right answer's place name.",
+    "game.question.result.wrong %@" : {
+      "comment" : "VoiceOver: read on the player's chosen answer when it's wrong: %@ is the right answer's place name.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

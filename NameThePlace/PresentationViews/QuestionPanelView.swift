@@ -51,9 +51,9 @@ struct QuestionPanelView: View {
         .sensoryFeedback(.error, trigger: answeredIncorrectly)
         .onChange(of: question.correctPlace.id) { selectedId = nil }
         .task(id: question.correctPlace.id) {
-            // VoiceOver's focus falls back to the Quit button when the previous panel leaves,
-            // so bring it to each new question. Waits for the slide-in to finish first, since
-            // VoiceOver can't focus the prompt until it's on screen.
+            // VoiceOver's focus stays on the previous answer, so bring it to each new question.
+            // Waits for any slide-in to finish first, since VoiceOver can't focus the prompt
+            // until it's on screen.
             try? await Task.sleep(for: .milliseconds(400))
             guard !Task.isCancelled else { return }
             isPromptFocused = true
@@ -66,26 +66,22 @@ struct QuestionPanelView: View {
         AnswerButton(
             name: place.name,
             state: buttonState(for: place.id),
-            usesTwoLineMinimumHeight: !isSingleColumn
+            usesTwoLineMinimumHeight: !isSingleColumn,
+            accessibilityResult: accessibilityResult(for: place.id)
         ) {
             guard selectedId == nil else { return }
             selectedId = place.id
             onAnswer(place.id)
-            announceResult(for: place.id)
         }
         .accessibilityIdentifier("answer-\(place.id)")
     }
 
-    /// Speaks the result, since VoiceOver can't see the ✓/✗ and the panel leaves soon after.
-    /// High priority so the focus moving off the departing panel doesn't cut it short.
-    private func announceResult(for placeId: String) {
-        let text =
-            question.isCorrect(placeId)
-            ? String(localized: .gameQuestionAnnouncementCorrect)
-            : String(localized: .gameQuestionAnnouncementWrong(question.correctPlace.name))
-        var announcement = AttributedString(text)
-        announcement.accessibilitySpeechAnnouncementPriority = .high
-        AccessibilityNotification.Announcement(announcement).post()
+    // A value (not an announcement): VoiceOver re-reads the tapped answer after an announcement.
+    private func accessibilityResult(for placeId: String) -> Text? {
+        guard placeId == selectedId else { return nil }
+        return question.isCorrect(placeId)
+            ? Text(.gameQuestionResultCorrect)
+            : Text(.gameQuestionResultWrong(question.correctPlace.name))
     }
 
     private var answeredCorrectly: Bool { selectedId == question.correctPlace.id }
@@ -110,6 +106,7 @@ private struct AnswerButton: View {
     let state: AnswerButtonState
     /// False in the single-column layout, where rows needn't match a wrapped neighbour.
     let usesTwoLineMinimumHeight: Bool
+    let accessibilityResult: Text?
     let onTap: () -> Void
 
     @State private var isShaking = false
@@ -119,11 +116,13 @@ private struct AnswerButton: View {
 
     var body: some View {
         Button(action: onTap) {
-            HStack(spacing: 6) {
-                if let resultSymbol {
-                    Image(systemName: resultSymbol)
-                        .accessibilityHidden(true)
-                }
+            // Always present (not inserted): inserting the symbol replaces the button's VoiceOver
+            // element, and VoiceOver reads the answer's name again.
+            HStack(spacing: resultSymbol == nil ? 0 : 6) {
+                Image(systemName: resultSymbol ?? "checkmark.circle.fill")
+                    .frame(width: resultSymbol == nil ? 0 : nil)
+                    .opacity(resultSymbol == nil ? 0 : 1)
+                    .accessibilityHidden(true)
                 Text(name)
             }
             .font(.callout.weight(state == .correct || state == .wrong ? .semibold : .medium))
@@ -139,7 +138,7 @@ private struct AnswerButton: View {
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(strokeColor, lineWidth: strokeWidth))
         }
         .buttonStyle(.plain)
-        .accessibilityValue(accessibilityResult.map { Text($0) } ?? Text(verbatim: ""))
+        .accessibilityValue(accessibilityResult ?? Text(verbatim: ""))
         // Block taps after answering without `.disabled`, which would grey out the text of
         // the very answers the player needs to read.
         .allowsHitTesting(state == .unanswered)
@@ -189,15 +188,6 @@ private struct AnswerButton: View {
         case .correct: .answerCorrectText
         case .wrong: .answerWrongText
         case .unselected: .secondary
-        }
-    }
-
-    /// Spoken in place of the ✓/✗ symbol.
-    private var accessibilityResult: LocalizedStringResource? {
-        switch state {
-        case .correct: .gameQuestionAccessibilityCorrect
-        case .wrong: .gameQuestionAccessibilityWrong
-        case .unanswered, .unselected: nil
         }
     }
 
