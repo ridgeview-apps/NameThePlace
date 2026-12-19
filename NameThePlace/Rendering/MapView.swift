@@ -113,7 +113,7 @@ struct MapView: View {
     let places: [Place]
     let visualStates: [String: PlaceVisualState]
     /// Ordered centroids from the first visited node to the current one, used to draw the route trail.
-    let trailCentroids: [Coordinate]
+    let trailCoordinates: [Coordinate]
     /// World-scale context layer rendered under course countries for geographic orientation.
     let backgroundPlaces: [Place]
     /// Inland-water polygons drawn over land and course fills so lakes read as water.
@@ -206,7 +206,7 @@ struct MapView: View {
             }.overlay {
                 TravelPlane(
                     camera: camera,
-                    trailCentroids: trailCentroids,
+                    trailCoordinates: trailCoordinates,
                     progress: camera.travelPlaneProgress,
                     routeProjection: routeProjection,
                     marker: travelMarker
@@ -214,7 +214,7 @@ struct MapView: View {
                 .allowsHitTesting(false)
             }.overlay {
                 // Hidden while an answer is being shown so the animated tick badge owns the spot.
-                if let centroid = trailCentroids.last, answerFeedback == nil {
+                if let centroid = trailCoordinates.last, answerFeedback == nil {
                     CurrentPlaceMarker(
                         camera: camera,
                         centroid: centroid,
@@ -557,9 +557,9 @@ struct MapView: View {
     }
 
     private func unwrappedRouteLongitudes() -> [Double] {
-        guard let first = trailCentroids.first else { return [] }
+        guard let first = trailCoordinates.first else { return [] }
         var longitudes = [first.longitude]
-        for coordinate in trailCentroids.dropFirst() {
+        for coordinate in trailCoordinates.dropFirst() {
             var longitude = coordinate.longitude
             let previous = longitudes[longitudes.count - 1]
             while longitude - previous > 180 {
@@ -594,14 +594,14 @@ struct MapView: View {
     }
 
     private func drawTrail(context: GraphicsContext, routeProjection: RouteProjectionContext?) {
-        guard trailCentroids.count >= 2 else { return }
+        guard trailCoordinates.count >= 2 else { return }
         var path = Path()
         let steps = 20
-        let lastSegmentStart = trailCentroids.count - 2
+        let lastSegmentStart = trailCoordinates.count - 2
 
-        for i in 0..<(trailCentroids.count - 1) {
-            let from = trailCentroids[i]
-            let rawTo = trailCentroids[i + 1]
+        for i in 0..<(trailCoordinates.count - 1) {
+            let from = trailCoordinates[i]
+            let rawTo = trailCoordinates[i + 1]
             // Reveal the last segment progressively; all prior segments are fully drawn.
             let progress = i == lastSegmentStart ? camera.trailRevealProgress : 1.0
             guard progress > 0 else { continue }
@@ -859,15 +859,15 @@ struct MapView: View {
 /// Fades and scales in after departure, then shrinks as it reaches the destination marker.
 private struct TravelPlane: View {
     let camera: CameraState
-    let trailCentroids: [Coordinate]
+    let trailCoordinates: [Coordinate]
     let progress: Double?
     let routeProjection: RouteProjectionContext?
     let marker: TravelMarkerStyle
 
     var body: some View {
-        if let progress, trailCentroids.count >= 2, progress >= 0, progress <= 1.0 {
-            let from = trailCentroids[trailCentroids.count - 2]
-            let to = trailCentroids[trailCentroids.count - 1]
+        if let progress, trailCoordinates.count >= 2, progress >= 0, progress <= 1.0 {
+            let from = trailCoordinates[trailCoordinates.count - 2]
+            let to = trailCoordinates[trailCoordinates.count - 1]
             let planeCoord = interpolatedCoordinate(from: from, to: to, progress: progress)
             let planePoint = projectRouteCopy(planeCoord)
             let angle = travelAngle(from: from, to: to, progress: progress)

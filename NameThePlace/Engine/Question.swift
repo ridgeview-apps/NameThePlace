@@ -1,10 +1,9 @@
 import Foundation
 
-/// A single MCQ question generated for a course node.
 struct Question: Sendable {
     let node: Node
     let correctPlace: Place
-    /// Four answer options in shuffled order; the correct place is one of them.
+    /// Up to four, shuffled, always including `correctPlace`.
     let options: [Place]
 
     var prompt: LocalizedStringResource {

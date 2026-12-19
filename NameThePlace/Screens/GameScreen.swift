@@ -21,7 +21,7 @@ struct GameScreen: View {
             MapView(
                 places: game.mapPlaces,
                 visualStates: game.visualStates,
-                trailCentroids: game.session?.trailCentroids ?? [],
+                trailCoordinates: game.session?.trailCoordinates ?? [],
                 backgroundPlaces: game.filteredBackgroundPlaces,
                 lakePlaces: game.lakePlaces,
                 borderPaths: game.borderPaths,

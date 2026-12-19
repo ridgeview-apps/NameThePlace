@@ -3,26 +3,14 @@ import Observation
 
 // MARK: - Session state
 
-/// The phase the course session is currently in.
-/// The view layer drives transitions by calling the corresponding CourseSession methods.
 enum SessionState: Equatable {
-    /// Not yet started.
     case idle
-    /// Camera should animate to `currentNode`'s target bbox.
-    /// View calls `showQuestion()` once the framing animation completes.
     case framingNode
-    /// MCQ panel is visible. View calls `submitAnswer(_:)` on selection.
     case questionShown
-    /// Answer feedback is shown briefly.
-    /// View calls `continueToNext()` once the feedback animation ends.
     case answered(isCorrect: Bool)
-    /// Course complete.
     case finished
 }
 
-/// How a course's resolved route is walked during a play session.
-/// `inOrder` follows the given route order; `reverseOrder` walks it backward; `random` shuffles it
-/// fresh at each start/restart.
 enum PlaybackMode: String, Codable, Sendable {
     case inOrder
     case reverseOrder
@@ -31,23 +19,17 @@ enum PlaybackMode: String, Codable, Sendable {
 
 // MARK: - Engine
 
-/// The domain-agnostic game engine: drives course/node progression, generates questions,
-/// selects distractors, and tracks the player's result per node.
-///
-/// The rendering layer (MapView, question panel) observes this object and animates in
-/// response to state changes. The engine itself has no knowledge of maps, Canvas, or SwiftUI.
 @MainActor @Observable final class CourseSession {
 
     // MARK: Observable state
 
     private(set) var state: SessionState = .idle
     private(set) var currentNode: Node?
-    /// 0-based position within this play session (indexes into `playOrder`).
+    /// Index into `playOrder`, not `course.nodes`.
     private(set) var sessionNodeIndex: Int = 0
     private(set) var currentQuestion: Question?
     private(set) var correctPlaceIds: Set<String> = []
     private(set) var missedPlaceIds: Set<String> = []
-    /// Context places (e.g. parent countries) marked correct/missed alongside their capital — rendered without badges.
     private(set) var contextCorrectPlaceIds: Set<String> = []
     private(set) var contextMissedPlaceIds: Set<String> = []
 
@@ -55,12 +37,8 @@ enum PlaybackMode: String, Codable, Sendable {
 
     private let course: Course
     private let places: [String: Place]
-    /// The resolved route in the player's chosen order (custom or authored default).
-    /// `.random` playback shuffles a copy of this into `playOrder` at each start/restart.
     private let baseOrder: [Node]
     private let playback: PlaybackMode
-    /// The nodes in the order they'll actually be played this session. All progression
-    /// indexes into this array. Rebuilt on `start()`/`restart()` so random mode reshuffles.
     private var playOrder: [Node] = []
 
     @ObservationIgnored private var recentlyAnsweredPlaceId: String?
@@ -124,7 +102,6 @@ enum PlaybackMode: String, Codable, Sendable {
         state = .questionShown
     }
 
-    /// Call with the place ID the player selected.
     func submitAnswer(_ placeId: String) {
         guard state == .questionShown, let node = currentNode else { return }
         let isCorrect = placeId == node.placeId
@@ -139,8 +116,7 @@ enum PlaybackMode: String, Codable, Sendable {
         state = .answered(isCorrect: isCorrect)
     }
 
-    /// Call after the answer-feedback animation ends to advance to the next node in play order,
-    /// or finish the course after the last one.
+    /// Call after the answer-feedback animation ends.
     func continueToNext() {
         guard case .answered = state else { return }
         let nextSessionIndex = sessionNodeIndex + 1
@@ -155,22 +131,19 @@ enum PlaybackMode: String, Codable, Sendable {
 
     // MARK: - Computed helpers
 
-    /// The Place for the current node, if it exists in the loaded place dictionary.
     var currentPlace: Place? { currentNode.flatMap { places[$0.placeId] } }
 
-    /// The framing bbox for the current node: uses `cameraOverride` if set, else the place's bbox
-    /// expanded to guarantee the centroid is within the frame (handles countries like Denmark where
-    /// the capital falls outside the polygon bbox due to island geography).
+    /// Without a `cameraOverride`, grows the bbox to include `location`, which can fall just
+    /// outside a small place's own bbox (e.g. Vatican City).
     var currentFrameBBox: BoundingBox? {
         guard let node = currentNode else { return nil }
         if let override = node.cameraOverride { return override.bbox }
-        guard var bbox = places[node.placeId].map({ bboxIncludingCentroid(of: $0) }) else {
+        guard var bbox = places[node.placeId].map({ bboxIncludingLocation(of: $0) }) else {
             return nil
         }
-        // Union with context places so capital questions frame at country level, not city level.
         for contextId in node.contextPlaceIds ?? [] {
             if let contextPlace = places[contextId] {
-                bbox = bbox.union(bboxIncludingCentroid(of: contextPlace))
+                bbox = bbox.union(bboxIncludingLocation(of: contextPlace))
             }
         }
         return bbox
@@ -180,38 +153,34 @@ enum PlaybackMode: String, Codable, Sendable {
         currentNode?.cameraOverride?.paddingFraction ?? 0.15
     }
 
-    /// The framing bbox of the node immediately before the current one in session order,
-    /// used by the renderer to compute the intermediate pull-back frame during a node-to-node transition.
     var previousFrameBBox: BoundingBox? {
         guard sessionNodeIndex > 0 else { return nil }
         let prevNode = playOrder[sessionNodeIndex - 1]
         if let override = prevNode.cameraOverride { return override.bbox }
-        guard var bbox = places[prevNode.placeId].map({ bboxIncludingCentroid(of: $0) }) else {
+        guard var bbox = places[prevNode.placeId].map({ bboxIncludingLocation(of: $0) }) else {
             return nil
         }
         for contextId in prevNode.contextPlaceIds ?? [] {
             if let contextPlace = places[contextId] {
-                bbox = bbox.union(bboxIncludingCentroid(of: contextPlace))
+                bbox = bbox.union(bboxIncludingLocation(of: contextPlace))
             }
         }
         return bbox
     }
 
-    private func bboxIncludingCentroid(of place: Place) -> BoundingBox {
+    private func bboxIncludingLocation(of place: Place) -> BoundingBox {
         let b = place.bbox
         let c = place.location
-        let centroidBox = BoundingBox(
+        let locationBox = BoundingBox(
             minLatitude: c.latitude,
             maxLatitude: c.latitude,
             minLongitude: c.longitude,
             maxLongitude: c.longitude
         )
-        return b.union(centroidBox)
+        return b.union(locationBox)
     }
 
-    /// Ordered centroids in session order from the first node through the current one,
-    /// used to draw the route trail.
-    var trailCentroids: [Coordinate] {
+    var trailCoordinates: [Coordinate] {
         guard state != .idle else { return [] }
         return (0...sessionNodeIndex).compactMap { i in
             places[playOrder[i].placeId]?.pinCoordinate
@@ -220,13 +189,11 @@ enum PlaybackMode: String, Codable, Sendable {
 
     var courseTitle: String { course.title }
     var totalNodeCount: Int { baseOrder.count }
-    /// 1-based question number within this play session.
     var sessionQuestionNumber: Int { sessionNodeIndex + 1 }
     var showContextLabels: Bool { course.showContextLabels }
     var backgroundExcludeIds: [String] { course.backgroundExcludeIds }
     var contextPlaceIds: [String] { currentNode?.contextPlaceIds ?? [] }
 
-    /// Name and optional flag emoji for nodes answered incorrectly, in session order.
     var missedPlaceEntries: [(name: String, flagEmoji: String?)] {
         playOrder.compactMap { node in
             guard missedPlaceIds.contains(node.placeId), let place = places[node.placeId] else {
@@ -236,14 +203,12 @@ enum PlaybackMode: String, Codable, Sendable {
         }
     }
 
-    /// Fraction of nodes completed, in [0, 1].
+    /// 0...1.
     var progress: Double {
         guard totalNodeCount > 0 else { return 0 }
         return Double(sessionNodeIndex) / Double(totalNodeCount)
     }
 
-    /// Resets all progress and restarts the course from the first node in play order.
-    /// In `.random` playback this reshuffles, so replaying gives a fresh route.
     func restart() {
         correctPlaceIds = []
         missedPlaceIds = []
@@ -309,7 +274,6 @@ enum PlaybackMode: String, Codable, Sendable {
     private func selectDistractors(for place: Place, node: Node) -> [Place] {
         let excluded = distractorExclusions(for: place, node: node)
 
-        // Explicit override list takes priority, but still respects session-level exclusions.
         if let overrideIds = node.distractorPoolOverride {
             var selectedIds: Set<String> = []
             var selected = overrideIds.compactMap { id -> Place? in
@@ -336,8 +300,6 @@ enum PlaybackMode: String, Codable, Sendable {
     }
 
     private func distractorExclusions(for place: Place, node: Node) -> Set<String> {
-        // Exclude the correct place, the immediately-previous node's place (recency window = 1),
-        // the next node's place, and any explicitly blacklisted place IDs for this node.
         var excluded: Set<String> = [place.id]
         if let recent = recentlyAnsweredPlaceId { excluded.insert(recent) }
         if let next = nextSessionNodePlaceId { excluded.insert(next) }
@@ -358,7 +320,7 @@ enum PlaybackMode: String, Codable, Sendable {
         }
     }
 
-    /// Euclidean distance in lat/lon degrees — sufficient for sorting nearby places as distractors.
+    /// Planar degrees (not great-circle distance): enough to rank nearby places.
     private func euclideanDistance(from a: Coordinate, to b: Coordinate) -> Double {
         let dlat = b.latitude - a.latitude
         let dlon = b.longitude - a.longitude
