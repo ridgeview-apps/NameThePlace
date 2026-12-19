@@ -26,3 +26,7 @@ Ideas and open questions after 1.0. Nothing here is committed to; the reasons be
 
 - **Another domain** ("Name the king/queen", "Name the element"): open question how literally the "travel through space" metaphor carries over to non-spatial domains. Validate with a rough sketch of a second domain before the engine's abstractions become too map-specific.
 - **Load time:** a custom binary format instead of GeoJSON, only if launch load time becomes a problem.
+
+## Code
+
+- **Split `Rendering/MapView.swift`** (about 1,300 lines) along its existing seams: the input types (`MapPulseStyle`, `TravelMarkerStyle`, `AnswerFeedback`, `ArrivalLabel`), `MapView` itself, drawing and label extensions, `WorldCopies` and route projection, and the five marker views. Its `private` helpers become `internal` once they're in extensions in other files. Merge the four copies of `projectRouteCopy` in a separate commit. Validate by panning and zooming a dense course on a device.

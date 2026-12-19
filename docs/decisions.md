@@ -25,7 +25,12 @@ Why Name the Place works the way it does. Read the section for an area before ch
 - **A custom `Canvas` renderer, not MapKit.** Apple's terms forbid caching map tiles for offline use, and MapKit has no "download this region" API for third-party apps. MapKit as a gesture engine over a bundled `MKTileOverlay` was ToS-compliant but rejected: tiles are raster (bigger and blurrier when zoomed than vector polygons), and the real work (flat per-place fills, precise hit-testing, crisp rendering at any zoom) has to be custom either way.
 - **Web Mercator, not equirectangular:** it matches the expected map look, with less high-latitude distortion. Move to Metal only if profiling shows `Canvas` can't keep up.
 - **Manual zoom limits:** players can pinch out to 75% of the course overview's zoom, and zoom in to 1.5× the tightest node framing (at least 20,000), so reviewing a finished course gets as close as the game did, even for small, dense places like the English counties.
-- **Log-space zoom interpolation, not linear.** Equal steps in zoom scale aren't equal perceptual distances, so linear zoom feels jerky when close in.
+- **One camera state** (`CameraState`) for both gestures and scripted flights, so they compose and render through one path.
+- **iPad framing cap:** a framed place's longest side is capped at `CameraState.maxFramedPlaceSize`, so iPad shows the land around a place instead of filling the screen with it. iPhone framing is unchanged.
+- **Travel marker:** a plane on country courses, where hops cross continents, and a top-down arrow on subnational ones, where a plane feels oversized. Any marker must be a top-down silhouette, because it rotates to the heading (a car or train can't be).
+- **Current-place glow:** a breathing glow around the coastline, not a full-polygon opacity throb, which read as an alarm flash.
+- **Context labels in capital games** are larger (14pt) than visited labels, because the prompt only says "Name the capital", so the map label is the only place the country is named.
+- **Vintage Atlas is the only palette.** Prussian blue marks the current place (the engraver's ink of old atlases): it stands apart from the tan land and the olive/red feedback, where amber read as muddy brown. Controls use the sepia ink, not the map accent, because a colour that pops on the map isn't always legible as text on frosted chrome. Colours commented with a contrast ratio must keep it: the app claims the Sufficient Contrast label.
 
 ## Map data
 

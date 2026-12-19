@@ -1,15 +1,8 @@
 import SwiftUI
 
-/// Controls which pulse effect is shown on the current-question place.
-/// - `country`: the polygon breathes (use for "Name the country" questions).
-/// - `capital`: the marker ring ripples (use for "Name the capital" questions).
-/// - `none`: no pulse (during travel or when no question is active).
 enum MapPulseStyle { case country, capital, none }
 
-/// Controls which glyph rides the trail tip during node-to-node travel.
-/// Both glyphs are top-down silhouettes, so they stay correct when rotated to the heading.
-/// - `airplane`: country-scale courses, where hops cross continents.
-/// - `arrow`: subnational courses (states, provinces, counties), where a plane feels oversized.
+/// Glyphs must be top-down silhouettes, because they're rotated to the heading.
 enum TravelMarkerStyle {
     case airplane, arrow
 
@@ -36,24 +29,20 @@ enum TravelMarkerStyle {
     }
 }
 
-/// A committed answer surfaced to the map for the duration of the feedback window,
-/// used to drive the animated tick badge at the answered place.
 struct AnswerFeedback: Equatable {
     let placeId: String
     let coordinate: Coordinate
     let isCorrect: Bool
 }
 
-/// The just-answered place's label, shown enlarged and shrinking back to normal size as the
-/// camera leaves. `GameStore` sets the phase; `MapView` works out the per-frame scale.
 struct ArrivalLabel: Equatable {
     enum Phase: Equatable {
-        /// Answer feedback is showing: full size.
+        /// Full size.
         case held
-        /// Flying to the next place: shrinks with the camera's flight progress.
+        /// Shrinks with the flight progress.
         case followsFlight
-        /// The last answer, which has no flight to the next place: shrinks after this pause,
-        /// measured from the answer.
+        /// The last answer, with no flight to follow: shrinks after this pause, counted from the
+        /// answer.
         case shrinksAfter(Duration)
     }
 
@@ -112,25 +101,17 @@ struct ArrivalLabel: Equatable {
 struct MapView: View {
     let places: [Place]
     let visualStates: [String: PlaceVisualState]
-    /// Ordered centroids from the first visited node to the current one, used to draw the route trail.
     let trailCoordinates: [Coordinate]
-    /// World-scale context layer rendered under course countries for geographic orientation.
     let backgroundPlaces: [Place]
-    /// Inland-water polygons drawn over land and course fills so lakes read as water.
     let lakePlaces: [Place]
-    /// Optional internal border lines (each an ordered coordinate path), drawn as a
-    /// dashed line over the course fills. Empty for courses without a border overlay.
     var borderPaths: [[Coordinate]] = []
     var camera: CameraState
     var pulseStyle: MapPulseStyle
     var travelMarker: TravelMarkerStyle
     var showContextLabels: Bool
-    /// The just-committed answer, present only during the `.answered` feedback window.
-    /// Drives the animated tick badge and suppresses the static current-place marker.
+    /// Non-nil only while an answer shows; hides the current-place marker.
     var answerFeedback: AnswerFeedback?
-    /// The just-answered place's enlarged label. Drawn by an overlay instead of the Canvas.
     var arrivalLabel: ArrivalLabel?
-    /// The active colour palette for every map layer.
     var theme: MapTheme
 
     @State private var lastDragTranslation: CGSize = .zero
@@ -175,9 +156,9 @@ struct MapView: View {
             }
             .onChange(of: geo.size) { _, size in camera.viewportSize = size }
             .overlay {
-                // Country pulse: separate canvas so the main canvas isn't forced to 60 fps when idle.
-                // Keyed by place id so each country gets a fresh glow whose fade-in clock is captured
-                // at creation — no reliance on onAppear/onChange, which missed the first cold start.
+                // Country pulse: a separate canvas, so the main one isn't forced to 60 fps when idle. Keyed
+                // by place id so each country's fade-in clock starts at creation, without relying on
+                // onAppear/onChange, which missed the first country after a cold start.
                 if let place = currentPlace, pulseStyle == .country {
                     CountryGlow(
                         paths: countryGlowPaths(for: place, routeProjection: routeProjection),
@@ -248,19 +229,14 @@ struct MapView: View {
         context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(theme.ocean))
     }
 
-    /// Draws a soft, lighter ring beneath every landmass so coastlines read with a little
-    /// cartographic depth against the sea. Rendered before all land fills, so only the half
-    /// of each stroke that spills into the ocean survives — interior and shared course
-    /// borders are painted over by the fills above, keeping the halo on true coastlines only.
     private func drawCoastlineHalo(
         context: GraphicsContext,
         backgroundPaths: [PreparedPath],
         coursePaths: [PreparedPolygon]
     ) {
-        // A single wide, translucent, round-joined stroke rather than a blurred layer: the
-        // blur filter composited a full-screen layer every frame and made panning jitter.
-        // Drawn under all land fills (world-land context and course countries alike), so only
-        // the soft ocean-side edge survives — interior/shared course borders get painted over.
+        // A wide, translucent, round-joined stroke (not a blurred layer, whose full-screen
+        // composite every frame made panning jitter). Drawn under all land fills, so only the
+        // ocean-side half survives and shared course borders get painted over.
         let stroke = StrokeStyle(lineWidth: theme.haloWidth, lineCap: .round, lineJoin: .round)
         for prepared in backgroundPaths {
             Self.forEachCopy(at: prepared.offsets, in: context) { copy in
@@ -274,14 +250,11 @@ struct MapView: View {
         }
     }
 
-    /// A world-land polygon's projected path and the horizontal offsets it is drawn at.
     private struct PreparedPath {
         let path: Path
         let offsets: [CGFloat]
     }
 
-    /// A course polygon's projected path paired with the visual state that colours it,
-    /// prepared once per frame so the halo and fill/stroke passes can share the geometry.
     private struct PreparedPolygon {
         let path: Path
         let offsets: [CGFloat]
@@ -304,7 +277,6 @@ struct MapView: View {
         }
     }
 
-    /// Projected paths for every on-screen world-land polygon, built once per frame.
     private func preparedBackgroundPaths(viewport: CGRect, seamOffset: CGFloat?) -> [PreparedPath] {
         var paths: [PreparedPath] = []
         for place in backgroundPlaces {
@@ -317,8 +289,7 @@ struct MapView: View {
         return paths
     }
 
-    /// Projected paths (with their visual state) for every on-screen course polygon,
-    /// built once per frame in the route projection used by `drawPlaces`.
+    /// In the route projection `drawPlaces` uses.
     private func preparedCoursePaths(
         viewport: CGRect,
         routeProjection: RouteProjectionContext?
@@ -361,13 +332,9 @@ struct MapView: View {
     }
 
     private func drawLakes(context: GraphicsContext, viewport: CGRect, seamOffset: CGFloat?) {
-        // Filled in ocean colour on top of land and course fills so lakes punch
-        // through as water, including where they straddle course borders.
-        //
-        // This runs on every frame of the flight animation (the whole Canvas
-        // re-renders as the camera moves), so off-screen lakes are culled by
-        // their bounding box before any path is built — during a hop only a
-        // handful are on screen.
+        // Ocean-coloured on top of all fills, so lakes punch through as water even across course
+        // borders. This runs every frame of a flight, so off-screen lakes are culled by bbox before
+        // any path is built.
         for lake in lakePlaces {
             let offsets = copyOffsets(of: lake.bbox, viewport: viewport, seamOffset: seamOffset, project: camera.project)
             guard !offsets.isEmpty else { continue }
@@ -404,9 +371,8 @@ struct MapView: View {
         )
     }
 
-    /// The horizontal offsets to draw a place at, or none when it's off screen, used to cull
-    /// polygons before their paths are built each frame. `project` must be the projection
-    /// its paths are built with.
+    /// Empty when the place is off screen, so it's culled before its paths are built. `project` must
+    /// be the projection its paths are built with.
     private func copyOffsets(
         of bbox: BoundingBox,
         viewport: CGRect,
@@ -573,9 +539,8 @@ struct MapView: View {
         return longitudes
     }
 
-    /// Draws the internal border overlay (e.g. ROI/NI) as a dashed line over the course
-    /// fills, projected in the same route context as the counties so it sits on their
-    /// shared edge. Static geometry — no LOD tiers or culling (the course keeps it on screen).
+    /// Same route projection as the course places, so it sits on their shared edge. No LOD or
+    /// culling: the course keeps it on screen.
     private func drawBorder(context: GraphicsContext, routeProjection: RouteProjectionContext?) {
         guard !borderPaths.isEmpty else { return }
         var path = Path()
@@ -602,7 +567,6 @@ struct MapView: View {
         for i in 0..<(trailCoordinates.count - 1) {
             let from = trailCoordinates[i]
             let rawTo = trailCoordinates[i + 1]
-            // Reveal the last segment progressively; all prior segments are fully drawn.
             let progress = i == lastSegmentStart ? camera.trailRevealProgress : 1.0
             guard progress > 0 else { continue }
             let to = Coordinate(
@@ -636,8 +600,6 @@ struct MapView: View {
 
     private var currentPlace: Place? { places.first { visualStates[$0.id] == .current } }
 
-    /// Projected screen-space paths for the current country's polygons, stroked as a glow by
-    /// `CountryGlow`. Rebuilt each MapView render so the glow follows camera pan/zoom.
     private func countryGlowPaths(
         for place: Place,
         routeProjection: RouteProjectionContext?
@@ -647,10 +609,7 @@ struct MapView: View {
         }
     }
 
-    /// Projected paths for lakes overlapping `place`, used to clip its glow so the outline is
-    /// occluded by inland water. Built in the same projection as `countryGlowPaths` so the two
-    /// align, and culled to lakes whose bounding box meets the country's — typically none or a
-    /// handful (e.g. the Great Lakes around Michigan).
+    /// In the same projection as `countryGlowPaths`, so the two align.
     private func lakeClipPaths(
         for place: Place,
         routeProjection: RouteProjectionContext?
@@ -698,7 +657,6 @@ struct MapView: View {
         }
     }
 
-    /// A visited place's label text, e.g. "🇫🇷 France".
     private static func visitedLabelText(for place: Place) -> String {
         place.flagEmoji.map { "\($0) \(place.visitedLabel)" } ?? place.visitedLabel
     }
@@ -761,7 +719,6 @@ struct MapView: View {
     }
 
     private func drawContextLabels(context: GraphicsContext, routeProjection: RouteProjectionContext?) {
-        // The active question pin (capital marker) that context labels must not sit under.
         let pinPt = currentPlace.map {
             projectRouteCopy($0.pinCoordinate, routeProjection: routeProjection)
         }
@@ -777,10 +734,8 @@ struct MapView: View {
                 width: textSize.width / 2 + ContextLabelStyle.hPad,
                 height: textSize.height / 2 + ContextLabelStyle.vPad
             )
-            // A context label is anchored on its place's visual center (labelAnchor). Where
-            // that lands on the pulsing question pin (e.g. a capital near the country's
-            // centre), nudge it vertically clear — so labelAnchor can stay the true centre
-            // for every course rather than being hand-offset per place to dodge the pin.
+            // Nudge the label clear of the pulsing question pin where its labelAnchor lands on it, so
+            // labelAnchor can stay the true centre rather than being hand-offset per place.
             let pt = Self.clearingPin(
                 projectRouteCopy(place.pinCoordinate, routeProjection: routeProjection),
                 half: half,
@@ -800,10 +755,8 @@ struct MapView: View {
         }
     }
 
-    /// Shifts a label centre vertically so its pill clears the question pin when they overlap.
-    /// Returns `center` unchanged when the pill is already clear (or there is no pin), so
-    /// labels that already sit away from the pin are untouched. `pinClearance` covers the
-    /// marker dot plus a small gap (not the faint pulse ring, which may overlap harmlessly).
+    /// Returns `center` unchanged when the pill already clears the pin, or there's no pin.
+    /// `pinClearance` covers the marker dot plus a gap, not the faint pulse ring.
     static func clearingPin(
         _ center: CGPoint,
         half: CGSize,
@@ -846,7 +799,6 @@ struct MapView: View {
         }.onEnded { _ in lastMagnification = 1.0 }
     }
 
-    /// Double-tap zooms in around the tapped point, matching Maps and Photos.
     private var doubleTapZoomGesture: some Gesture {
         SpatialTapGesture(count: 2).onEnded { value in
             Task { await camera.zoomIn(at: value.location) }
@@ -854,9 +806,6 @@ struct MapView: View {
     }
 }
 
-/// Travel icon (airplane or arrow, per `TravelMarkerStyle`) that rides the tip of the trail
-/// segment as it reveals during node-to-node travel.
-/// Fades and scales in after departure, then shrinks as it reaches the destination marker.
 private struct TravelPlane: View {
     let camera: CameraState
     let trailCoordinates: [Coordinate]
@@ -933,19 +882,13 @@ private struct TravelPlane: View {
     }
 }
 
-/// A soft accent glow that breathes around the current country's coastline. Replaces an earlier
-/// full-polygon opacity throb, which read as an alarm flash — a blurred outline that lingers near
-/// rest reads as "spotlit" instead.
-///
-/// The fade-in clock (`start`) is captured in @State at creation, so with an `.id(place.id)` on the
-/// call site each country gets a fresh glow that always begins at rest and eases on — with no
-/// reliance on onAppear/onChange firing, which is what missed the first country of a cold start.
+/// The fade-in clock (`start`) is captured in @State at creation, so with an `.id(place.id)` on
+/// the call site each country's glow begins at rest, with no reliance on onAppear/onChange
+/// firing, which missed the first country of a cold start.
 private struct CountryGlow: View {
-    /// Projected polygon paths for the current country, restroked each animation frame.
     let paths: [Path]
-    /// Projected paths of inland water overlapping the country. The glow is clipped to the
-    /// inverse of these so its coastline outline is occluded by lakes — matching how the main
-    /// canvas draws water over the country fill — rather than flashing over the water.
+    /// Lakes overlapping the country. The glow is clipped to their inverse, matching how the main
+    /// canvas draws water over the country fill.
     let clipPaths: [Path]
     let color: Color
     @State private var start = Date()
@@ -957,10 +900,8 @@ private struct CountryGlow: View {
                 let period = 2.4
                 // Breathe begins at rest (cos(0) = 1 → 0), raised to a power so it dwells low.
                 let breathe = pow(0.5 - 0.5 * cos((elapsed / period) * 2 * .pi), 1.3)
-                // Ease the whole glow on over the first half-second so it never snaps in.
                 let fadeIn = min(1.0, elapsed / 0.5)
-                // Visible even at rest so the question's place always stands out. Kept narrow:
-                // a wide blur fills in crinkly coastlines (e.g. Iceland's fjords) into a blob.
+                // Narrow: a wide glow fills crinkly coastlines (e.g. Iceland's fjords) into a blob.
                 let glowWidth = 5.0 + breathe * 4.0
                 let glowOpacity = (0.32 + breathe * 0.38) * fadeIn
 
@@ -985,8 +926,7 @@ private struct CountryGlow: View {
     }
 }
 
-/// Animated marker for the current-question place: a static white/orange dot with a
-/// looping pulse ring. Rendered as a SwiftUI overlay so it can use withAnimation.
+/// A SwiftUI overlay rather than Canvas, so its ring can use `withAnimation`.
 private struct CurrentPlaceMarker: View {
     let camera: CameraState
     let centroid: Coordinate
@@ -1037,11 +977,8 @@ private struct CurrentPlaceMarker: View {
     }
 }
 
-/// The animated badge stamped onto the map at the moment an answer is committed.
-/// Correct answers spring in with an overshoot and emit one expanding ring; wrong
-/// answers settle more firmly and give a short horizontal shake. Its resting size and
-/// glyph match the static Canvas badge (`drawVisitedIcons`) so the hand-off is seamless
-/// once the feedback window ends and the overlay is removed.
+/// Its resting size and glyph must match `drawVisitedIcons`, which takes over seamlessly once
+/// the feedback ends.
 private struct AnswerFeedbackMarker: View {
     let camera: CameraState
     let feedback: AnswerFeedback
@@ -1083,7 +1020,6 @@ private struct AnswerFeedbackMarker: View {
         .onAppear { animateIn() }
     }
 
-    /// Matches the static Canvas badge exactly: same glyph and themed colour as `drawVisitedIcons`.
     private var resolvedIcon: (systemName: String, color: Color) {
         feedback.isCorrect ? ("checkmark", correctColor) : ("xmark", missedColor)
     }
@@ -1127,9 +1063,7 @@ private enum VisitedLabelStyle {
     static let gap: CGFloat = 2
 }
 
-/// The country or region label in capital games (e.g. "Ireland" while Dublin is asked). Larger
-/// than the 10pt visited labels because the prompt doesn't name the place: this label is the
-/// only place it appears. Wide enough to keep "Democratic Republic of the Congo" on one line.
+/// Wide enough to keep "Democratic Republic of the Congo" on one line.
 enum ContextLabelStyle {
     static let font = Font.system(size: 14, weight: .medium, design: .rounded)
     static let maxTextSize = CGSize(width: 300, height: 50)
@@ -1138,12 +1072,9 @@ enum ContextLabelStyle {
     static let cornerRadius: CGFloat = 5.5
 }
 
-/// The just-answered place's label, drawn enlarged beside its pin and shrinking back to the
-/// Canvas label's size. It scales from the edge nearest the pin, so it grows away from the
-/// answer badge rather than over it.
-///
-/// An overlay rather than part of the Canvas: the last answer's timed shrink is a SwiftUI
-/// animation, which redraws only this view, not the whole map.
+/// Scales from the edge nearest the pin, so it grows away from the answer badge. An overlay
+/// rather than part of the Canvas: the last answer's timed shrink is a SwiftUI animation,
+/// which redraws only this view, not the whole map.
 private struct ArrivalLabelMarker: View {
     let text: String
     let direction: LabelDirection
@@ -1156,7 +1087,6 @@ private struct ArrivalLabelMarker: View {
     let pillColor: Color
     let textColor: Color
 
-    /// The label's size at normal scale.
     @State private var labelSize: CGSize = .zero
     @State private var hasAppeared = false
     @State private var hasShrunk = false
@@ -1166,7 +1096,6 @@ private struct ArrivalLabelMarker: View {
     private static let extraGapPerScale: CGFloat = 5
 
     var body: some View {
-        // Fades in at normal size, then springs up to full size just after the badge lands.
         let displayedScale =
             hasAppeared
             ? ArrivalLabel.cappedScale(scale, labelWidth: labelSize.width, availableWidth: bounds.width)
@@ -1212,7 +1141,6 @@ private struct ArrivalLabelMarker: View {
         }
     }
 
-    /// The pill edge nearest the pin.
     private var pinSide: Alignment {
         switch direction {
         case .below: .top
@@ -1261,8 +1189,6 @@ private struct ArrivalLabelMarker: View {
     }
 }
 
-/// Departing (2×), mid-flight (1.5×) and landed (1×), a long name capped to the width, and a
-/// label near the right edge moved in to stay on screen.
 #Preview("Arrival label") {
     let theme = MapTheme.atlas
     let labels: [(text: String, direction: LabelDirection, progress: Double, point: CGPoint)] = [
