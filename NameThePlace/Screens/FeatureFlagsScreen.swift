@@ -16,7 +16,6 @@ struct FeatureFlagsScreen: View {
                 Text("Speeds up camera animations to 0.15× and shortens the answer-feedback pause to 150 ms.")
             }
 
-            // Hidden on App Store installs, where `PurchaseStore` ignores the bypass.
             if purchases.allowsPaywallBypass {
                 Section {
                     Toggle("Bypass Paywall", isOn: $featureFlags.flags.isPaywallBypassed)

@@ -2,8 +2,6 @@ import StoreKit
 import SwiftData
 import SwiftUI
 
-/// The game: the map with the question panel and controls over it, plus the course picker
-/// and completion sheet. `GameStore` owns the state and logic.
 struct GameScreen: View {
     @Environment(GameStore.self) private var game
     @Environment(FeatureFlagsStore.self) private var featureFlags
@@ -13,7 +11,6 @@ struct GameScreen: View {
 
     private let mapTheme = MapTheme.atlas
 
-    // MARK: - Body
 
     var body: some View {
         @Bindable var game = game
@@ -82,8 +79,7 @@ struct GameScreen: View {
                 }
             }
         }
-        // Tint every control (including the presented course-select and completion screens
-        // and alerts) to match the map theme, so no system blue leaks in.
+        // Also tints the presented screens and alerts, so no system blue leaks in.
         .tint(mapTheme.controlTint)
         .environment(\.mapTheme, mapTheme)
     }
@@ -95,10 +91,7 @@ struct GameScreen: View {
         return isVoiceOverEnabled && game.session?.state == .framingNode
     }
 
-    // MARK: - Overlays
 
-    /// Persistent progress readout pinned to the top. Gated on an active session rather than on
-    /// panel visibility, so it stays on screen through the flight transitions between questions.
     @ViewBuilder private var progressHUD: some View {
         if let session = game.session, game.isPlaying {
             ProgressHUDView(
@@ -115,9 +108,8 @@ struct GameScreen: View {
     @ViewBuilder private var leaveButton: some View {
         if game.isPlaying {
             LeaveCourseButton { showQuitConfirmation = true }
-                // Attached to the button itself, before its padding, so the dialog's popover
-                // (iPad) points at the button rather than the padded area or the whole screen.
-                // Titled with the course name, since the buttons say what each choice does.
+                // Attached to the button itself, before its padding, so the iPad popover points at the
+                // button rather than the padded area or the whole screen.
                 .confirmationDialog(
                     Text(verbatim: game.session?.courseTitle ?? ""),
                     isPresented: $showQuitConfirmation,
@@ -142,7 +134,6 @@ struct GameScreen: View {
         }
     }
 
-    // MARK: - Review prompt
 
     /// Waits so the prompt doesn't cover the score the moment it appears. Closing the sheet
     /// first cancels the task, so the request isn't recorded and a later finish can ask.

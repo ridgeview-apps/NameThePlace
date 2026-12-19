@@ -15,8 +15,7 @@ struct CourseSelectScreen: View {
         Dictionary(uniqueKeysWithValues: records.map { ($0.courseResource, $0) })
     }
 
-    /// The single unfinished game (see `ProgressStore.saveProgress`); sorting by recency
-    /// only guards against a stale extra row.
+    /// There's only one saved game; sorting by recency just guards against a stale extra row.
     private var latestSavedCourseSession:
         (
             entry: CourseEntry, course: Course, savedSession: SavedCourseSession
@@ -121,9 +120,6 @@ struct CourseSelectScreen: View {
         }
     }
 
-    /// Category card. Until everything is unlocked, a category with locked courses shows a
-    /// lock, and one that mixes free and locked courses names its free courses up front so
-    /// the player knows what they can play before tapping in.
     private func categoryRow(_ category: CourseCategory) -> some View {
         let courses = category.courses
         let lockedCount =
@@ -161,8 +157,8 @@ struct CourseSelectScreen: View {
         )
     }
 
-    /// Runs `open`, or shows the paywall if the course is locked (e.g. the bypass was turned
-    /// off after the game was saved).
+    /// Shows the paywall instead if the course is locked, e.g. the bypass was turned off after the
+    /// game was saved.
     private func openUnlessLocked(entry: CourseEntry, course: Course, open: () -> Void) {
         if entry.isPremium && !purchases.hasFullAccess {
             lockedCourse = LockedCourse(course: course)

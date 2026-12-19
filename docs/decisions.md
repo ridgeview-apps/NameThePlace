@@ -8,6 +8,7 @@ Why Name the Place works the way it does. Read the section for an area before ch
 - **A continent is the largest course.** The travel mechanic needs genuinely adjacent neighbours; a cross-continent course would need intercontinental camera leaps that break the sense of travelling through a region.
 - **Wrong answers don't force a retry.** Retry-until-correct breaks the route's pacing, so a miss reveals the answer and the player moves on.
 - **Categories group courses by what's being named** (Countries, Capitals, Regions), not by place. This keeps the free/paid line visible from the home screen, and new subnational content slots into Regions, plus Capitals when it has capitals.
+- **Locked courses stay visible.** A category with locked courses shows a lock, and one that mixes free and locked courses names its free courses up front ("Europe free · 7 more"), so players know what they can play before tapping in. Locked rows open the paywall.
 - **Free tier:** every Countries course plus Europe Capitals. World geography at the country level is free; capitals beyond Europe and everything subnational are premium. Europe (countries and capitals both free) is the hook for the upgrade.
 - **One "Full Version" purchase** (non-consumable, £2.99) unlocks everything else. A single unlock is simpler to explain and maintain than per-region pricing. The paywall doesn't promise future courses.
   - Called the "Full Version" everywhere: a named tier such as "Name the Place Plus" reads like a subscription.
