@@ -1,30 +1,12 @@
 #!/usr/bin/env python3
 """
-Generates Resources/Subnational/english-counties-places.geojson from Natural Earth 10m
-admin-1 data by dissolving local-authority districts into ceremonial counties.
+Natural Earth ships England as 152 local-authority districts, not ceremonial counties,
+so each county is the union of its districts. They come from one consistent layer, so
+neighbouring counties share exact border vertices (the topology rule in
+docs/decisions.md).
 
-Natural Earth ships England as 152 local-authority districts (unitary
-authorities, metropolitan/London boroughs, administrative counties), NOT as
-ceremonial counties. Ceremonial counties are aggregations of those districts —
-e.g. Greater Manchester is 10 metropolitan boroughs, Merseyside is 5, Greater
-London is 32 boroughs (the City of London is a separate ceremonial county). So
-each ceremonial county here is built by unioning its member districts with
-Shapely `unary_union`.
-
-Because every member district comes from the same topologically-consistent
-Natural Earth layer, the dissolved county boundary reuses the original district
-vertices. Adjacent ceremonial counties therefore share bit-for-bit identical
-border coordinates (after identical 6-dp rounding), satisfying the topology rule
-in docs/decisions.md — no gaps or overlaps during the pulse animation. No polygon
-simplification is applied; the Swift load-time LOD tiers handle overview zoom.
-
-Districts are keyed on `iso_3166_2` (the authoritative GSS-derived code), NOT on
-`name`: Natural Earth mislabels a few (e.g. GB-WRL "Halton" is really Wirral,
-GB-SHN "Merseyside" is really St Helens). The script validates that every
-English district is assigned to exactly one ceremonial county.
-
-Requires: Python 3.6+, Shapely, internet connection (~7 MB one-time download)
-Usage:    uv run --project Scripts/python python Scripts/python/generate-uk-counties.py
+Districts are keyed on `iso_3166_2`, not `name`: Natural Earth mislabels a few (e.g.
+GB-WRL "Halton" is really Wirral, GB-SHN "Merseyside" is really St Helens).
 """
 
 import json, os, sys
@@ -38,45 +20,32 @@ from geojson_format import write_geojson
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/Subnational/english-counties-places.geojson")
 
-# Pinned Natural Earth release. Do NOT use a moving ref (e.g. "master"): the
-# generated GeoJSON is committed, and verify_data.py regenerates and byte-compares
-# against it, so the source must be immutable for the check to be meaningful.
-# Bump this tag deliberately, then regenerate and commit the resulting data.
+# A pinned tag, not a moving ref like "master": verify_data.py byte-compares the
+# regenerated output against the committed copy, so the source must not change.
 NE_REF = "v5.1.2"
 NE_URL = (
     f"https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
     f"/{NE_REF}/geojson/ne_10m_admin_1_states_provinces.geojson"
 )
 
-# Natural Earth `region` values that make up England (excludes the Welsh,
-# Scottish and Northern Irish regions). Used to bound the coverage assertion.
 ENGLAND_REGIONS = {
     "East", "East Midlands", "Greater London", "North East", "North West",
     "South East", "South West", "West Midlands", "Yorkshire and the Humber",
 }
 
-# Land around the English counties, emitted as neutral `backdrop` features so
-# Scotland, Wales and the island of Ireland still render as context (the coarse
-# 110m `GBR`/`IRL` world-land shapes are excluded by the course so they don't
-# bleed past the detailed county coastlines). Backdrops are dissolved from the
-# same admin-1 layer as the counties, so they share exact border vertices with
-# England — no gap along the England–Wales / England–Scotland borders. Scotland
-# is "every remaining GBR region", so a new Natural Earth region name can't
-# silently drop Scottish territory.
-#
-# Ireland is deliberately a single backdrop dissolved from BOTH Northern Ireland
-# (GBR) and the Republic (IRL): unioning them removes the internal border, so the
-# detailed Northern Ireland can't mismatch a coarser Republic underneath it.
+# Backdrops come from the same admin-1 layer as the counties, so they share exact
+# border vertices with England. Scotland is every remaining GBR region, so a new
+# Natural Earth region name can't silently drop Scottish territory. Ireland is one
+# backdrop from both Northern Ireland (GBR) and the Republic (IRL): unioning them
+# removes the internal border, so the detailed Northern Ireland can't mismatch a
+# coarser Republic underneath it.
 WALES_REGIONS = {"East Wales", "West Wales and the Valleys"}
 NI_REGIONS = {"Northern Ireland"}
 
-# The 48 ceremonial counties of England → member districts by ISO 3166-2:GB code.
-# Every English district appears in exactly one county (validated below).
-#
-# Tees Valley note: Stockton-on-Tees (GB-STT) straddles the River Tees between
-# the ceremonial counties of Durham (north bank) and North Yorkshire (south
-# bank). Natural Earth has one indivisible polygon, so it is assigned wholly to
-# Durham (its administrative centre lies north of the Tees).
+# Every English district appears in exactly one county (checked in main()).
+# Stockton-on-Tees (GB-STT) straddles the Tees between Durham and North Yorkshire,
+# but Natural Earth has it as one polygon, so it all goes to Durham, where its
+# administrative centre is.
 COUNTIES = {
     "BED": {"name": "Bedfordshire",              "iso": ["GB-BDF", "GB-CBF", "GB-LUT"]},
     "BRK": {"name": "Berkshire",                 "iso": ["GB-BRC", "GB-RDG", "GB-SLG", "GB-WBK", "GB-WNM", "GB-WOK"]},
@@ -136,10 +105,6 @@ COUNTIES = {
     "WOR": {"name": "Worcestershire",            "iso": ["GB-WOR"]},
 }
 
-# Human-curated visual label centres (on-land, checked against each county's own
-# geometry). Ceremonial counties can be concave/multi-part, so an algorithmic
-# centroid may fall in the sea or a neighbour; these are used for the map label
-# and the route trail node.
 LABEL_ANCHORS = {
     "BED": [-0.46, 52.13],
     "BRK": [-1.20, 51.44],
@@ -191,16 +156,13 @@ LABEL_ANCHORS = {
     "WOR": [-2.20, 52.25],
 }
 
-# Minimum bbox span (degrees, both axes) for a MultiPolygon part to be kept.
-# Removes tiny offshore islets that are invisible at quiz-game zoom levels while
-# retaining named island counties (Isle of Wight, Isles of Scilly).
+# In degrees, on both axes. The Isle of Wight and the Isles of Scilly must clear it.
 MIN_PART_BBOX = 0.015
 
 
 # -- Geometry helpers ---------------------------------------------------------
 
 def _ring_2d(ring):
-    """Strip elevation; round to 6 decimal places (~0.1 m precision)."""
     return [[round(c[0], 6), round(c[1], 6)] for c in ring]
 
 
@@ -212,11 +174,7 @@ def _is_meaningful(poly_coords):
 
 
 def clean_geom(geom):
-    """
-    Convert to 2-D and remove tiny polygon fragments from MultiPolygons.
-    No simplification — dissolved county borders keep the original Natural Earth
-    district vertices so adjacent counties fit together without gaps or overlaps.
-    """
+    """Drops tiny MultiPolygon parts; see MIN_PART_BBOX."""
     t = geom["type"]
     if t == "Polygon":
         return {"type": "Polygon", "coordinates": [_ring_2d(r) for r in geom["coordinates"]]}
@@ -250,7 +208,6 @@ def bbox_of(geom):
 # -- Main ---------------------------------------------------------------------
 
 def main():
-    # Validate the mapping is a clean partition before any network work.
     seen = {}
     for cid, info in COUNTIES.items():
         for code in info["iso"]:
@@ -265,8 +222,6 @@ def main():
     except Exception as e:
         sys.exit(f"Download failed: {e}")
 
-    # Index English district geometries by ISO 3166-2 code, and gather the
-    # non-English GB regions into backdrop groups (Scotland = the remainder).
     by_iso = {}
     english_isos = set()
     backdrop_geoms = {"GB-SCT": [], "GB-WLS": [], "IE-ISL": []}
@@ -291,13 +246,10 @@ def main():
         elif region in WALES_REGIONS:
             backdrop_geoms["GB-WLS"].append(shape(geom))
         elif region in NI_REGIONS:
-            # Northern Ireland folds into the single island-of-Ireland backdrop.
             backdrop_geoms["IE-ISL"].append(shape(geom))
         else:
             backdrop_geoms["GB-SCT"].append(shape(geom))
 
-    # Coverage assertion: every English district is mapped exactly once, and no
-    # county references a code Natural Earth didn't provide.
     mapped = set(seen)
     missing_from_map = sorted(english_isos - mapped)
     unknown_in_map = sorted(mapped - english_isos)
@@ -332,7 +284,6 @@ def main():
         })
         print(f"  + {info['name']} ({cid}) — {len(info['iso'])} district(s)")
 
-    # Neutral backdrop land (not quizzed, not labelled, not a distractor).
     backdrop_names = {"GB-SCT": "Scotland", "GB-WLS": "Wales", "IE-ISL": "Ireland"}
     for bid, name in backdrop_names.items():
         parts = backdrop_geoms[bid]

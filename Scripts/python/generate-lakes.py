@@ -1,22 +1,7 @@
 #!/usr/bin/env python3
 """
-Generates lakes.geojson — the inland-water context layer.
-
-Downloads Natural Earth 50m lakes, keeps only water bodies whose largest
-exterior ring exceeds MIN_AREA_DEG2 (dropping the hundreds of small reservoirs
-and ponds that would clutter the map at course zoom levels), strips all
-properties except those PlaceLoader needs (id, name, kind, centroid, bbox), and
-writes the result to NameThePlace/Resources/Basemap/lakes.geojson.
-
-The layer is rendered as an ocean-coloured overlay on top of both the land
-background and the highlighted course fills, so a lake straddling borders (the
-Great Lakes, Lake Victoria, Lake Chad) needs no per-country handling.
-
-Known omission: the Caspian Sea is absent because Natural Earth classifies it as
-ocean, not a lake — it is not present in the source dataset.
-
-Usage:
-    python3 Scripts/python/generate-lakes.py
+The Caspian Sea is missing because Natural Earth classes it as ocean, so it isn't in
+the lakes dataset.
 """
 
 import json, os
@@ -28,21 +13,15 @@ OUTPUT = os.path.abspath(
     os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/Basemap/lakes.geojson")
 )
 
-# Pinned Natural Earth release. Do NOT use a moving ref (e.g. "master"): the
-# generated GeoJSON is committed, and verify_data.py regenerates and byte-compares
-# against it, so the source must be immutable for the check to be meaningful.
-# Bump this tag deliberately, then regenerate and commit the resulting data.
+# A pinned tag, not a moving ref like "master": verify_data.py byte-compares the
+# regenerated output against the committed copy, so the source must not change.
 NE_REF = "v5.1.2"
 NE_URL = (
     f"https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
     f"/{NE_REF}/geojson/ne_50m_lakes.geojson"
 )
 
-# Minimum largest-ring area (square degrees) for a lake to be kept. ~0.1 deg² is
-# roughly a 30 km water body — large enough to read at continental zoom. This
-# keeps recognisable lakes (Lake Chad, the East African rift lakes, Great Salt
-# Lake) while dropping ponds and minor reservoirs. Tune this single constant to
-# add or remove map detail.
+# In square degrees, of a lake's largest exterior ring. 0.1 is roughly a 30 km lake.
 MIN_AREA_DEG2 = 0.1
 
 
@@ -51,7 +30,6 @@ def _ring_2d(ring):
 
 
 def clean_geom(geom):
-    """Strip 3-D coordinates; keep polygon structure intact."""
     t = geom["type"]
     if t == "Polygon":
         return {"type": "Polygon", "coordinates": [_ring_2d(r) for r in geom["coordinates"]]}
@@ -62,7 +40,7 @@ def clean_geom(geom):
 
 
 def _ring_area(ring):
-    """Absolute planar (shoelace) area of a closed ring, in square degrees."""
+    """Planar area in square degrees."""
     total = 0.0
     for i in range(len(ring) - 1):
         x1, y1 = ring[i]
@@ -72,7 +50,6 @@ def _ring_area(ring):
 
 
 def largest_ring_area(geom):
-    """Area of the biggest exterior ring — a lake's single largest basin."""
     if geom["type"] == "Polygon":
         return _ring_area(geom["coordinates"][0]) if geom["coordinates"] else 0.0
     return max((_ring_area(poly[0]) for poly in geom["coordinates"] if poly), default=0.0)

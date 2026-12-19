@@ -38,6 +38,7 @@ Why Name the Place works the way it does. Read the section for an area before ch
 
 - **Natural Earth** (public domain), preprocessed offline into bundled GeoJSON; never fetched at runtime.
 - **Topology rule.** Never simplify co-bordering polygons independently within one resource file. Shared borders must have bit-for-bit identical coordinates, or gaps and overlaps show during the pulse animation. Natural Earth's admin-0 and admin-1 data is already consistent, so the generators apply no simplification. If simplification is ever needed, use a topology-aware tool (e.g. TopoJSON), not per-polygon Douglas–Peucker.
+- **Lakes are one overlay** in the ocean colour, drawn over both the land and the course fills, so a lake that straddles borders (the Great Lakes, Lake Victoria) needs no per-country cutouts.
 - **Countries' `Place.location` is their capital's coordinates** (the GeoJSON `centroid` property), not a geographic centroid. Labels, pins and the trail use the curated `labelAnchor` instead.
 - **`labelAnchor` is curated by hand.** Computed centres (bbox centre, vertex average, area-weighted centroid) were rejected: concave countries such as Norway and Finland get centres outside or at the edge of their polygon.
 - **Label clashes are fixed in data, not code:** set a per-place `labelDirection` in the generator config (e.g. Bratislava `.right` to clear Vienna). The clash recurs wherever a capital sits close to its country's `labelAnchor`.

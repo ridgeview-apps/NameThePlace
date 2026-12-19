@@ -1,33 +1,14 @@
 #!/usr/bin/env python3
 """
-Generates Resources/Subnational/welsh-counties-places.geojson from Natural Earth 10m
-admin-1 data by dissolving principal areas into the 8 preserved counties.
+Natural Earth ships Wales as 22 principal areas, not the 8 preserved counties, so each
+county is the union of its principal areas. They come from one consistent layer, so
+neighbouring counties share exact border vertices (the topology rule in
+docs/decisions.md). Principal areas are keyed on `iso_3166_2`, not `name`, as in
+generate-uk-counties.py.
 
-Natural Earth ships Wales as 22 principal areas (unitary authorities — the
-current local-government units), NOT as the preserved counties used for
-ceremonial (Lieutenancy) purposes. The 8 preserved counties are aggregations of
-those principal areas — e.g. Clwyd is 4 principal areas, Gwent is 5. So each
-preserved county here is built by unioning its member principal areas with
-Shapely `unary_union`.
-
-The 22→8 mapping follows the Preserved Counties (Amendment to Boundaries)
-(Wales) Order 2003, which redrew the preserved counties to contain only whole
-principal areas (previously Conwy and Caerphilly straddled two preserved
-counties). See legislation.gov.uk/wsi/2003/974.
-
-Because every member principal area comes from the same topologically-consistent
-Natural Earth layer, the dissolved county boundary reuses the original principal
-area vertices. Adjacent preserved counties therefore share bit-for-bit identical
-border coordinates (after identical 6-dp rounding), satisfying the topology rule
-in docs/decisions.md — no gaps or overlaps during the pulse animation. No polygon
-simplification is applied; the Swift load-time LOD tiers handle overview zoom.
-
-Principal areas are keyed on `iso_3166_2` (the authoritative GSS-derived code),
-NOT on `name`. The script validates that every Welsh principal area is assigned
-to exactly one preserved county.
-
-Requires: Python 3.6+, Shapely, internet connection (~7 MB one-time download)
-Usage:    uv run --project Scripts/python python Scripts/python/generate-welsh-counties.py
+The mapping follows the Preserved Counties (Amendment to Boundaries) (Wales) Order
+2003, which made every preserved county contain only whole principal areas. See
+legislation.gov.uk/wsi/2003/974.
 """
 
 import json, os, sys
@@ -41,30 +22,23 @@ from geojson_format import write_geojson
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/Subnational/welsh-counties-places.geojson")
 
-# Pinned Natural Earth release. Do NOT use a moving ref (e.g. "master"): the
-# generated GeoJSON is committed, and verify_data.py regenerates and byte-compares
-# against it, so the source must be immutable for the check to be meaningful.
-# Bump this tag deliberately, then regenerate and commit the resulting data.
+# A pinned tag, not a moving ref like "master": verify_data.py byte-compares the
+# regenerated output against the committed copy, so the source must not change.
 NE_REF = "v5.1.2"
 NE_URL = (
     f"https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
     f"/{NE_REF}/geojson/ne_10m_admin_1_states_provinces.geojson"
 )
 
-# Natural Earth `region` values that make up Wales (the quizzed set).
 WALES_REGIONS = {"East Wales", "West Wales and the Valleys"}
 
-# Natural Earth `region` values that make up England. Used to build the England
-# backdrop (see below) and, by exclusion, to identify the Scottish regions.
 ENGLAND_REGIONS = {
     "East", "East Midlands", "Greater London", "North East", "North West",
     "South East", "South West", "West Midlands", "Yorkshire and the Humber",
 }
 NI_REGIONS = {"Northern Ireland"}
 
-# The 8 preserved counties of Wales → member principal areas by ISO 3166-2:GB
-# code. Every Welsh principal area appears in exactly one county (validated
-# below). Composition per the 2003 amendment order.
+# Every Welsh principal area appears in exactly one county (checked in main()).
 COUNTIES = {
     "CWD": {"name": "Clwyd",           "iso": ["GB-DEN", "GB-FLN", "GB-WRX", "GB-CWY"]},
     "DYF": {"name": "Dyfed",           "iso": ["GB-CMN", "GB-CGN", "GB-PEM"]},
@@ -76,10 +50,6 @@ COUNTIES = {
     "WGL": {"name": "West Glamorgan",  "iso": ["GB-NTL", "GB-SWA"]},
 }
 
-# Human-curated visual label centres (on-land, checked against each county's own
-# geometry). Preserved counties can be concave/multi-part, so an algorithmic
-# centroid may fall in the sea or a neighbour; these are used for the map label
-# and the route trail node.
 LABEL_ANCHORS = {
     "CWD": [-3.25, 53.10],
     "DYF": [-4.30, 51.95],
@@ -91,16 +61,13 @@ LABEL_ANCHORS = {
     "WGL": [-3.75, 51.70],
 }
 
-# Minimum bbox span (degrees, both axes) for a MultiPolygon part to be kept.
-# Removes tiny offshore islets that are invisible at quiz-game zoom levels while
-# retaining meaningful islands (Anglesey is ~0.3° and comfortably clears this).
+# In degrees, on both axes. Anglesey (about 0.3°) must clear it.
 MIN_PART_BBOX = 0.015
 
 
 # -- Geometry helpers ---------------------------------------------------------
 
 def _ring_2d(ring):
-    """Strip elevation; round to 6 decimal places (~0.1 m precision)."""
     return [[round(c[0], 6), round(c[1], 6)] for c in ring]
 
 
@@ -112,11 +79,7 @@ def _is_meaningful(poly_coords):
 
 
 def clean_geom(geom):
-    """
-    Convert to 2-D and remove tiny polygon fragments from MultiPolygons.
-    No simplification — dissolved county borders keep the original Natural Earth
-    principal-area vertices so adjacent counties fit together without gaps.
-    """
+    """Drops tiny MultiPolygon parts; see MIN_PART_BBOX."""
     t = geom["type"]
     if t == "Polygon":
         return {"type": "Polygon", "coordinates": [_ring_2d(r) for r in geom["coordinates"]]}
@@ -150,7 +113,6 @@ def bbox_of(geom):
 # -- Main ---------------------------------------------------------------------
 
 def main():
-    # Validate the mapping is a clean partition before any network work.
     seen = {}
     for cid, info in COUNTIES.items():
         for code in info["iso"]:
@@ -165,18 +127,11 @@ def main():
     except Exception as e:
         sys.exit(f"Download failed: {e}")
 
-    # Index Welsh principal-area geometries by ISO 3166-2 code, and gather the
-    # surrounding land into backdrop groups so England, Scotland and the island
-    # of Ireland still render as neutral context (the coarse 110m GBR/IRL
-    # world-land shapes are excluded by the course so they don't bleed past the
-    # detailed Welsh coastline). Backdrops are dissolved from the same admin-1
-    # layer as the counties, so they share exact border vertices with Wales — no
-    # gap along the Wales–England border. Scotland is "every remaining GBR
-    # region", so a new Natural Earth region name can't silently drop territory.
-    #
-    # Ireland is deliberately a single backdrop dissolved from BOTH Northern
-    # Ireland (GBR) and the Republic (IRL): unioning them removes the internal
-    # border, matching the English Counties pack.
+    # Backdrops come from the same admin-1 layer as the counties, so they share exact
+    # border vertices with Wales. Scotland is every remaining GBR region, so a new
+    # Natural Earth region name can't silently drop territory. Ireland is one backdrop
+    # dissolved from both Northern Ireland (GBR) and the Republic (IRL), as in the
+    # English counties.
     by_iso = {}
     welsh_isos = set()
     backdrop_geoms = {"GB-ENG": [], "GB-SCT": [], "IE-ISL": []}
@@ -201,13 +156,10 @@ def main():
         elif region in ENGLAND_REGIONS:
             backdrop_geoms["GB-ENG"].append(shape(geom))
         elif region in NI_REGIONS:
-            # Northern Ireland folds into the single island-of-Ireland backdrop.
             backdrop_geoms["IE-ISL"].append(shape(geom))
         else:
             backdrop_geoms["GB-SCT"].append(shape(geom))
 
-    # Coverage assertion: every Welsh principal area is mapped exactly once, and
-    # no county references a code Natural Earth didn't provide.
     mapped = set(seen)
     missing_from_map = sorted(welsh_isos - mapped)
     unknown_in_map = sorted(mapped - welsh_isos)
@@ -242,7 +194,6 @@ def main():
         })
         print(f"  + {info['name']} ({cid}) — {len(info['iso'])} principal area(s)")
 
-    # Neutral backdrop land (not quizzed, not labelled, not a distractor).
     backdrop_names = {"GB-ENG": "England", "GB-SCT": "Scotland", "IE-ISL": "Ireland"}
     for bid, name in backdrop_names.items():
         parts = backdrop_geoms[bid]

@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
 """
-Pretty-prints existing NameThePlace GeoJSON files using the same format as
-us-states-places.geojson: structured indentation for feature metadata, compact
-per-ring coordinate lines (one ring per line, not one point per line).
-
 Usage: python3 Scripts/python/pretty-print-geojson.py [file ...]
        (defaults to all *.geojson files in NameThePlace/Resources/)
 """
