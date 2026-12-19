@@ -2,8 +2,6 @@ import Foundation
 import Observation
 import SwiftData
 
-/// Owns the app's data stores. Created once in `NameThePlaceApp` and shared through the
-/// environment, along with each store it owns.
 @MainActor
 @Observable
 final class AppDataStore {
