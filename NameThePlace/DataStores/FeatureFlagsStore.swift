@@ -1,8 +1,6 @@
 import Foundation
 import Observation
 
-/// Loads the feature flags from `UserDefaults` and saves every change. Observable, so
-/// anything reading a flag updates as soon as it changes.
 @MainActor
 @Observable
 final class FeatureFlagsStore {

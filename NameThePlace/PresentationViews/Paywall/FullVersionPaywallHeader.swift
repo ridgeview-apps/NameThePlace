@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The paywall's unlock icon, title and the locked course that opened it.
 struct FullVersionPaywallHeader: View {
     let courseTitle: String
 

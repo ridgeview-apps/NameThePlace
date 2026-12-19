@@ -43,7 +43,6 @@
 		6A3D78E044D0BFB316443A73 /* generate-welsh-counties.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-welsh-counties.py"; sourceTree = "<group>"; };
 		72982447F2CCA42462B27497 /* .ruby-version */ = {isa = PBXFileReference; lastKnownFileType = text; path = ".ruby-version"; sourceTree = "<group>"; };
 		72C1B40642479EB070A0C231 /* uv.lock */ = {isa = PBXFileReference; lastKnownFileType = text; path = uv.lock; sourceTree = "<group>"; };
-		75F4B2F9BF35AAB0B39BDD93 /* Appfile */ = {isa = PBXFileReference; lastKnownFileType = text; path = Appfile; sourceTree = "<group>"; };
 		78AB20B5B245487413C8F8A3 /* generate-canada-provinces.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-canada-provinces.py"; sourceTree = "<group>"; };
 		7B991945F2A00FD5C8056552 /* generate-world-land.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-world-land.py"; sourceTree = "<group>"; };
 		7E21296B9617CCCBE16151B2 /* pretty-print-geojson.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "pretty-print-geojson.py"; sourceTree = "<group>"; };
@@ -52,7 +51,6 @@
 		845700A24274C01916249678 /* generate-us-states.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-us-states.py"; sourceTree = "<group>"; };
 		86EB2B139E8A8EC51888FD14 /* generate-uk-counties.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-uk-counties.py"; sourceTree = "<group>"; };
 		92AB9D1D8774E879A84005DD /* .python-version */ = {isa = PBXFileReference; lastKnownFileType = text; path = ".python-version"; sourceTree = "<group>"; };
-		99FB6F47D2328335ECB470DE /* Deliverfile */ = {isa = PBXFileReference; lastKnownFileType = text; path = Deliverfile; sourceTree = "<group>"; };
 		9A047E8DEAA606ACA1A9D4C5 /* generate-scotland-councils.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-scotland-councils.py"; sourceTree = "<group>"; };
 		BBB6179FD7C9696AA5EA8892 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		C99F46679C5C9A081E41AA08 /* geojson_format.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = geojson_format.py; sourceTree = "<group>"; };
@@ -202,8 +200,6 @@
 			isa = PBXGroup;
 			children = (
 				316F952D30C710CB00D2C81E /* metadata */,
-				75F4B2F9BF35AAB0B39BDD93 /* Appfile */,
-				99FB6F47D2328335ECB470DE /* Deliverfile */,
 				540EBFCB1A64C5878E28C9F6 /* Fastfile */,
 				313E111E30D2A4DD001BA28C /* Snapfile */,
 				BBB6179FD7C9696AA5EA8892 /* README.md */,

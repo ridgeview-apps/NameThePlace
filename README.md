@@ -91,7 +91,7 @@ uv run --project Scripts/python python Scripts/python/generate-country-places.py
 
 Each subnational course and the basemap have their own generator (`generate-us-states.py`, `generate-world-land.py` and so on).
 
-See [AGENTS.md](AGENTS.md) for the detailed conventions and [the design doc](docs/name-the-place-design-doc.md) for the reasoning behind them.
+See [AGENTS.md](AGENTS.md) for the detailed conventions and [the decisions doc](docs/decisions.md) for the reasoning behind them.
 
 ## Tests
 

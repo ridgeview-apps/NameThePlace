@@ -3,6 +3,8 @@ APP_VERSION_NUMBER = 1.1.0
 MAIN_TARGET_APP_ICON_NAME = AppIcon
 
 // App config / Info.plist values
+// Xcode writes INFOPLIST_KEY_* settings into the generated Info.plist. This is the home screen name; without it the
+// app shows as "NameThePlace"
 INFOPLIST_KEY_CFBundleDisplayName = Name the Place
 // The main app's page, for every build (Beta too), so reviews go to the App Store app
 APP_STORE_PRODUCT_URL = https:/$()/apps.apple.com/app/id6844546782

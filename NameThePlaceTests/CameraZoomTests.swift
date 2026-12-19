@@ -63,13 +63,11 @@ struct CameraZoomTests {
         #expect(abs(camera.zoomScale - 30_000) < 0.5)
     }
 
-    // MARK: - Place size cap
 
     private let iceland = BoundingBox(minLatitude: 63.3, maxLatitude: 66.6, minLongitude: -24.5, maxLongitude: -13.5)
     private let chile = BoundingBox(minLatitude: -56, maxLatitude: -17.5, minLongitude: -76, maxLongitude: -66.4)
     private let luxembourg = BoundingBox(minLatitude: 49.4, maxLatitude: 50.2, minLongitude: 5.7, maxLongitude: 6.5)
 
-    /// The longest side `bbox` spans on screen at `zoomScale`.
     private func longestSide(of bbox: BoundingBox, at zoomScale: Double) -> Double {
         let rect = MapProjection.worldRect(for: bbox)
         return max(rect.width, rect.height) * zoomScale

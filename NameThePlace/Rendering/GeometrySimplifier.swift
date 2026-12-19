@@ -1,15 +1,7 @@
 import Foundation
 
-/// Ramer–Douglas–Peucker polygon simplification, run once at load to build the
-/// coarse `TieredGeometry` tiers used when the map is zoomed out.
-///
-/// At continental/world zoom a country's full-resolution coastline projects to far
-/// more vertices than the screen can resolve, and every one is reprojected each
-/// animation frame. Dropping vertices that sit within `tolerance` degrees of the
-/// simplified outline cuts that per-frame cost with no visible change at those zooms.
 enum GeometrySimplifier {
-    /// Simplifies every polygon's rings, dropping any that collapse below a valid
-    /// closed ring (< 4 points). Returns nil only if nothing survives.
+    /// Drops rings that collapse below 4 points; nil only if nothing survives.
     static func simplify(_ polygons: [Polygon], tolerance: Double) -> [Polygon]? {
         let simplified = polygons.compactMap { polygon -> Polygon? in
             let exterior = simplifyRing(polygon.exterior, tolerance: tolerance)
@@ -23,9 +15,8 @@ enum GeometrySimplifier {
         return simplified.isEmpty ? nil : simplified
     }
 
-    /// Simplifies one closed ring. A ring shares its first and last point, so it is
-    /// split at the vertex farthest from the start and each arc is simplified between
-    /// fixed endpoints — the standard way to apply RDP to a loop without collapsing it.
+    /// RDP needs fixed endpoints, so the closed ring is split at the vertex farthest from its start
+    /// and each arc is simplified separately.
     private static func simplifyRing(_ ring: Ring, tolerance: Double) -> Ring {
         var points = ring
         if points.count > 1, points.first == points.last { points.removeLast() }
@@ -47,11 +38,9 @@ enum GeometrySimplifier {
         result.removeLast()  // drop the shared split vertex before appending the second arc
         result.append(contentsOf: douglasPeucker(secondArc, tolerance: tolerance))
 
-        // Fall back to the original ring if simplification over-collapsed it.
         return result.count >= 4 ? result : ring
     }
 
-    /// Iterative RDP over an open polyline with fixed endpoints.
     private static func douglasPeucker(_ points: [Coordinate], tolerance: Double) -> [Coordinate] {
         guard points.count > 2 else { return points }
         let toleranceSquared = tolerance * tolerance
@@ -88,8 +77,7 @@ enum GeometrySimplifier {
         return dx * dx + dy * dy
     }
 
-    /// Squared distance from `point` to segment `a`–`b`, treating lon/lat as planar.
-    /// Adequate for simplification tolerances far smaller than any polygon.
+    /// Treats lon/lat as planar, which is fine at these tolerances.
     private static func perpendicularSquaredDistance(
         _ point: Coordinate,
         _ a: Coordinate,

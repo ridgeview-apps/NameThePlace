@@ -1,24 +1,11 @@
 #!/usr/bin/env python3
 """
-Generates world-land.geojson — the 110m-resolution background land layer.
+French Guiana is split from France so the South America course can hide just the
+`GUF` background shape.
 
-Downloads Natural Earth 110m admin-0 country polygons, strips all properties
-except those needed by PlaceLoader (id, name, kind, centroid, bbox), and
-writes the result to NameThePlace/Resources/Basemap/world-land.geojson.
-
-No polygon simplification is applied and no countries are filtered — the layer
-keeps global context while splitting French Guiana from France so the South
-America course can hide only the overlapping `GUF` background shape.
-
-Known data quirks handled at the rendering layer (not here):
-  - Antarctica has a vertex at lat=-90 (Mercator infinity) — clamped in
-    MapProjection.worldPoint to ±85.0511°.
-  - Russia and Fiji cross the antimeridian — handled by MapView.addRing
-    which detects longitude jumps > 180° and uses path.move instead of
-    path.addLine for those edges.
-
-Usage:
-    python3 Scripts/python/generate-world-land.py
+Natural Earth quirks handled by the renderer, not here: Antarctica reaches lat -90,
+which MapProjection clamps, and Russia and Fiji cross the antimeridian, which
+MapView.addRing breaks the path at.
 """
 
 import json, os
@@ -30,10 +17,8 @@ OUTPUT = os.path.abspath(
     os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/Basemap/world-land.geojson")
 )
 
-# Pinned Natural Earth release. Do NOT use a moving ref (e.g. "master"): the
-# generated GeoJSON is committed, and verify_data.py regenerates and byte-compares
-# against it, so the source must be immutable for the check to be meaningful.
-# Bump this tag deliberately, then regenerate and commit the resulting data.
+# A pinned tag, not a moving ref like "master": verify_data.py byte-compares the
+# regenerated output against the committed copy, so the source must not change.
 NE_REF = "v5.1.2"
 NE_URL = (
     f"https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
@@ -62,7 +47,6 @@ def _ring_2d(ring):
 
 
 def clean_geom(geom):
-    """Strip 3-D coordinates; keep all polygons (no region filtering)."""
     t = geom["type"]
     if t == "Polygon":
         return {"type": "Polygon", "coordinates": [_ring_2d(r) for r in geom["coordinates"]]}
@@ -156,11 +140,8 @@ def main():
         aid = _get(p, "ADM0_A3", "adm0_a3")
         if not aid:
             continue
-        # Natural Earth uses a few non-ISO ADM0_A3 codes; normalise them to the ISO
-        # codes the course place files use, so RootView.filteredBackgroundPlaces can
-        # strip the coarse 110m polygon under the detailed course polygon. Without this
-        # the background shape bleeds through the (semi-transparent) course fill —
-        # e.g. Palestine (PSX→PSE), South Sudan (SDS→SSD).
+        # Without the ISO code, GameStore.filteredBackgroundPlaces can't drop this
+        # coarse shape, and it shows through the translucent course fill.
         aid = ADM0_A3_TO_ISO.get(aid, aid)
 
         cg = clean_geom(geom)
@@ -169,9 +150,7 @@ def main():
 
         name = _get(p, "ADMIN", "admin", "NAME", "name", default=aid)
 
-        # LABEL_X/LABEL_Y are human-curated visual centers from Natural Earth.
-        # Fall back to bbox center when absent or invalid (0.0 can occur for some
-        # features and is a less useful position than the bbox midpoint).
+        # Natural Earth's LABEL_X/LABEL_Y are hand-placed, but some features have 0.0.
         lx = _get(p, "LABEL_X", "label_x")
         ly = _get(p, "LABEL_Y", "label_y")
         if lx and ly and lx != 0.0 and ly != 0.0:

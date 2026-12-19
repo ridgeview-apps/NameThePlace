@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
 """
-Reorder a paired country/state course and its matching capital course.
-
-The route order lives in Resources/*.json, but this helper makes route edits
-less error-prone by preserving existing node metadata such as cameraOverride,
-distractorExcludeIds, contextPlaceIds, and startAnimationDuration.
-
 Usage examples, from repo root:
     uv run --project Scripts/python python Scripts/python/reorder-course.py africa MAR DZA TUN ...
     uv run --project Scripts/python python Scripts/python/reorder-course.py europe ISL IRL GBR ...

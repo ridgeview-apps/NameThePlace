@@ -14,7 +14,6 @@ struct ProgressStoreTests {
         store = ProgressStore(modelContext: modelContainer.mainContext)
     }
 
-    // MARK: - Records
 
     @Test func firstFinishCreatesRecord() throws {
         store.saveRecord(courseResource: "europe", correctCount: 3, totalCount: 5)
@@ -46,7 +45,6 @@ struct ProgressStoreTests {
         #expect(record.lastPlayedDate > .distantPast)
     }
 
-    // MARK: - Saved game
 
     @Test func saveProgressStoresWhereThePlayerIs() throws {
         let session = try startedSession()
@@ -100,7 +98,6 @@ struct ProgressStoreTests {
         #expect(try savedSessions().isEmpty)
     }
 
-    // MARK: - Helpers
 
     private func startedSession(nodeCount: Int = 3) throws -> CourseSession {
         let nodes = ["A", "B", "C", "D", "E"].prefix(nodeCount).map { makeNode(placeId: $0) }

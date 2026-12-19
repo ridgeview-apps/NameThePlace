@@ -27,7 +27,6 @@ struct ArrivalLabelTests {
         #expect(ArrivalLabel.cappedScale(2.0, labelWidth: 400, availableWidth: 300) == 1.0)
     }
 
-    // MARK: - Frame
 
     @Test(arguments: [
         (LabelDirection.right, CGRect(x: 100, y: 90, width: 60, height: 20)),
@@ -44,7 +43,6 @@ struct ArrivalLabelTests {
         #expect(frame == expected)
     }
 
-    // MARK: - Keeping the label on screen
 
     /// An iPhone-sized map with the 16pt margin.
     private let bounds = CGRect(x: 16, y: 16, width: 358, height: 812)

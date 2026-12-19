@@ -1,7 +1,6 @@
 import Foundation
 import StoreKit
 
-/// What the data stores need from outside the app, so tests can supply their own.
 struct AppDependencies: Sendable {
     let userDefaults: UserDefaults
     let fullVersionProductID: String
@@ -25,8 +24,6 @@ extension AppDependencies {
         fullVersionProductID: liveFullVersionProductID
     )
 
-    /// Set per build configuration in `Config/*.xcconfig`, because each App Store
-    /// Connect app (main and Beta) needs its own product ID.
     private static var liveFullVersionProductID: String {
         guard let id = Bundle.main.object(forInfoDictionaryKey: "fullVersionProductID") as? String,
             !id.isEmpty

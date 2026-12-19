@@ -1,14 +1,5 @@
 #!/usr/bin/env python3
-"""
-Generates Resources/Subnational/canada-provinces-places.geojson from Natural Earth 10m admin-1 data.
-
-No polygon simplification is applied - shared province/territory borders stay
-topologically identical between adjacent regions, so polygons fit together
-without gaps or overlaps.
-
-Requires: Python 3.6+, internet connection (~7 MB one-time download)
-Usage:    python3 Scripts/python/generate-canada-provinces.py
-"""
+"""No polygon simplification: see the topology rule in docs/decisions.md."""
 
 import json, os, sys
 from urllib.request import urlopen
@@ -17,17 +8,15 @@ from geojson_format import write_geojson
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/Subnational/canada-provinces-places.geojson")
 
-# Pinned Natural Earth release. Do NOT use a moving ref (e.g. "master"): the
-# generated GeoJSON is committed, and verify_data.py regenerates and byte-compares
-# against it, so the source must be immutable for the check to be meaningful.
-# Bump this tag deliberately, then regenerate and commit the resulting data.
+# A pinned tag, not a moving ref like "master": verify_data.py byte-compares the
+# regenerated output against the committed copy, so the source must not change.
 NE_REF = "v5.1.2"
 NE_URL = (
     f"https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
     f"/{NE_REF}/geojson/ne_10m_admin_1_states_provinces.geojson"
 )
 
-# Province/territory name as it appears in Natural Earth -> app metadata.
+# Keyed by the exact Natural Earth name.
 REGIONS = {
     "Yukon": {
         "id": "YT",
@@ -111,15 +100,13 @@ REGIONS = {
     },
 }
 
-# Minimum bbox span (degrees, both axes) for a MultiPolygon part to be kept.
-# Removes tiny islands that are invisible at quiz-game zoom levels.
+# In degrees, on both axes.
 MIN_PART_BBOX = 0.03
 
 
 # -- Geometry helpers ---------------------------------------------------------
 
 def _ring_2d(ring):
-    """Strip elevation; round to 6 decimal places (~0.1 m precision)."""
     return [[round(c[0], 6), round(c[1], 6)] for c in ring]
 
 
@@ -131,11 +118,7 @@ def _is_meaningful(poly_coords):
 
 
 def clean_geom(geom):
-    """
-    Convert to 2-D and remove tiny polygon fragments from MultiPolygons.
-    No simplification - shared borders remain bit-for-bit identical between
-    adjacent provinces/territories so they fit together without gaps or overlaps.
-    """
+    """Drops tiny MultiPolygon parts; see MIN_PART_BBOX."""
     t = geom["type"]
     if t == "Polygon":
         return {"type": "Polygon", "coordinates": [_ring_2d(r) for r in geom["coordinates"]]}

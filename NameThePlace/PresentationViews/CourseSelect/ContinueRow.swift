@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// The saved game's row: tap to continue, or use its menu to continue, start over in any
-/// playback mode, or discard the progress.
 struct ContinueRow: View {
     let courseTitle: String
     let questionNumber: Int
@@ -32,7 +30,6 @@ struct ContinueRow: View {
         .courseCardBackground()
     }
 
-    /// "Question 3 / 46", plus "• Reverse" or "• Shuffle" when the game isn't in order.
     private var progress: LocalizedStringResource {
         guard let modeLabel = playbackMode.progressLabel else {
             return .courseSelectContinueProgressInOrder(questionNumber, questionCount)
@@ -47,8 +44,6 @@ struct ContinueRow: View {
             } label: {
                 Label(.courseSelectMenuContinue, systemImage: "play.fill")
             }
-            // A submenu rather than a section, so starting over doesn't read as another way to
-            // continue.
             Menu {
                 PlaybackModeButtons(onSelect: onStartOver)
             } label: {

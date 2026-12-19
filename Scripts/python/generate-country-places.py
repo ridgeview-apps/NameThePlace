@@ -1,40 +1,13 @@
 #!/usr/bin/env python3
 """
-Generates NameThePlace GeoJSON place files for country-level courses.
-
-Downloads Natural Earth admin-0 country polygons and, optionally, admin-0
-capital points from the populated-places dataset.
-
-Resolution:
-    50m by default (ne_50m_admin_0_countries). This gives clean, recognisable
-    shapes at country-zoom levels without the vertex count of 10m data, which
-    causes jitter during pan/zoom. Override per-region with "resolution": "10m"
-    if a region genuinely needs higher detail.
-
-No polygon simplification is applied — see design doc §4 topology rule.
-
-Overseas territories are filtered by checking whether each MultiPolygon part's
-centroid falls within any of the clip_regions. Use multiple regions to handle
-countries whose relevant parts are not all in one contiguous area (e.g. Iceland
-is far from mainland Europe).
-
-For countries whose main landmass spans continents (e.g. Russia), use the
-clip_geometry config key to apply a Shapely polygon intersection after the
-centroid filter. This produces a clean geometric clip (e.g. European Russia
-only) rather than a whole-part keep/drop. Requires: pip install shapely
-
-Usage (run from project root):
+Usage, from the repo root:
     uv run --project Scripts/python python Scripts/python/generate-country-places.py <region>
-
-Requires the uv virtual environment in Scripts/python/.venv (created by running
-`uv sync` inside Scripts/python/ once). Shapely is declared in pyproject.toml.
 
 Regions: europe, north-america, asia, africa, south-america, oceania
 
-After running, review labelAnchor values (sourced from Natural Earth LABEL_X/
-LABEL_Y) and adjust manually for any that look off. Re-running will overwrite.
-If a country or capital is missing from Natural Earth, add it to
-MANUAL_CAPITALS or MANUAL_GEOMETRIES below.
+Uses 50m data by default, not 10m: 10m's vertex count causes jitter during pan and
+zoom. A region can set "resolution": "10m" if it needs the detail. See the topology
+rule in docs/decisions.md before simplifying anything.
 """
 
 import json, os, sys
@@ -50,10 +23,8 @@ except ImportError:
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# Pinned Natural Earth release. Do NOT use a moving ref (e.g. "master"): the
-# generated GeoJSON is committed, and verify_data.py regenerates and byte-compares
-# against it, so the source must be immutable for the check to be meaningful.
-# Bump this tag deliberately, then regenerate and commit the resulting data.
+# A pinned tag, not a moving ref like "master": verify_data.py byte-compares the
+# regenerated output against the committed copy, so the source must not change.
 NE_REF = "v5.1.2"
 _NE_BASE = f"https://raw.githubusercontent.com/nvkelso/natural-earth-vector/{NE_REF}/geojson"
 
@@ -61,9 +32,8 @@ NE_COUNTRIES_URLS = {
     "50m": f"{_NE_BASE}/ne_50m_admin_0_countries.geojson",
     "10m": f"{_NE_BASE}/ne_10m_admin_0_countries.geojson",
 }
-# Map-units dataset: same schema as countries, but overseas territories are
-# separate features rather than parts of the sovereign country's MultiPolygon.
-# Use map_units_ids in a region config for territories not in the countries file.
+# Same schema as countries, but overseas territories are separate features rather
+# than parts of the sovereign country's MultiPolygon.
 NE_MAP_UNITS_URLS = {
     "50m": f"{_NE_BASE}/ne_50m_admin_0_map_units.geojson",
     "10m": f"{_NE_BASE}/ne_10m_admin_0_map_units.geojson",
@@ -74,7 +44,7 @@ NE_PLACES_URL = f"{_NE_BASE}/ne_10m_populated_places.geojson"
 #
 # adm0_ids:         Natural Earth ADM0_A3 codes. Use these, not ISO_A3 — France
 #                   and Norway have ISO_A3 = -99 in Natural Earth data.
-# resolution:       "50m" (default) or "10m". Use 50m for country-level courses.
+# resolution:       "50m" (default) or "10m".
 # include_capitals: emit a capital entry (kind: capital) for each country.
 # skip_cap_ids:     countries whose capital entry should be omitted; typically
 #                   self-referential city-states (Vatican).
@@ -100,46 +70,28 @@ REGIONS = {
     "europe": {
         "output": "../../NameThePlace/Resources/World/europe-places.geojson",
         "adm0_ids": [
-            # Atlantic / British Isles
             "ISL", "IRL", "GBR",
-            # Iberian Peninsula & Pyrenean microstate
             "PRT", "ESP", "AND",
-            # Western Europe & Benelux microstates
             "FRA", "MCO", "LUX", "BEL", "NLD",
-            # Central Europe & Alpine microstates
             "DEU", "LIE", "CHE", "AUT",
-            # Italian Peninsula & embedded microstates
             "ITA", "SMR", "VAT",
-            # Mediterranean islands
             "MLT", "GRC", "CYP",
-            # Western & Southern Balkans
             "ALB", "MNE", "KOS", "MKD", "BGR", "SRB", "BIH", "HRV", "SVN",
-            # Eastern Europe
             "HUN", "ROU", "MDA", "UKR", "BLR", "RUS",
-            # Baltic states
             "POL", "LTU", "LVA", "EST",
-            # Nordic
             "FIN", "SWE", "NOR", "DNK",
-            # Central (completing the loop)
             "CZE", "SVK",
         ],
-        # Countries whose main landmass centroid falls outside clip_regions (so the
-        # centroid filter would drop them) but which should be geometrically clipped
-        # to a specific bbox. Requires Shapely. Keyed by ADM0_A3; value is
-        # [minLon, minLat, maxLon, maxLat] of the region to retain.
+        # Keyed by ADM0_A3: the [minLon, minLat, maxLon, maxLat] box to keep, via Shapely.
+        # A country whose main landmass centroid falls outside clip_regions also needs
+        # no_clip_ids, or the centroid filter drops it first.
         "no_clip_ids": {"RUS"},  # bypass centroid filter so all parts reach Shapely
         "clip_geometry": {
-            # Russia clipped east to 100°E. The RUS country/capital questions frame
-            # European Russia (lon 20–65°E) via cameraOverride, so the 100°E cut sits
-            # well off-screen to the right — Russia reads as continuing eastward rather
-            # than ending at a straight seam. Retains Kaliningrad, Kola Peninsula, and
-            # Novaya Zemlya; still drops the Far East / antimeridian crossing.
+            # 100°E is well east of European Russia's cameraOverride (20–65°E), so the
+            # straight cut stays off-screen. Drops the Far East, which crosses the antimeridian.
             "RUS": [19.0, 44.0, 100.0, 77.0],
         },
         "include_capitals": True,
-        # Vatican City's capital is itself (Vatican City) — a self-referential question,
-        # so skip it. Monaco and San Marino are kept: their capitals (Monaco / City of
-        # San Marino) are still worth asking even though they share the country name.
         "skip_cap_ids": {"VAT"},
         "cap_label_dir": {
             "SVK": "right",   # Bratislava: avoids overlap with Vienna
@@ -151,8 +103,8 @@ REGIONS = {
             "LUX": "Luxembourg City",   # disambiguates from the country name
             "UKR": "Kyiv",              # Natural Earth may use 'Kiev'
             "KOS": "Pristina",           # Natural Earth may use 'Prishtina'
-            "CYP": "Nicosia",           # ensure English name
-            "GRC": "Athens",            # ensure English name (not 'Athina')
+            "CYP": "Nicosia",
+            "GRC": "Athens",            # Natural Earth may use 'Athina'
         },
         "clip_regions": [
             [-11.0, 34.0, 52.0, 72.0],  # mainland Europe incl. Cyprus & Ukraine
@@ -165,11 +117,8 @@ REGIONS = {
     "north-america": {
         "output": "../../NameThePlace/Resources/World/north-america-places.geojson",
         "adm0_ids": [
-            # Mainland (north → south)
             "CAN", "USA", "MEX",
-            # Central America
             "GTM", "BLZ", "HND", "SLV", "NIC", "CRI", "PAN",
-            # Caribbean (west → east, then Lesser Antilles north → south)
             "CUB", "JAM", "HTI", "DOM", "BHS",
             "ATG", "KNA", "DMA", "LCA", "BRB", "VCT", "GRD", "TTO",
         ],
@@ -180,25 +129,16 @@ REGIONS = {
         "cap_label_dir": {
             "HND": "above",  # Tegucigalpa: lift label clear of the Central America crowd
         },
-        # Hand-tuned country labelAnchors (see label_anchor_overrides note in main).
-        # Tiny multi-island states whose NE LABEL_X/Y sits in the sea between islands;
-        # values are central on-land points on the main (capital) island.
+        # NE's LABEL_X/Y for these multi-island states sits in the sea between islands.
         "label_anchor_overrides": {
             "ATG": [-61.7857, 17.084],
             "VCT": [-61.2011, 13.2486],
             "TTO": [-61.2525, 10.4343],
         },
-        # Shapely clips for countries whose full NE polygon is too complex at 50m.
-        # Canada: clips the far high-Arctic above 75°N — a latitude that falls in the
-        #   open water of the Parry Channel, so the cut edge sits in sea rather than
-        #   slicing an island. Keeps the recognisable archipelago (Baffin, Victoria,
-        #   Banks) and the Hudson Bay shape; drops only the remote Queen Elizabeth
-        #   Islands (Ellesmere etc.). simplify_islands (below) then thins the ocean-only
-        #   island coastlines so this fuller Canada costs fewer vertices than the old
-        #   70°N chop, without touching the US-bordering mainland.
-        # USA: two-box union keeps the contiguous lower-48 AND mainland Alaska (west to
-        #   168°W), while dropping Hawaii and the far Aleutian chain that crosses the
-        #   antimeridian and inflates the bbox to near-world width.
+        # Canada: 75°N falls in the open water of the Parry Channel, so the cut doesn't
+        #   slice an island. simplify_islands then thins the ocean-only islands.
+        # USA: drops Hawaii and the far Aleutians, which cross the antimeridian and widen
+        #   the bbox to nearly the whole world.
         "clip_geometry": {
             "CAN": [-141.0, 41.0, -52.0, 75.0],
             "USA": [
@@ -206,10 +146,7 @@ REGIONS = {
                 [-168.0, 54.0, -130.0, 72.0],   # Alaska mainland + panhandle
             ],
         },
-        # Douglas-Peucker tolerance (degrees) applied to every polygon part EXCEPT the
-        # largest-area one. The kept part carries any shared land border (here the US
-        # border on the mainland) and stays verbatim, so its topology is preserved;
-        # islands border only ocean, so thinning them independently is safe (§4).
+        # Douglas-Peucker tolerance in degrees; see simplify_non_mainland.
         "simplify_islands": {"CAN": 0.03},
         "clip_regions": [
             [-180.0, 7.0, -50.0, 84.0],
@@ -218,17 +155,12 @@ REGIONS = {
     "asia": {
         "output": "../../NameThePlace/Resources/World/asia-places.geojson",
         "adm0_ids": [
-            # Middle East / West Asia
             "TUR", "GEO", "ARM", "AZE",
             "SYR", "LBN", "ISR", "PSX", "JOR", "IRQ", "IRN",
             "SAU", "YEM", "OMN", "ARE", "QAT", "BHR", "KWT",
-            # Central Asia
             "KAZ", "UZB", "TKM", "KGZ", "TJK",
-            # South Asia
             "AFG", "PAK", "IND", "NPL", "BTN", "BGD", "LKA", "MDV",
-            # East Asia
             "CHN", "MNG", "PRK", "KOR", "JPN", "TWN",
-            # Southeast Asia (NE ADM0_A3 for Timor-Leste is "TLS")
             "MMR", "THA", "LAO", "VNM", "KHM", "MYS", "SGP", "BRN", "IDN", "PHL", "TLS",
         ],
         "id_overrides": {"PSX": "PSE"},  # remap NE code to ISO 3166-1 alpha-3
@@ -239,7 +171,6 @@ REGIONS = {
         "cap_label_dir": {
             "PSX": "above",  # Ramallah: avoids crowding Jerusalem on the next question
         },
-        # Hand-tuned country labelAnchor (see label_anchor_overrides note in main).
         "label_anchor_overrides": {
             "PSE": [35.2478, 31.948],  # centre on Ramallah; NE label sits further N in the West Bank
             "MYS": [101.6869, 3.139],  # Kuala Lumpur; separates Malaysia from Singapore
@@ -252,19 +183,13 @@ REGIONS = {
     "africa": {
         "output": "../../NameThePlace/Resources/World/africa-places.geojson",
         "adm0_ids": [
-            # North Africa
             "MAR", "DZA", "TUN", "LBY", "EGY",
-            # West Africa
             "MRT", "SEN", "GMB", "GNB", "GIN", "SLE", "LBR",
             "CIV", "GHA", "BFA", "TGO", "BEN", "NGA", "MLI", "NER",
-            # Central Africa
             "CMR", "TCD", "CAF", "COD", "COG", "GAB", "GNQ", "STP", "AGO",
-            # East Africa / Horn (South Sudan: NE ADM0_A3 is "SDS", remapped to "SSD")
             "SDN", "SDS", "ERI", "ETH", "DJI", "SOM",
             "UGA", "RWA", "BDI", "KEN", "TZA",
-            # Southern Africa
             "MOZ", "MWI", "ZMB", "ZWE", "NAM", "BWA", "ZAF", "LSO", "SWZ",
-            # Islands
             "CPV", "MDG", "COM", "SYC", "MUS",
         ],
         "include_capitals": True,
@@ -273,25 +198,18 @@ REGIONS = {
             "DZA": "Algiers",   # NE may use "Alger"
             "ZAF": "Pretoria",  # use administrative capital; NE may say "Tshwane"
         },
-        # Hand-tuned country labelAnchors (see label_anchor_overrides note in main).
         "label_anchor_overrides": {
             "GNQ": [10.4705, 1.5652],  # mainland Río Muni; NE label sits offshore near Bioko
             "STP": [6.6066, 0.2381],   # São Tomé island; NE label sits in the sea
         },
-        # Natural Earth's countries layer omits Somaliland from Somalia in this
-        # POV, leaving a missing land patch between Djibouti/Ethiopia and Somalia.
-        # The course treats Somaliland as part of the Somalia quiz answer, so merge
-        # the SOL map unit into SOM visually.
+        # Natural Earth's countries layer leaves Somaliland out of Somalia, so a patch of
+        # land would be missing. The course counts it as part of Somalia.
         "merge_map_units": {
             "SOM": ["SOL"],
         },
-        # Carve Western Sahara out of Morocco. Natural Earth's default POV splits
-        # the territory along the Moroccan Wall (berm): the MAR feature already
-        # includes the Moroccan-controlled western portion (El Aaiún, Dakhla) and
-        # only the Polisario "Free Zone" is the separate SAH feature — so neither
-        # is the full internationally-recognised territory. Union MAR+SAH and split
-        # at the treaty boundary (parallel 27°40'N) to yield Morocco proper (north)
-        # and the whole of Western Sahara (south). Requires Shapely.
+        # Natural Earth splits Western Sahara along the Moroccan Wall: MAR includes the
+        # Moroccan-controlled west, and SAH is only the Polisario "Free Zone". Union them
+        # and split at the treaty boundary (27°40'N) to get the whole territory.
         "split_territories": [
             {
                 "output_id": "ESH",
@@ -315,20 +233,16 @@ REGIONS = {
             "ARG", "BOL", "BRA", "CHL", "COL", "ECU",
             "FRA", "GUY", "PER", "PRY", "SUR", "URY", "VEN",
         ],
-        # French Guiana is part of France's MultiPolygon in the Natural Earth
-        # countries dataset (ADM0_A3 = FRA). The SA clip region keeps only the
-        # South American part (French Guiana; centroid ≈ -53°E, 4°N) and
-        # discards mainland France and all other French territories. The
-        # overrides below rename and re-ID the resulting feature correctly.
+        # French Guiana is part of FRA's MultiPolygon in Natural Earth; the clip region
+        # keeps only that part, and these overrides rename and re-ID it.
         "name_overrides": {"FRA": "French Guiana"},
         "id_overrides":   {"FRA": "GUF"},
         "iso2_overrides": {"FRA": "GF"},
         "include_capitals": True,
-        # Natural Earth maps the FRA feature's capital to Paris (outside the SA clip),
-        # so set French Guiana's capital (Cayenne) explicitly. Keyed by ADM0_A3.
+        # Natural Earth gives the FRA feature Paris as its capital.
         "cap_overrides": {"FRA": {"name": "Cayenne", "lon": -52.3333, "lat": 4.9333}},
-        # Natural Earth's Paraguay LABEL_X/Y sits high in the Chaco; use the
-        # clipped polygon centroid so the country label/pin reads visually centered.
+        # Natural Earth's Paraguay LABEL_X/Y sits high in the Chaco; this is the clipped
+        # polygon's centroid.
         "label_anchor_overrides": {"PRY": [-58.4001, -23.2282]},
         "clip_regions": [
             [-82.0, -56.0, -34.0, 13.0],  # South American mainland
@@ -337,19 +251,16 @@ REGIONS = {
     "oceania": {
         "output": "../../NameThePlace/Resources/World/oceania-places.geojson",
         "adm0_ids": [
-            # Australasia / Melanesia
             "AUS", "NZL", "PNG", "SLB", "VUT", "FJI",
-            # Polynesia
             "TON", "WSM", "TUV", "KIR",
-            # Micronesia
             "NRU", "MHL", "FSM", "PLW",
         ],
         "include_capitals": True,
         "cap_name_overrides": {
             "NZL": "Wellington",
         },
-        # Pacific island capitals are clustered around small landmasses; lift labels
-        # away from country labels where the default below placement can collide.
+        # Pacific capitals sit close to their country labels, where the default below
+        # placement can collide.
         "cap_label_dir": {
             "FJI": "above",
             "TON": "above",
@@ -371,9 +282,8 @@ REGIONS = {
             "PLW": [134.6242, 7.5006],
         },
         "clip_geometry": {
-            # Natural Earth's NZL feature includes remote Pacific islands near 172°W,
-            # which inflates the bbox to near-world width and makes the course camera
-            # frame New Zealand from far too high. Keep the main NZ landmass region.
+            # Natural Earth's NZL includes remote islands near 172°W, which widen the bbox to
+            # nearly the whole world and frame the course camera far too high.
             "NZL": [165.0, -48.0, 180.0, -33.0],
         },
         "clip_regions": [
@@ -384,7 +294,7 @@ REGIONS = {
 }
 
 # ISO 3166-1 alpha-2 overrides for countries where Natural Earth ISO_A2 = -99.
-# Same data issue as ISO_A3 = -99 (documented in design doc §16). Keyed by ADM0_A3.
+# Same data issue as ISO_A3 = -99. Keyed by ADM0_A3.
 ISO2_OVERRIDES = {
     "FRA": "FR",
     "NOR": "NO",
@@ -397,7 +307,6 @@ ISO2_OVERRIDES = {
 MANUAL_CAPITALS = {
     # USA: NE may classify Washington D.C. differently; pin it explicitly.
     "USA": {"name": "Washington D.C.", "lon": -77.0369, "lat": 38.8951},
-    # Asian small states and politically complex capitals.
     "SGP": {"name": "Singapore",           "lon": 103.8198, "lat":  1.3521},
     "MDV": {"name": "Malé",                "lon":  73.5093, "lat":  4.1755},
     "BRN": {"name": "Bandar Seri Begawan", "lon": 114.9480, "lat":  4.9431},
@@ -490,11 +399,7 @@ def clean_geom(geom, clip_regions, exclude_regions):
 
 
 def _normalize_shape(result):
-    """Normalize a Shapely geometry to a rounded GeoJSON Polygon/MultiPolygon dict.
-
-    Collapses GeometryCollections to their polygon parts and rounds coordinates
-    to 6dp (stripping any Z values). Raises RuntimeError if no polygon remains.
-    """
+    """Collapses GeometryCollections to their polygons; raises RuntimeError if none remain."""
     if result.is_empty:
         raise RuntimeError("geometry operation produced an empty result")
     if result.geom_type == "GeometryCollection":
@@ -521,14 +426,9 @@ def _normalize_shape(result):
 
 
 def shapely_clip(geom_dict, clip_bbox):
-    """Intersect a GeoJSON geometry dict with one or more bounding boxes.
+    """clip_bbox is one [minLon, minLat, maxLon, maxLat] box or a list of them, unioned.
 
-    clip_bbox may be a single [minLon,minLat,maxLon,maxLat] list, or a list of
-    such lists — in the latter case the boxes are unioned so disjoint regions
-    (e.g. lower-48 + Alaska) can be retained in one pass.
-
-    Returns a normalized GeoJSON geometry dict (Polygon or MultiPolygon only).
-    Raises RuntimeError if Shapely isn't installed or the result is empty.
+    Raises RuntimeError if Shapely is missing or the result is empty.
     """
     if not HAS_SHAPELY:
         raise RuntimeError("Shapely required for clip_geometry. Install with: pip install shapely")
@@ -540,19 +440,13 @@ def shapely_clip(geom_dict, clip_bbox):
 
 
 def simplify_non_mainland(geom_dict, tol):
-    """Simplify every polygon part except the largest-area one.
-
-    The largest part typically carries the country's shared land borders and is
-    returned verbatim, so those boundaries stay byte-identical to the neighbour's
-    (the topology rule, design doc §4). All other parts are islands bordering only
-    ocean, so a per-part Douglas-Peucker simplification of them cannot desync any
-    neighbour. Returns a normalized GeoJSON geometry dict.
-    """
+    """The largest part carries any land borders and stays verbatim, so only ocean-only
+    islands are thinned (the topology rule in docs/decisions.md)."""
     if not HAS_SHAPELY:
         raise RuntimeError("Shapely required for simplify_islands. Install with: pip install shapely")
     g = shape(geom_dict)
     if g.geom_type == "Polygon":
-        return geom_dict  # single part — nothing but the mainland to keep
+        return geom_dict
     parts = list(g.geoms)
     mainland = max(parts, key=lambda p: p.area)
     kept = []
@@ -567,13 +461,7 @@ def simplify_non_mainland(geom_dict, tol):
 
 
 def split_at_latitude(geom_dicts, split_lat):
-    """Union the given GeoJSON geometry dicts, then split at a parallel of latitude.
-
-    Returns (north, south) normalized GeoJSON geometry dicts — the parts of the
-    union above and below split_lat respectively. Used to carve a territory out
-    of a parent country along an internationally-recognised boundary that
-    Natural Earth's point-of-view data draws elsewhere (e.g. Western Sahara).
-    """
+    """Returns (north, south)."""
     if not HAS_SHAPELY:
         raise RuntimeError("Shapely required for split_territories. Install with: pip install shapely")
     merged = unary_union([shape(g) for g in geom_dicts])
@@ -686,10 +574,8 @@ def main():
     merge_map_units = region.get("merge_map_units", {})
     resolution = region.get("resolution", "50m")
 
-    # Territory splits: carve a child territory out of a parent along a latitude
-    # boundary (see split_at_latitude / the africa config for Western Sahara).
-    # merge_ids reference NE features that aren't emitted standalone but must be
-    # fetched so they can be unioned into the parent before the split.
+    # merge_ids features aren't emitted on their own, but are fetched to union into the
+    # parent before the split.
     split_territories = region.get("split_territories", [])
     split_by_parent = {st["parent_id"]: st for st in split_territories}
     split_extra_ids = {mid for st in split_territories for mid in st.get("merge_ids", [])}
@@ -737,10 +623,7 @@ def main():
 
     # ── Download capitals (populated places) ─────────────────────────────────
     caps_lookup = dict(MANUAL_CAPITALS)
-    # Region-specific capital overrides beat both MANUAL_CAPITALS and Natural Earth
-    # (seeded here so the NE pass below skips these aids). Use when NE's capital for
-    # a feature is wrong for this region — e.g. FRA→Cayenne for French Guiana, since
-    # NE points the FRA feature at Paris. Keyed by ADM0_A3.
+    # Seeded first, so they beat both MANUAL_CAPITALS and Natural Earth.
     caps_lookup.update(region.get("cap_overrides", {}))
     if region.get("include_capitals"):
         print("Downloading Natural Earth populated places (~5 MB)…")
@@ -805,9 +688,6 @@ def main():
             except RuntimeError as e:
                 sys.exit(f"  ✗ {aid} — merge_map_units failed: {e}")
 
-        # Territory split: union the parent with any merge_ids, cut at split_lat,
-        # keep the configured side for the parent and stash the other for the
-        # child feature emitted just after this country (+ its capital).
         st = split_by_parent.get(aid)
         child_geom = None
         if st:
@@ -829,10 +709,8 @@ def main():
         name = name_overrides.get(aid) or _get(p, "ADMIN", "admin", "NAME", "name", default=aid)
         iso2 = iso2_overrides.get(aid) or _get(p, "ISO_A2", "iso_a2") or ISO2_OVERRIDES.get(aid)
 
-        # labelAnchor: Natural Earth LABEL_X/LABEL_Y are human-curated visual centers.
-        # Review after running — adjust manually if any look off.
-        # Skip NE label properties when id_overrides remaps this feature (e.g. FRA→GUF):
-        # the NE properties belong to the original country, not the output one.
+        # For an id_overrides feature (e.g. FRA→GUF), the NE label properties belong to the
+        # source country.
         bbox_center = [round((bb[0] + bb[2]) / 2, 4), round((bb[1] + bb[3]) / 2, 4)]
         if output_id == aid:
             lx = _get(p, "LABEL_X", "label_x")
@@ -845,14 +723,10 @@ def main():
         else:
             label_anchor = bbox_center
 
-        # Manual labelAnchor override: hand-tuned visual centers that beat NE's
-        # LABEL_X/Y (e.g. anchors NE places offshore, or too close to a neighbour).
-        # Keyed by output id so these survive regeneration — the single source of
-        # truth for placements that would otherwise be lost on re-run.
+        # Keyed by output id.
         if output_id in label_anchor_overrides:
             label_anchor = label_anchor_overrides[output_id]
 
-        # Centroid = capital city coordinates (see design doc §16)
         cap_info = caps_lookup.get(aid)
         if output_id != aid:
             centroid = bbox_center
@@ -880,7 +754,6 @@ def main():
 
         features.append({"type": "Feature", "properties": country_props, "geometry": cg})
 
-        # Capital entry follows its country
         if region.get("include_capitals") and aid not in skip_caps:
             if not cap_info:
                 print(f"  ⚠ {aid} — no capital in populated places; skipping cap entry", file=sys.stderr)
@@ -903,7 +776,6 @@ def main():
         label = output_id if output_id != aid else aid
         print(f"  ✓ {label} ({name}){cap_note}")
 
-        # Emit the split-off child territory (country + capital) after its parent.
         if st and child_geom is not None:
             child_bb = bbox_of(child_geom)
             child_center = [round((child_bb[0] + child_bb[2]) / 2, 4),

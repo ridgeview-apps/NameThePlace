@@ -7,9 +7,7 @@ struct PlaceLoader {
         case malformedProperties(String)
     }
 
-    /// Loads and parses a GeoJSON FeatureCollection from the app bundle into a Place dictionary keyed by place ID.
-    /// - Parameter strict: When true (default), any feature that fails validation throws and aborts the load.
-    ///   Pass false for background/context layers where invalid features should be skipped silently.
+    /// - Parameter strict: False skips invalid features instead of throwing (for background layers).
     static func places(
         fromResource resource: String,
         withExtension ext: String = "geojson",
@@ -32,9 +30,6 @@ struct PlaceLoader {
         return result
     }
 
-    /// Loads line geometry (LineString / MultiLineString features) from a GeoJSON
-    /// FeatureCollection as arrays of coordinates — used for the dashed border overlay.
-    /// Polygon features, if any, are ignored.
     static func borderPaths(
         fromResource resource: String,
         withExtension ext: String = "geojson"
@@ -47,7 +42,6 @@ struct PlaceLoader {
         return collection.features.flatMap { $0.geometry?.lines ?? [] }
     }
 
-    /// Loads and parses a Course JSON file from the app bundle.
     static func course(fromResource resource: String) throws -> Course {
         guard let url = Bundle.main.url(forResource: resource, withExtension: "json") else {
             throw LoaderError.resourceNotFound("\(resource).json")
@@ -56,8 +50,6 @@ struct PlaceLoader {
         return try JSONDecoder().decode(Course.self, from: data)
     }
 }
-
-// MARK: - GeoJSON decoding (private)
 
 private struct GeoJSONFeatureCollection: Decodable { let features: [GeoJSONFeature] }
 
@@ -106,7 +98,7 @@ private struct GeoJSONFeature: Decodable {
             id: properties.id,
             name: properties.name,
             kind: kind,
-            centroid: centroid,
+            location: centroid,
             bbox: bbox,
             geometry: tiered,
             labelAnchor: labelAnchor,
@@ -122,14 +114,12 @@ private struct GeoJSONFeature: Decodable {
         let kind: String
         let centroid: [Double]  // [lon, lat]
         let bbox: [Double]  // [minLon, minLat, maxLon, maxLat]
-        let labelAnchor: [Double]?  // [lon, lat] optional override for label placement
+        let labelAnchor: [Double]?  // [lon, lat]
         let isoAlpha2: String?
         let subtitle: String?
         let labelDirection: LabelDirection?
     }
 }
-
-// MARK: - GeoJSON line decoding (border overlay)
 
 private struct GeoJSONLineCollection: Decodable { let features: [GeoJSONLineFeature] }
 

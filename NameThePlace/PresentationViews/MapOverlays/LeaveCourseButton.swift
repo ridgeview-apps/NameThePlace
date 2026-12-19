@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Asks to leave the current course. Stays neutral rather than taking the theme tint.
 struct LeaveCourseButton: View {
     let action: () -> Void
 

@@ -2,7 +2,6 @@ import Foundation
 import Testing
 @testable import NameThePlace
 
-// MARK: - Shared test fixtures
 
 let testGeometry = TieredGeometry(high: nil, mid: nil, low: nil)
 let testBBox = BoundingBox(minLatitude: 0, maxLatitude: 1, minLongitude: 0, maxLongitude: 1)
@@ -18,7 +17,7 @@ func makePlace(
         id: id,
         name: name,
         kind: kind,
-        centroid: Coordinate(latitude: lat, longitude: lon),
+        location: Coordinate(latitude: lat, longitude: lon),
         bbox: testBBox,
         geometry: testGeometry,
         labelAnchor: nil,
@@ -55,7 +54,7 @@ func makeCourse(nodes: [Node], showContextLabels: Bool = false) throws -> Course
     return try JSONDecoder().decode(Course.self, from: Data(json.utf8))
 }
 
-/// Five geographically spread country places — enough for a full 3-distractor pool.
+/// Enough places for a full 3-distractor pool.
 let fivePlaces: [String: Place] = {
     let all: [Place] = [
         makePlace(id: "A", name: "Alpha", lat: 0, lon: 0),

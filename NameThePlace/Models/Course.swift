@@ -4,15 +4,13 @@ struct Course: Identifiable, Codable, Sendable {
     let id: String
     let title: String
     let region: String
-    /// Bundle resource name (no extension) of the GeoJSON places file for this course.
+    /// Bundle resource name, without extension.
     let placesResource: String
     let nodes: [Node]
-    /// When true, context place name labels are shown on-map during questions (e.g. country name during a capital question).
     let showContextLabels: Bool
-    /// Extra world-land feature IDs to remove from the background when this course is active.
+    /// IDs of `world-land` features, not course places.
     let backgroundExcludeIds: [String]
-    /// Optional GeoJSON resource of line geometry drawn as a dashed internal border
-    /// over the course fills (e.g. the Republic of Ireland / Northern Ireland border).
+    /// Bundle resource name of a line-geometry GeoJSON, without extension.
     let borderOverlayResource: String?
 
     init(from decoder: Decoder) throws {

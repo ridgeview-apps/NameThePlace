@@ -7,7 +7,6 @@ import Testing
 @MainActor
 struct PurchaseStoreTests {
 
-    /// A fresh, empty suite per test, so tests never touch the app's real defaults.
     private let userDefaults: UserDefaults
 
     init() throws {
@@ -99,8 +98,6 @@ struct PurchaseStoreTests {
         #expect(store.hasFullAccess == false)
     }
 
-    /// The paywall says "nothing to restore" from the purchase alone, so a tester with the bypass
-    /// on still hears that no purchase was found.
     @Test func restoreReportsThePurchaseNotTheBypass() async throws {
         let store = makeStore(isPaywallBypassed: true, installEnvironment: .sandbox)
         await store.refreshAllowsPaywallBypass()

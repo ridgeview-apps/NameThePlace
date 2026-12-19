@@ -1,20 +1,10 @@
 #!/usr/bin/env python3
 """
-Generates Resources/Subnational/ireland-border.geojson: the Republic of Ireland / Northern
-Ireland land border, as a single MultiLineString drawn as a dashed overlay on
-the "Irish Counties" course.
-
-The border is derived the same way — and from the same pinned Natural Earth
-release — as generate-ireland-counties.py, so it sits exactly on the shared edge
-of the county polygons: dissolve the 6 NI counties into one area and the 26 ROI
-counties into another, then intersect the two areas. Because the interiors are
-disjoint and the two areas are edge-adjacent, that intersection is the 1-D land
-boundary between them (Lough Foyle in the north-west to Carlingford Lough in the
-east). The NI/ROI county membership is imported from the counties generator so
-the two files can never disagree about which counties are in which jurisdiction.
-
-Requires: Python 3.6+, Shapely, internet connection (~7 MB one-time download)
-Usage:    uv run --project Scripts/python python Scripts/python/generate-ireland-border.py
+The border is the intersection of the dissolved NI and ROI county areas, built from
+the same pinned Natural Earth release as generate-ireland-counties.py, so it sits
+exactly on the counties' shared edge. The two areas only touch, so their intersection
+is the 1-D land boundary. The NI/ROI membership is imported from the counties
+generator so the two files can't disagree.
 """
 
 import importlib.util, json, os, sys
@@ -30,7 +20,6 @@ OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/Subnational/irel
 
 
 def _counties_module():
-    """Load the sibling counties generator to reuse its ROI/NI membership + NE ref."""
     spec = importlib.util.spec_from_file_location(
         "gen_ireland_counties", os.path.join(SCRIPT_DIR, "generate-ireland-counties.py")
     )
@@ -40,7 +29,7 @@ def _counties_module():
 
 
 def _round_line(coords):
-    """Strip elevation; round to 6 decimal places to match the county vertices."""
+    """Rounds to 6 decimal places to match the county vertices."""
     return [[round(c[0], 6), round(c[1], 6)] for c in coords]
 
 

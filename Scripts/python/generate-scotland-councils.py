@@ -1,22 +1,9 @@
 #!/usr/bin/env python3
 """
-Generates Resources/Subnational/scotland-councils-places.geojson from Natural Earth 10m
-admin-1 data: Scotland's 32 council areas, plus neutral backdrop land.
-
-Natural Earth ships Scotland as exactly its 32 council areas (the current
-unitary local authorities), keyed on `iso_3166_2`. Unlike the English and Welsh
-packs there is NO dissolve step — each council area is emitted as-is; the only
-processing is 2-D flattening, 6-dp rounding and tiny-islet removal, matching the
-other UK packs so borders stay bit-for-bit consistent with the backdrops.
-
-Scotland is identified as "every GBR region that isn't England, Wales or
-Northern Ireland", so a new Natural Earth region name can't silently drop
-Scottish territory. Display names are taken from the SCOTLAND dict below (not
-Natural Earth's `name`), which fixes NE's "North Ayshire" typo and prefers the
-common forms "Perth and Kinross" and "Western Isles".
-
-Requires: Python 3.6+, Shapely, internet connection (~7 MB one-time download)
-Usage:    uv run --project Scripts/python python Scripts/python/generate-scotland-councils.py
+Natural Earth ships Scotland as exactly its 32 council areas, so there's no dissolve
+step. Scotland is every GBR region that isn't England, Wales or Northern Ireland, so
+a new Natural Earth region name can't silently drop Scottish territory. Display names
+come from SCOTLAND, not NE's `name`, which has a "North Ayshire" typo.
 """
 
 import json, os, sys
@@ -30,18 +17,15 @@ from geojson_format import write_geojson
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT = os.path.join(SCRIPT_DIR, "../../NameThePlace/Resources/Subnational/scotland-councils-places.geojson")
 
-# Pinned Natural Earth release. Do NOT use a moving ref (e.g. "master"): the
-# generated GeoJSON is committed, and verify_data.py regenerates and byte-compares
-# against it, so the source must be immutable for the check to be meaningful.
-# Bump this tag deliberately, then regenerate and commit the resulting data.
+# A pinned tag, not a moving ref like "master": verify_data.py byte-compares the
+# regenerated output against the committed copy, so the source must not change.
 NE_REF = "v5.1.2"
 NE_URL = (
     f"https://raw.githubusercontent.com/nvkelso/natural-earth-vector"
     f"/{NE_REF}/geojson/ne_10m_admin_1_states_provinces.geojson"
 )
 
-# GBR regions that make up England / Wales / Northern Ireland. Everything else
-# under GBR is Scotland (the quizzed set); the first two also seed backdrops.
+# Every other GBR region is Scotland.
 ENGLAND_REGIONS = {
     "East", "East Midlands", "Greater London", "North East", "North West",
     "South East", "South West", "West Midlands", "Yorkshire and the Humber",
@@ -49,9 +33,7 @@ ENGLAND_REGIONS = {
 WALES_REGIONS = {"East Wales", "West Wales and the Valleys"}
 NI_REGIONS = {"Northern Ireland"}
 
-# Scotland's 32 council areas → display name, keyed by ISO 3166-2:GB code. The
-# script asserts this is exactly the set of non-England/Wales/NI GBR units NE
-# ships (no missing, no unknown). Names are chosen here rather than read from NE.
+# Keyed by ISO 3166-2:GB code; main() asserts this matches NE's Scottish set exactly.
 SCOTLAND = {
     "GB-ABD": "Aberdeenshire",
     "GB-ABE": "Aberdeen",
@@ -87,16 +69,10 @@ SCOTLAND = {
     "GB-ZET": "Shetland",
 }
 
-# Short in-app IDs (the ISO code without the "GB-" prefix). Unique within the
-# file; used as place ids in the course JSON and route trail.
 def _place_id(iso):
     return iso[3:]
 
 
-# Human-curated visual label centres (on-land, checked against each area's own
-# geometry). Council areas can be multi-part (islands) or concave, so an
-# algorithmic centroid may fall in the sea; these are used for the map label and
-# the route trail node.
 LABEL_ANCHORS = {
     "GB-ABD": [-2.60, 57.30],
     "GB-ABE": [-2.15, 57.15],
@@ -132,16 +108,13 @@ LABEL_ANCHORS = {
     "GB-ZET": [-1.25, 60.30],
 }
 
-# Minimum bbox span (degrees, both axes) for a MultiPolygon part to be kept.
-# Removes tiny offshore islets that are invisible at quiz-game zoom levels while
-# retaining meaningful islands (Orkney, Shetland and the Western Isles clear it).
+# In degrees, on both axes. Orkney, Shetland and the Western Isles must clear it.
 MIN_PART_BBOX = 0.015
 
 
 # -- Geometry helpers ---------------------------------------------------------
 
 def _ring_2d(ring):
-    """Strip elevation; round to 6 decimal places (~0.1 m precision)."""
     return [[round(c[0], 6), round(c[1], 6)] for c in ring]
 
 
@@ -153,11 +126,7 @@ def _is_meaningful(poly_coords):
 
 
 def clean_geom(geom):
-    """
-    Convert to 2-D and remove tiny polygon fragments from MultiPolygons.
-    No simplification — council-area borders keep the original Natural Earth
-    vertices so they fit the backdrops without gaps or overlaps.
-    """
+    """Drops tiny MultiPolygon parts; see MIN_PART_BBOX."""
     t = geom["type"]
     if t == "Polygon":
         return {"type": "Polygon", "coordinates": [_ring_2d(r) for r in geom["coordinates"]]}
@@ -198,16 +167,9 @@ def main():
     except Exception as e:
         sys.exit(f"Download failed: {e}")
 
-    # Index Scottish council-area geometries by ISO code, and gather the
-    # surrounding land into backdrop groups so England, Wales and the island of
-    # Ireland still render as neutral context (the coarse 110m GBR/IRL world-land
-    # shapes are excluded by the course so they don't bleed past the detailed
-    # Scottish coastline). Backdrops are dissolved from the same admin-1 layer as
-    # the council areas, so they share exact border vertices with Scotland — no
-    # gap along the Scotland–England border.
-    #
-    # Ireland is deliberately a single backdrop dissolved from BOTH Northern
-    # Ireland (GBR) and the Republic (IRL), matching the other UK packs.
+    # Backdrops come from the same admin-1 layer as the council areas, so they share
+    # exact border vertices with Scotland. Ireland is one backdrop dissolved from both
+    # Northern Ireland (GBR) and the Republic (IRL), as in the other UK packs.
     by_iso = {}
     scottish_isos = set()
     backdrop_geoms = {"GB-ENG": [], "GB-WLS": [], "IE-ISL": []}
@@ -230,14 +192,12 @@ def main():
         elif region in NI_REGIONS:
             backdrop_geoms["IE-ISL"].append(shape(geom))
         else:
-            # Everything else under GBR is Scotland (the quizzed set).
             code = props.get("iso_3166_2")
             if not code:
                 continue
             scottish_isos.add(code)
             by_iso[code] = shape(geom)
 
-    # Coverage assertion: the NE Scottish set matches SCOTLAND exactly.
     mapped = set(SCOTLAND)
     missing_from_map = sorted(scottish_isos - mapped)
     unknown_in_map = sorted(mapped - scottish_isos)
@@ -267,7 +227,6 @@ def main():
         })
         print(f"  + {SCOTLAND[iso]} ({_place_id(iso)})")
 
-    # Neutral backdrop land (not quizzed, not labelled, not a distractor).
     backdrop_names = {"GB-ENG": "England", "GB-WLS": "Wales", "IE-ISL": "Ireland"}
     for bid, name in backdrop_names.items():
         parts = backdrop_geoms[bid]

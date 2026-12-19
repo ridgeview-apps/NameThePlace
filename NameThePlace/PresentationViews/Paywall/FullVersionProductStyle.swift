@@ -1,7 +1,6 @@
 import StoreKit
 import SwiftUI
 
-/// The paywall's buy button for the Full Version product, with its price.
 struct FullVersionProductStyle: ProductViewStyle {
     func makeBody(configuration: Configuration) -> some View {
         switch configuration.state {
@@ -17,8 +16,6 @@ struct FullVersionProductStyle: ProductViewStyle {
                 }
                 .buttonStyle(.borderedProminent)
 
-                // The feature list above already says what's included, so the product's own
-                // description isn't repeated here.
                 Text(.paywallOneOffPurchase)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -34,9 +31,8 @@ struct FullVersionProductStyle: ProductViewStyle {
     }
 }
 
-/// The buy button's text in paper colour, like the completion sheet's ink buttons. The button
-/// is filled with the ink tint, which turns cream in Dark Mode, where the style's default white
-/// text would be unreadable.
+/// Paper-coloured text: the button is filled with the ink tint, which turns cream in Dark Mode,
+/// where the style's default white text would be unreadable.
 private struct BuyButtonLabel: View {
     let price: String
 

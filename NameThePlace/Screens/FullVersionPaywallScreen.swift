@@ -70,8 +70,7 @@ struct FullVersionPaywallScreen: View {
     }
 }
 
-/// Purchase outcomes the product view doesn't report itself (`RestorePurchasesButton` handles
-/// restores). Success needs no alert: the paywall closes once the purchase unlocks the courses.
+/// Purchase outcomes the product view doesn't report itself.
 private enum PaywallAlert {
     case purchaseFailed(errorMessage: String)
     case purchasePending

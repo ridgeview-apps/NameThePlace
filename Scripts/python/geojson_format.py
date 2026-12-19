@@ -1,9 +1,3 @@
-"""
-Shared GeoJSON pretty-printer for NameThePlace scripts.
-
-Format: structured indentation for feature metadata, compact per-ring
-coordinate lines (one ring per line, not one point per line).
-"""
 
 import json
 
@@ -54,7 +48,6 @@ def _fmt_props(props):
 
 
 def write_geojson(coll, path):
-    """Write a GeoJSON FeatureCollection to path with structured formatting."""
     FI = "    "   # 4 sp — feature braces
     KI = "      " # 6 sp — keys inside each feature
 

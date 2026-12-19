@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// A round icon button floating over the map.
 struct MapOverlayButton: View {
     let systemName: String
     let accessibilityLabel: LocalizedStringResource
@@ -15,7 +14,6 @@ struct MapOverlayButton: View {
     }
 }
 
-/// The icon inside a map overlay control, coloured with the current tint.
 struct MapOverlayIcon: View {
     let systemName: String
 

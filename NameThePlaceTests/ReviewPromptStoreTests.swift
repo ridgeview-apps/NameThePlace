@@ -6,14 +6,12 @@ import Testing
 @MainActor
 struct ReviewPromptStoreTests {
 
-    /// A fresh, empty suite per test, so tests never touch the app's real defaults.
     private let userDefaults: UserDefaults
 
     init() throws {
         userDefaults = try #require(UserDefaults(suiteName: "ReviewPromptStoreTests-\(UUID().uuidString)"))
     }
 
-    // MARK: - Decision
 
     @Test func asksAfterEnoughFinishedCoursesWithAGoodScore() {
         #expect(shouldRequestReview(finishedCourseCount: 3, correctCount: 8, totalCount: 10))
@@ -40,7 +38,6 @@ struct ReviewPromptStoreTests {
         #expect(shouldRequestReview(finishedCourseCount: 3, lastRequestedAppVersion: "0.9"))
     }
 
-    // MARK: - Store
 
     @Test func startsWithNothingSaved() {
         let store = makeStore()
@@ -85,7 +82,6 @@ struct ReviewPromptStoreTests {
         #expect(makeStore().finishedCourseCount == 2)
     }
 
-    // MARK: - Helpers
 
     private func makeStore(appVersion: String = "1.0") -> ReviewPromptStore {
         ReviewPromptStore(userDefaults: userDefaults, appVersion: appVersion)

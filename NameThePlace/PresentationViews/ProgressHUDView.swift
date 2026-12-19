@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// Persistent top-of-screen progress readout: score chips, question count, and a slim progress
-/// bar. Lives above the map rather than inside `QuestionPanelView` so it stays visible through
-/// the flight transitions between questions, instead of blinking out with the panel.
 struct ProgressHUDView: View {
     let questionNumber: Int
     let totalCount: Int
@@ -56,7 +53,6 @@ struct ProgressHUDView: View {
             Image(systemName: icon).font(.caption2.weight(.bold))
             Text(count, format: .number).font(.caption.weight(.semibold))
         }
-        // Solid chip with white text: a tinted-on-tint chip washes out over the frosted HUD.
         .foregroundStyle(.white)
         .padding(.horizontal, 7)
         .padding(.vertical, 3)

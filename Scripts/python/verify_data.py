@@ -1,28 +1,5 @@
 #!/usr/bin/env python3
 """
-Drift guard for the generated data pipeline and Resource course configuration.
-
-Regenerates every committed data file from its generator (against the pinned
-NE_REF Natural Earth release) into a temp file, then byte-compares it to the
-copy on disk. Also verifies that top-level Resources/*.json config files are
-written with the canonical pretty-printed JSON serializer and that paired
-country/state + capital courses stay in matching route order. Exits non-zero
-if any file differs.
-
-The generators are the single source of truth for everything under
-NameThePlace/Resources/ that they produce — those files must never be edited by
-hand. If this check fails, it's one of:
-  • someone hand-edited a generated file  → move the change into the generator's
-    config (e.g. label_anchor_overrides / the STATES dict) and regenerate; or
-  • NE_REF was bumped                      → regenerate and commit the new data.
-
-Covers: generate-country-places.py (all regions), generate-us-states.py,
-generate-canada-provinces.py, generate-uk-counties.py,
-generate-welsh-counties.py, generate-scotland-councils.py,
-generate-ireland-counties.py, generate-ireland-border.py,
-generate-world-land.py, generate-lakes.py, pretty-printing for top-level
-Resources/*.json, and paired course route alignment.
-
 Usage (from project root):
     uv run --project Scripts/python python Scripts/python/verify_data.py
     uv run --project Scripts/python python Scripts/python/verify_data.py --quick
@@ -194,9 +171,8 @@ def _formatted_json(data):
 
 
 def _resource_json_paths():
-    """Every hand-authored course JSON under Resources/ (recursing subfolders),
-    excluding the asset catalog's own Contents.json files and the icon.json
-    inside Icon Composer's .icon bundles (both are Xcode's own format)."""
+    """Skips the asset catalog's Contents.json files and the icon.json inside .icon
+    bundles, which are in Xcode's own format."""
     return [
         p
         for p in RESOURCES_DIR.rglob("*.json")
@@ -213,7 +189,6 @@ def _load_resource_json(resource_name):
 
 
 def _verify_json_format():
-    """Return top-level Resource JSON files that are not canonically formatted."""
     failures = []
     for path in sorted(_resource_json_paths()):
         label = path.name
@@ -259,7 +234,6 @@ def _verify_course_pair(
     capital_question_type,
     capital_suffix,
 ):
-    """Return failures for one country/state course and its matching capital course."""
     failures = []
     label = f"{base_resource}.json ↔ {capital_resource}.json"
     try:
@@ -381,7 +355,6 @@ def _parse_args():
 
 
 def _generated_labels():
-    """Set of every output filename the generators know how to produce."""
     return {label for label, *_ in _targets()}
 
 

@@ -6,7 +6,6 @@ import Testing
 @MainActor
 struct FeatureFlagsStoreTests {
 
-    /// A fresh, empty suite per test, so tests never touch the app's real defaults.
     private let userDefaults: UserDefaults
 
     init() throws {

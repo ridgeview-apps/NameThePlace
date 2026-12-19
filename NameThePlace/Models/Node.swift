@@ -11,25 +11,22 @@ enum QuestionType: String, Codable, Sendable {
     case mcqCouncilAreaName
 }
 
-/// Explicit camera framing for a node, overriding the default bbox-derived frame.
 struct CameraFrame: Codable, Sendable {
     let bbox: BoundingBox
-    /// Symmetric padding applied to all four sides as a fraction of the bbox dimensions.
+    /// Fraction of the bbox's size added on each side.
     let paddingFraction: Double
 }
 
 struct Node: Codable, Sendable {
     let placeId: String
     let questionType: QuestionType
-    /// When set, overrides the automatic bbox framing derived from the place's geometry.
+    /// Nil frames the place's own bbox.
     let cameraOverride: CameraFrame?
-    /// Optional first-node camera animation duration in seconds, used only when a course starts on this node.
+    /// Seconds; only used when a course starts on this node.
     let startAnimationDuration: Double?
-    /// When set, restricts distractor selection to this explicit pool instead of the default nearest-N algorithm.
+    /// Nil uses the nearest-N pool.
     let distractorPoolOverride: [String]?
-    /// Place IDs to exclude from the distractor pool, applied before the nearest-N algorithm.
-    /// Use for geographically misleading neighbours (e.g. exclude Vatican from Italy's pool and vice versa).
+    /// Removed before the nearest-N pick.
     let distractorExcludeIds: [String]?
-    /// Place IDs whose polygons should be highlighted as geographic context during this question (e.g. the parent country for a capital question).
     let contextPlaceIds: [String]?
 }
