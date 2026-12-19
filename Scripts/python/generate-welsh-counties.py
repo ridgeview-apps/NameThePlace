@@ -19,7 +19,7 @@ Because every member principal area comes from the same topologically-consistent
 Natural Earth layer, the dissolved county boundary reuses the original principal
 area vertices. Adjacent preserved counties therefore share bit-for-bit identical
 border coordinates (after identical 6-dp rounding), satisfying the topology rule
-in design doc §4 — no gaps or overlaps during the pulse animation. No polygon
+in docs/decisions.md — no gaps or overlaps during the pulse animation. No polygon
 simplification is applied; the Swift load-time LOD tiers handle overview zoom.
 
 Principal areas are keyed on `iso_3166_2` (the authoritative GSS-derived code),

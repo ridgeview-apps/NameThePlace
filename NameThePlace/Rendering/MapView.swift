@@ -1012,6 +1012,8 @@ private struct CurrentPlaceMarker: View {
                 isPulsing = true
             }
         }.onChange(of: ringPulses) { _, newValue in
+            // The marker is already on screen while framing (ringPulses false), so onAppear has
+            // fired by the time the question turns the ring on.
             guard newValue else { return }
             withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) {
                 isPulsing = true

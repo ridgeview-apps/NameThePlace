@@ -7,7 +7,7 @@ this repo. The root `CLAUDE.md` imports this file.
 
 > The app was previously named "Name That Place" (`NameThatPlace`). If any script, file, or reference uses that old identifier, update it to "Name the Place" / `NameThePlace`.
 
-"Name the Place" is an offline-first iOS/SwiftUI geography quiz game. Players travel along pre-planned routes (e.g. Iceland → Ireland → UK) answering multiple-choice questions as the camera pans/zooms to each place. Courses cover countries, capitals, and states, provinces and counties. See `/docs/name-the-place-design-doc.md` for the full design — read the relevant section before implementing any new subsystem.
+"Name the Place" is an offline-first iOS/SwiftUI geography quiz game. Players travel along pre-planned routes (e.g. Iceland → Ireland → UK) answering multiple-choice questions as the camera pans/zooms to each place. Courses cover countries, capitals, and states, provinces and counties. `docs/decisions.md` records why the app works the way it does: read the relevant section before changing that area. Ideas and open questions after 1.0 are in `docs/roadmap.md`.
 
 ## Git & commits
 
@@ -18,14 +18,14 @@ this repo. The root `CLAUDE.md` imports this file.
 
 ## Status
 
-Pre-launch. The gameplay loop, persistence, purchases and CI are in place. Open work before the first App Store release is tracked in `docs/pre-launch.md`; add launch-relevant items there and tick them when done.
+1.0 is live on the App Store. Ideas and open questions are in `docs/roadmap.md`.
 
 `CourseCatalogue.categories` is the list of shipped courses: **Countries** (every continent), **Capitals** (country capitals, then US state and Canadian province capitals) and **Regions** (US states, Canadian provinces and territories, English, Welsh and Irish counties, Scottish council areas).
 
 ## Adding a course
 
 - Add it through the generated-data pipeline (see "Data pipeline" below): a deterministic generator script, the bundled resources, the course config, a `CourseCatalogue` entry, any `verify_data.py` updates, then `verify_data.py`, build and tests.
-- **`CourseEntry.title`** — a short label (e.g. "Europe"); the category already says what's being named.
+- **Course titles** — place first, then what's named: "Europe Countries", "Irish Counties". `CourseEntry.title` is the short label (e.g. "Europe"), since the category already says what's being named.
 - **Subnational courses** — make the place-type decision explicit before generating data (e.g. council areas vs historic counties vs ceremonial/traditional counties).
 - **Any new premium course** — also update `PresentationViews/Paywall/FullVersionFeatures.swift`, the paywall's hand-maintained list of what the Full Version includes.
 
@@ -81,7 +81,7 @@ The GeoJSON resource files are **generated outputs, not editable source.** Their
 | `Resources/Basemap/world-land.geojson` | `generate-world-land.py` |
 | `Resources/Basemap/lakes.geojson` | `generate-lakes.py` |
 
-See design doc §4 and §5 for the topology rule and per-file provenance.
+See `docs/decisions.md` (Map data) for the topology rule.
 
 **Never hand-edit a generated file.** Doing so silently drifts the data away from the scripts, so the next regeneration reverts the change. Every data change goes through the generator instead:
 - Label placement tweaks → generator config: `label_anchor_overrides` / `cap_label_dir` (country generator, keyed by output id) or the `STATES` dict (`generate-us-states.py`).
@@ -126,9 +126,9 @@ When changing a `labelAnchor`, verify the point is **on-land** (point-in-polygon
 
 - Swift 6, strict concurrency checking on. Use async/await and actors, not completion-handler patterns.
 - SwiftUI only — no UIKit unless something is genuinely impossible in SwiftUI. iOS 18+ deployment target.
-- No MapKit, no third-party mapping SDK. The map is a custom `Canvas`-based renderer with a hand-rolled lat/lon → screen projection (Web Mercator). See design doc §4 for why MapKit was rejected — do not reintroduce it.
+- No MapKit, no third-party mapping SDK. The map is a custom `Canvas`-based renderer with a hand-rolled lat/lon → screen projection (Web Mercator). See `docs/decisions.md` (Map) for why MapKit was rejected — do not reintroduce it.
 - No third-party dependencies for the MVP. If SPM packages are added later, note them here.
-- Country/place geometry comes from Natural Earth data (public domain), preprocessed offline into bundled simplified GeoJSON (see design doc §4). Never fetch map data over the network at runtime — offline is a hard requirement.
+- Country/place geometry comes from Natural Earth data (public domain), preprocessed offline into bundled GeoJSON (see "Data pipeline"). Never fetch map data over the network at runtime — offline is a hard requirement.
 
 ## Architecture
 
@@ -161,10 +161,10 @@ The app's source folders mirror Tube Service's Swift packages, but they're plain
 | Folder | Contents | Rule |
 |---|---|---|
 | `NameThePlace/App/` | App entry point, `AppDataStore`, `AppDependencies`, `AppConfig`, small app-wide extensions | Wiring only |
-| `NameThePlace/Models/` | `Place`, `Course`, `Node`, `CourseCatalogue`, `FeatureFlags`, SwiftData models (design doc §5) | Value types plus the `@Model` classes; no logic that needs a store |
-| `NameThePlace/Engine/` | `CourseSession`, `Question`: progression, questions, distractors, scoring, state machine (design doc §8) | No SwiftUI, Canvas or map knowledge — reusable for future "Name the ___" games (design doc §3, §13) |
+| `NameThePlace/Models/` | `Place`, `Course`, `Node`, `CourseCatalogue`, `FeatureFlags`, SwiftData models | Value types plus the `@Model` classes; no logic that needs a store |
+| `NameThePlace/Engine/` | `CourseSession`, `Question`: progression, questions, distractors, scoring, state machine | No SwiftUI, Canvas or map knowledge — reusable for future "Name the ___" games |
 | `NameThePlace/DataStores/` | The stores above, plus `PlaceLoader` for the bundled data | No views |
-| `NameThePlace/Rendering/` | `MapView` (Canvas), projection, camera, geometry simplification, the Vintage Atlas `MapTheme`, visual states (design doc §6, §7) | Read "Rendering performance" first |
+| `NameThePlace/Rendering/` | `MapView` (Canvas), projection, camera, geometry simplification, the Vintage Atlas `MapTheme`, visual states | Read "Rendering performance" first |
 | `NameThePlace/PresentationViews/` | "Dumb", previewable views: question panel, completion sheet, course-select header and rows, paywall parts, map overlays, Settings view, shared styling, `OlderOSFallbacks` | Take values and closures; never read a store from the environment |
 | `NameThePlace/Screens/` | `GameScreen`, `CourseSelectScreen`, `SettingsScreen`, `FullVersionPaywallScreen`, `FeatureFlagsScreen` | Read stores and compose presentation views |
 | `NameThePlace/Resources/` | Generated GeoJSON and course JSON (`World/`, `Subnational/`, `Basemap/`), `Localizable.xcstrings`, asset catalog, app icons | Generated data comes from `Scripts/python/` (see "Data pipeline") |
@@ -172,7 +172,7 @@ The app's source folders mirror Tube Service's Swift packages, but they're plain
 | `NameThePlaceUITests/` | XCUIAutomation UI tests: `ScreenshotTests` (captured by `fastlane screenshots` through the `NameThePlaceUITests` scheme and its Screenshots test plan), page objects and `SnapshotHelper` | Only reached through the UI test scheme; branch checks don't run it |
 | `Config/` | xcconfigs (Base, Debug, Release, `CI/Beta`, `CI/Prod`) and the local StoreKit config | — |
 | `Scripts/`, `fastlane/`, `.github/` | Data generators, lint, release lanes and workflows | Shown in the Xcode `Tooling` group, where `fastlane/` and `Scripts/` files are listed by hand |
-| `docs/` | Design doc and the pre-launch checklist | — |
+| `docs/` | Decisions and the roadmap | — |
 
 ### Where new code goes
 
@@ -199,7 +199,7 @@ This is a standard Xcode-managed project (`.xcodeproj`), created and maintained 
 - SwiftUI views stay small and composable — no giant `body` closures. Extract subviews.
 - No force-unwraps (`!`) or force-tries in shipped code paths.
 - Models are value types (`struct`), apart from the SwiftData `@Model` classes; store and engine state is `@Observable`.
-- Respect the engine/renderer split (design doc §3): the core engine has zero knowledge of maps, Canvas, or SwiftUI rendering details.
+- Respect the engine/renderer split: the core engine has zero knowledge of maps, Canvas, or SwiftUI rendering details.
 - Limit changes to what was asked; do not make unrelated edits.
 - Use the Testing framework for unit tests and XCUIAutomation for UI tests.
 

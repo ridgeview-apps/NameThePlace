@@ -11,7 +11,7 @@ Resolution:
     causes jitter during pan/zoom. Override per-region with "resolution": "10m"
     if a region genuinely needs higher detail.
 
-No polygon simplification is applied — see design doc §4 topology rule.
+No polygon simplification is applied — see the topology rule in docs/decisions.md.
 
 Overseas territories are filtered by checking whether each MultiPolygon part's
 centroid falls within any of the clip_regions. Use multiple regions to handle
@@ -209,7 +209,7 @@ REGIONS = {
         # Douglas-Peucker tolerance (degrees) applied to every polygon part EXCEPT the
         # largest-area one. The kept part carries any shared land border (here the US
         # border on the mainland) and stays verbatim, so its topology is preserved;
-        # islands border only ocean, so thinning them independently is safe (§4).
+        # islands border only ocean, so thinning them independently is safe under the topology rule.
         "simplify_islands": {"CAN": 0.03},
         "clip_regions": [
             [-180.0, 7.0, -50.0, 84.0],
@@ -384,7 +384,7 @@ REGIONS = {
 }
 
 # ISO 3166-1 alpha-2 overrides for countries where Natural Earth ISO_A2 = -99.
-# Same data issue as ISO_A3 = -99 (documented in design doc §16). Keyed by ADM0_A3.
+# Same data issue as ISO_A3 = -99. Keyed by ADM0_A3.
 ISO2_OVERRIDES = {
     "FRA": "FR",
     "NOR": "NO",
@@ -544,7 +544,7 @@ def simplify_non_mainland(geom_dict, tol):
 
     The largest part typically carries the country's shared land borders and is
     returned verbatim, so those boundaries stay byte-identical to the neighbour's
-    (the topology rule, design doc §4). All other parts are islands bordering only
+    (the topology rule in docs/decisions.md). All other parts are islands bordering only
     ocean, so a per-part Douglas-Peucker simplification of them cannot desync any
     neighbour. Returns a normalized GeoJSON geometry dict.
     """
@@ -852,7 +852,7 @@ def main():
         if output_id in label_anchor_overrides:
             label_anchor = label_anchor_overrides[output_id]
 
-        # Centroid = capital city coordinates (see design doc §16)
+        # Centroid = capital city coordinates
         cap_info = caps_lookup.get(aid)
         if output_id != aid:
             centroid = bbox_center

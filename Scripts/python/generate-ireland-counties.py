@@ -24,7 +24,7 @@ differently:
   county assignment the English pack already makes for Stockton-on-Tees (Durham).
 
 Because every county — ROI or NI — is unioned from whole NE polygons, adjacent
-counties still share bit-for-bit border vertices (topology rule, design doc §4):
+counties still share bit-for-bit border vertices (the topology rule in docs/decisions.md):
 the only imprecision is county *attribution* of a few straddling NI districts,
 never a gap or overlap. No simplification; the Swift LOD tiers handle overview
 zoom.

@@ -155,6 +155,7 @@ struct Place: Identifiable, Sendable {
     let id: String
     let name: String
     let kind: PlaceKind
+    /// For countries, the capital's coordinates.
     let location: Coordinate
     let bbox: BoundingBox
     let geometry: TieredGeometry
