@@ -183,7 +183,7 @@ The app's source folders mirror Tube Service's Swift packages, but they're plain
 - **A view that only displays values** → `PresentationViews/`, with a preview. **A view that reads stores** → `Screens/`.
 - **An iOS 26 API with an older-OS fallback** → a helper in `PresentationViews/OlderOSFallbacks.swift`; call sites don't do their own `#available` checks.
 - **User-facing text** → `Localizable.xcstrings` as a symbol key with English text and a translator comment (e.g. `course.select.section.continue`, used as `.courseSelectSectionContinue`), never a plain literal. `StringCatalogTests` checks this after an Xcode build has synced the catalog. Debug-only text is marked "Don't translate". Place names and course titles from the bundled data stay English.
-- **Build-time config** (URLs, emails, product IDs) → an xcconfig, exposed through Info.plist and read by `AppConfig` (or `AppDependencies` for the product ID).
+- **Build-time config** (URLs, emails, product IDs) → an xcconfig, exposed through Info.plist and read by `AppConfig` (or `AppDependencies` for the product ID). Each xcconfig keeps build settings and app config / Info.plist values in their own labelled sections; keep the labels even in short files.
 - **A new course** → see "Adding a course".
 
 ## Build & project management

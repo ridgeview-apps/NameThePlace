@@ -98,7 +98,6 @@ jobs:
       - name: Download screenshots artifacts
         uses: actions/download-artifact@v8
         with:
-          # Every device's, into one folder
           pattern: screenshots-*
           merge-multiple: true
           path: ${{ runner.temp }}/screenshots
