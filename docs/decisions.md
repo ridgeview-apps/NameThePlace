@@ -16,6 +16,7 @@ Why Name the Place works the way it does. Read the section for an area before ch
   - Partial course previews were rejected: a mid-course paywall feels like a bait-and-switch.
 - **Subnational place types:** ceremonial counties for England (the most recognisable set), the 8 preserved counties for Wales, council areas for Scotland, and the 32 traditional counties for the island of Ireland.
 - **English only.** Localise only alongside market-specific content (e.g. French régions with French), or if App Analytics shows strong non-English demand. The premium content is mostly for English-speaking markets, and translating only the UI would leave English place names on the answer buttons. Per-language names would come from Natural Earth's `NAME_FR`, `NAME_ES`, … fields.
+- **Review prompt:** after 3 finished courses since the last ask, on a score of at least 70%, at most once per app version. Asking resets the count, so each later prompt also needs more finished courses.
 - **Accessibility nutrition labels:** Larger Text and Sufficient Contrast, not VoiceOver, because naming the highlighted place needs sight of the map.
 - **Separate apps for other domains.** The engine has no map knowledge so a future "Name the ___" game (history, science) can reuse it, but each domain ships as its own app.
 
@@ -23,6 +24,7 @@ Why Name the Place works the way it does. Read the section for an area before ch
 
 - **A custom `Canvas` renderer, not MapKit.** Apple's terms forbid caching map tiles for offline use, and MapKit has no "download this region" API for third-party apps. MapKit as a gesture engine over a bundled `MKTileOverlay` was ToS-compliant but rejected: tiles are raster (bigger and blurrier when zoomed than vector polygons), and the real work (flat per-place fills, precise hit-testing, crisp rendering at any zoom) has to be custom either way.
 - **Web Mercator, not equirectangular:** it matches the expected map look, with less high-latitude distortion. Move to Metal only if profiling shows `Canvas` can't keep up.
+- **Manual zoom limits:** players can pinch out to 75% of the course overview's zoom, and zoom in to 1.5× the tightest node framing (at least 20,000), so reviewing a finished course gets as close as the game did, even for small, dense places like the English counties.
 - **Log-space zoom interpolation, not linear.** Equal steps in zoom scale aren't equal perceptual distances, so linear zoom feels jerky when close in.
 
 ## Map data

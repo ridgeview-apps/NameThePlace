@@ -1,13 +1,6 @@
 import Foundation
 
-/// What `GameScreen` passes to `MapView` and the overlays, derived from the session.
-///
-/// These read only session and course state, never the camera's per-frame properties, so
-/// `GameScreen` re-renders when the game moves on rather than on every animation frame.
-/// Anything that tracks flight progress (e.g. the scale of `arrivalLabel`) is worked out
-/// inside `MapView`, which already redraws per frame.
 extension GameStore {
-    /// True from the first flight until the course finishes.
     var isPlaying: Bool {
         guard let state = session?.state else { return false }
         return state != .idle && state != .finished
@@ -25,9 +18,8 @@ extension GameStore {
         else { return .none }
         switch question.node.questionType {
         case .mcqCountryName, .mcqCountyName, .mcqCouncilAreaName:
-            // For micro-states (e.g. the City of London) whose polygon is too small to
-            // pulse visibly at any useful geographic zoom, fall back to the pin ring used
-            // for capital questions.
+            // Micro-states (e.g. the City of London) are too small to pulse visibly, so they
+            // get the capital questions' pin ring.
             if let place = session.currentPlace, place.isMicroState { return .capital }
             return .country
         case .mcqCapitalName: return .capital
@@ -48,8 +40,6 @@ extension GameStore {
         }
     }
 
-    /// Background layer with course countries removed so their higher-resolution
-    /// course polygons render cleanly without the 110m background shape showing through.
     var filteredBackgroundPlaces: [Place] {
         let excludedIds = Set(mapPlaces.map(\.id)).union(backgroundExcludeIds)
         return backgroundPlaces.filter { !excludedIds.contains($0.id) }
@@ -68,8 +58,6 @@ extension GameStore {
         return states
     }
 
-    /// The just-answered place, surfaced to the map only during the `.answered` feedback window
-    /// so it can stamp an animated tick badge at that location.
     var answerFeedback: AnswerFeedback? {
         guard let session, case .answered(let isCorrect) = session.state,
             let place = session.currentPlace
@@ -81,8 +69,6 @@ extension GameStore {
         )
     }
 
-    /// The just-answered place's enlarged label. Only the phase is set here; `MapView` works
-    /// out the scale from the camera's flight progress, so this doesn't change per frame.
     var arrivalLabel: ArrivalLabel? {
         guard let session, let placeId = arrivalPlaceId else { return nil }
         switch session.state {

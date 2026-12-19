@@ -1,8 +1,6 @@
 import Foundation
 import SwiftData
 
-/// Saves each course's best score and the unfinished game shown as the Continue row.
-/// Views read both with `@Query`.
 @MainActor
 final class ProgressStore {
     private let modelContext: ModelContext
@@ -11,7 +9,6 @@ final class ProgressStore {
         self.modelContext = modelContext
     }
 
-    /// Records a finished course, keeping its best score.
     func saveRecord(courseResource: String, correctCount: Int, totalCount: Int) {
         let descriptor = FetchDescriptor<CourseRecord>(
             predicate: #Predicate<CourseRecord> { $0.courseResource == courseResource }
@@ -34,8 +31,7 @@ final class ProgressStore {
         }
     }
 
-    /// Saves where the player is in a course, or deletes the save once there's nothing
-    /// left to resume (e.g. after the last answer).
+    /// Deletes the save instead when there's nothing left to resume (e.g. after the last answer).
     func saveProgress(courseResource: String, session: CourseSession) {
         guard let currentNodeIndex = session.savedProgressNodeIndex else {
             deleteSavedSession(for: courseResource)
@@ -79,8 +75,6 @@ final class ProgressStore {
         }
     }
 
-    /// Only one unfinished game is kept: saving progress in one course drops any other
-    /// course's saved session, so discarding the Continue row never surfaces an older game.
     private func deleteSavedSessions(except courseResource: String) {
         let descriptor = FetchDescriptor<SavedCourseSession>(
             predicate: #Predicate<SavedCourseSession> { $0.courseResource != courseResource }
@@ -92,7 +86,6 @@ final class ProgressStore {
 }
 
 extension ModelContainer {
-    /// The app's SwiftData store. Tests and previews keep it in memory.
     static func appContainer(isStoredInMemoryOnly: Bool = false) -> ModelContainer {
         do {
             return try ModelContainer(

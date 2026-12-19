@@ -9,15 +9,8 @@ final class PurchaseStore {
 
     private(set) var hasFullVersion = false
 
-    /// Whether the Feature Flags paywall bypass can apply: only for installs from outside the
-    /// App Store, such as TestFlight. The same build is installed from both, so this is read at
-    /// launch rather than set at build time. Off until confirmed, and off if it can't be, so an
-    /// App Store install never bypasses the paywall, even with a bypass saved by a TestFlight
-    /// install it replaced.
     private(set) var allowsPaywallBypass = false
 
-    /// Whether premium courses are playable, through a purchase or the paywall bypass. Every
-    /// course lock and the paywall check this rather than `hasFullVersion`.
     var hasFullAccess: Bool {
         (allowsPaywallBypass && featureFlags.flags.isPaywallBypassed) || hasFullVersion
     }
@@ -29,10 +22,9 @@ final class PurchaseStore {
     private var updatesTask: Task<Void, Never>?
 
     /// - Parameters:
-    ///   - readInstallEnvironment: For tests: the environment that signed the app's install, or
-    ///     `nil` if it can't be read. Defaults to reading the app's install record.
-    ///   - syncWithAppStore: For tests: stands in for `AppStore.sync()`, which needs a signed-in
-    ///     Apple Account.
+    ///   - readInstallEnvironment: Returns `nil` if the environment can't be read. Nil reads the
+    ///     app's install record.
+    ///   - syncWithAppStore: Nil calls `AppStore.sync()`, which needs a signed-in Apple Account.
     init(
         fullVersionProductID: String,
         featureFlags: FeatureFlagsStore,
@@ -61,7 +53,6 @@ final class PurchaseStore {
         }
     }
 
-    /// Internal so tests can check the bypass without starting StoreKit.
     func refreshAllowsPaywallBypass() async {
         guard let environment = await readInstallEnvironment() else { return }
         allowsPaywallBypass = environment != .production

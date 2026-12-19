@@ -1,17 +1,11 @@
 import Foundation
 import Observation
 
-/// Runs the game on the map: loads courses and the basemap, drives the session's state
-/// machine (camera flights, answer feedback, saving progress) and handles leaving,
-/// replaying and choosing another course. `GameScreen` renders its state.
 @MainActor
 @Observable
 final class GameStore {
-    /// Loads a course and its places by resource name. Tests pass in fixtures instead.
     typealias CourseLoader = @MainActor (String) throws -> (course: Course, places: [String: Place])
 
-    /// What the completion sheet shows, captured when the course finishes so the sheet keeps
-    /// rendering correctly after `session` is cleared.
     struct CompletionData {
         let courseTitle: String
         let correctCount: Int
@@ -28,15 +22,11 @@ final class GameStore {
     let camera = CameraState()
     private(set) var session: CourseSession?
     private(set) var mapPlaces: [Place] = []
-    /// World-land feature IDs the active course hides so its higher-resolution
-    /// polygons render cleanly. Kept in step with `mapPlaces` (set when a course
-    /// loads) rather than read from `session`, so tearing down the session on
-    /// quit doesn't briefly re-reveal the coarse background behind the still-
-    /// present course polygons.
+    /// Set with `mapPlaces` rather than read from `session`, so quitting doesn't briefly show
+    /// the coarse background under the still-drawn course polygons.
     private(set) var backgroundExcludeIds: [String] = []
     private(set) var backgroundPlaces: [Place] = []
     private(set) var lakePlaces: [Place] = []
-    /// Internal border lines (e.g. ROI/NI) for the active course, or empty when it has none.
     private(set) var borderPaths: [[Coordinate]] = []
     private(set) var overviewBBox = BoundingBox(
         minLatitude: -60,
@@ -46,18 +36,15 @@ final class GameStore {
     )
     private(set) var selectedCourseResource: String?
     private(set) var allCourses: [String: Course] = [:]
-    /// Set when a course finishes. The completion sheet is presented whenever this is non-nil.
     private(set) var completionData: CompletionData?
-    /// The just-answered place, whose label shows enlarged until the flight to the next place
-    /// lands. After the last answer it stays set until the course closes or restarts.
+    /// Set from an answer until the next flight lands; after the last answer, until the course
+    /// closes or restarts.
     private(set) var arrivalPlaceId: String?
     var isCourseSelectPresented = true
     /// The flight or feedback pause `handleStateChange` last started. Camera flights can't be
     /// cancelled, so restarting waits for it rather than flying two routes at once.
     private var stateChangeTask: Task<Void, Never>?
-    /// The place this visit to the course started at: 0, or the saved place when resuming.
-    /// Progress is only saved once the player answers beyond it, so opening a course and
-    /// leaving without answering never replaces the saved game.
+    /// 0, or the saved place when resuming.
     private var visitStartNodeIndex = 0
 
     private let progress: ProgressStore
@@ -83,8 +70,6 @@ final class GameStore {
         return (course, try PlaceLoader.places(fromResource: course.placesResource))
     }
 
-    /// The sheet can't be swiped away (it collapses instead), so it only closes when
-    /// Play Again or New Course clears `completionData`.
     var isCompletionSheetPresented: Bool {
         get { completionData != nil }
         set { if !newValue { completionData = nil } }
@@ -96,19 +81,16 @@ final class GameStore {
         featureFlags.flags.isFastPlayEnabled ? .milliseconds(150) : .seconds(1.5)
     }
 
-    /// How long the last answer's label stays enlarged, counted from the answer.
+    /// Counted from the answer.
     var lastAnswerLabelHold: Duration {
         featureFlags.flags.isFastPlayEnabled ? .milliseconds(400) : .seconds(2.5)
     }
 
-    /// Speeds up camera flights while Fast Play is on. `GameScreen` calls this when the flag changes.
     func syncAnimationSpeed() {
         camera.animationScale = featureFlags.flags.isFastPlayEnabled ? 0.15 : 1.0
     }
 
     // MARK: - Course select actions
-
-    // These return the loading task so tests can wait for it.
 
     @discardableResult func startCourse(_ resource: String, playback: PlaybackMode) -> Task<Void, Never> {
         isCourseSelectPresented = false
@@ -154,10 +136,8 @@ final class GameStore {
         closeCourse()
     }
 
-    /// Starts the course again from its first place, in the same playback mode, as if the
-    /// player had left and reopened it. Dropping the session first stops a pending feedback
-    /// pause from advancing the new one, and the new run waits for any flight to land.
-    /// Returns the task that starts the new run, so tests can wait for it.
+    /// Drops the session first so a pending feedback pause can't advance the new run, which
+    /// waits for any flight to land.
     @discardableResult func restartCourse() -> Task<Void, Never>? {
         guard let resource = selectedCourseResource, let playback = session?.playbackMode else {
             return nil
@@ -181,8 +161,7 @@ final class GameStore {
         session?.restart()
     }
 
-    /// A session's playback is fixed at creation, so start a new one the same way the
-    /// course picker's Shuffle option does.
+    /// Playback is fixed per session, so this starts a new one (unlike `replay()`).
     @discardableResult func shuffle() -> Task<Void, Never>? {
         completionData = nil
         guard let resource = selectedCourseResource else { return nil }
@@ -209,8 +188,6 @@ final class GameStore {
 
     // MARK: - State machine
 
-    /// `GameScreen` calls this whenever the session's state changes. Returns the flight or
-    /// feedback-pause task it starts, if any, so tests can wait for it.
     @discardableResult func handleStateChange(_ state: SessionState) -> Task<Void, Never>? {
         let task = startStateChangeWork(for: state)
         if let task { stateChangeTask = task }
@@ -300,7 +277,7 @@ final class GameStore {
 
     // MARK: - Data loading
 
-    /// Loads everything the course picker and the basemap need. Called once at launch.
+    /// Call once at launch.
     func loadMapData() {
         loadAllCourseMeta()
         loadBackground()
@@ -346,7 +323,6 @@ final class GameStore {
         }
     }
 
-    /// Shows a newly loaded course's places and frames the camera on its overview.
     private func prepareMap(course: Course, places placesById: [String: Place]) {
         overviewBBox = computedOverviewBBox(for: placesById)
         mapPlaces = Array(placesById.values)
@@ -357,7 +333,6 @@ final class GameStore {
             .flatMap { try? PlaceLoader.borderPaths(fromResource: $0) } ?? []
         camera.maxContentZoom = contentZoomCeiling(for: course, places: placesById)
         camera.frame(overviewBBox, paddingFraction: 0.05)
-        // Let players pinch out a little past the course overview, but no further.
         camera.minContentZoom = camera.zoomScale * 0.75
     }
 
@@ -381,10 +356,6 @@ final class GameStore {
         }
     }
 
-    /// The manual zoom-in ceiling for a course: the tightest framing any node uses
-    /// (honouring per-node camera overrides), plus 50% headroom. This lets a player
-    /// zoom in at least as close as the game scripted when reviewing a completed
-    /// course, even for small, densely-packed places like the English counties.
     private func contentZoomCeiling(for course: Course, places: [String: Place]) -> Double {
         let tightest = course.nodes.compactMap { node -> Double? in
             guard let bbox = node.cameraOverride?.bbox ?? places[node.placeId]?.bbox else {
@@ -402,8 +373,7 @@ final class GameStore {
     }
 
     private func computedOverviewBBox(for places: [String: Place]) -> BoundingBox {
-        // Frame the interactive places only; backdrop context land (e.g. Scotland)
-        // shouldn't widen the course's opening overview.
+        // Backdrop land (e.g. Scotland around the English counties) mustn't widen the overview.
         let framed = places.values.filter { $0.kind != .backdrop }
         let bboxes = (framed.isEmpty ? Array(places.values) : framed).map(\.bbox)
         guard let first = bboxes.first else {

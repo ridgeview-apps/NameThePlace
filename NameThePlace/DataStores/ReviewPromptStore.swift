@@ -1,7 +1,5 @@
 import Foundation
 
-/// Decides when to ask for an App Store review: after a few finished courses, on a good score,
-/// and at most once per app version. Saves what it needs in `UserDefaults`.
 @MainActor
 final class ReviewPromptStore {
     static let finishedCourseCountKey = "reviewPrompt.finishedCourseCount"
@@ -25,7 +23,7 @@ final class ReviewPromptStore {
         userDefaults.string(forKey: Self.lastRequestedAppVersionKey)
     }
 
-    /// Counts a finished course and returns whether to ask for a review on its completion sheet.
+    /// Returns whether to ask for a review.
     func recordFinishedCourse(correctCount: Int, totalCount: Int) -> Bool {
         userDefaults.set(finishedCourseCount + 1, forKey: Self.finishedCourseCountKey)
         return Self.shouldRequestReview(
@@ -37,8 +35,6 @@ final class ReviewPromptStore {
         )
     }
 
-    /// Restarting the count means each later request needs more finished courses, on top of
-    /// a new app version.
     func recordReviewRequested() {
         userDefaults.set(appVersion, forKey: Self.lastRequestedAppVersionKey)
         userDefaults.set(0, forKey: Self.finishedCourseCountKey)
