@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// What the Full Version adds, as a card of icon rows. Keep it in step with the premium courses
-/// in `CourseCatalogue`.
 struct FullVersionFeatures: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {

@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// A course-picker row: icon, title, subtitle, and an optional lock and chevron. Category rows
-/// show it as a card; the Continue row draws its own card around it and the row's menu.
 struct CourseBrowseRow: View {
     let title: Text
     let subtitle: Text
@@ -30,7 +28,6 @@ struct CourseBrowseRow: View {
                 title.font(.headline).foregroundStyle(.primary)
                 subtitle.font(.subheadline).foregroundStyle(.secondary)
                     .multilineTextAlignment(.leading)
-                    // Two lines fit the free-courses summary at normal sizes; larger text needs more.
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
             }
             Spacer()
@@ -48,7 +45,6 @@ struct CourseBrowseRow: View {
     }
 }
 
-/// The padlock on a course or category that needs the Full Version, read as "Locked".
 struct LockIcon: View {
     var body: some View {
         // Secondary rather than tertiary, so the lock clears 3:1 on the frosted card.

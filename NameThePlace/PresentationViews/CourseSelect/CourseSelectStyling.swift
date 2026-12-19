@@ -1,17 +1,12 @@
 import SwiftUI
 
 extension View {
-    /// The shared atmospheric backdrop for the course picker: a fixed ocean-to-teal gradient,
-    /// applied to both the pack list and the pack detail so they match. The gradient is a
-    /// branded, appearance-independent surface, so it looks the same in Light and Dark mode.
     func pickerBackground() -> some View {
         modifier(PickerBackground())
     }
 
-    /// Frosted, elevated card used for pack and course rows over the gradient backdrop.
-    /// Uses `.thickMaterial` (rather than `.regularMaterial`) so the light frosted surface is
-    /// near-opaque: the dark gradient barely bleeds through, keeping secondary text and the
-    /// chevron legible instead of washed out by vibrancy over a translucent base.
+    /// `.thickMaterial` (not `.regularMaterial`): over a translucent base, vibrancy washed out the
+    /// secondary text and chevron.
     func courseCardBackground() -> some View {
         self
             .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 14))
@@ -19,7 +14,6 @@ extension View {
     }
 }
 
-/// Uppercase caption heading a run of cards over the gradient backdrop.
 struct CourseSectionHeader: View {
     let title: LocalizedStringResource
 
@@ -53,9 +47,8 @@ struct CoursePlaybackMenu: View {
 private struct PickerBackground: ViewModifier {
     func body(content: Content) -> some View {
         content
-            // Force the light scheme so `.regularMaterial` cards render as bright frosted glass
-            // that pops against the dark gradient, with dark `.primary`/`.secondary` text legible
-            // on them. The hero and nav-bar text are set to white explicitly, so they stay light.
+            // Forced light, so the cards stay bright frosted glass with dark text on the dark gradient.
+            // The hero and nav-bar text are set to white explicitly.
             .environment(\.colorScheme, .light)
             .background {
                 LinearGradient(

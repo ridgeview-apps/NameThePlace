@@ -29,6 +29,7 @@ Why Name the Place works the way it does. Read the section for an area before ch
 - **iPad framing cap:** a framed place's longest side is capped at `CameraState.maxFramedPlaceSize`, so iPad shows the land around a place instead of filling the screen with it. iPhone framing is unchanged.
 - **Travel marker:** a plane on country courses, where hops cross continents, and a top-down arrow on subnational ones, where a plane feels oversized. Any marker must be a top-down silhouette, because it rotates to the heading (a car or train can't be).
 - **Current-place glow:** a breathing glow around the coastline, not a full-polygon opacity throb, which read as an alarm flash.
+- **The progress HUD sits above the map, outside the question panel,** so it stays visible through the flights between questions instead of disappearing with the panel.
 - **Context labels in capital games** are larger (14pt) than visited labels, because the prompt only says "Name the capital", so the map label is the only place the country is named.
 - **Vintage Atlas is the only palette.** Prussian blue marks the current place (the engraver's ink of old atlases): it stands apart from the tan land and the olive/red feedback, where amber read as muddy brown. Controls use the sepia ink, not the map accent, because a colour that pops on the map isn't always legible as text on frosted chrome. Colours commented with a contrast ratio must keep it: the app claims the Sufficient Contrast label.
 

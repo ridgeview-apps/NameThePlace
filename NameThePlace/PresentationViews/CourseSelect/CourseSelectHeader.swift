@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The course picker's hero: globe, app title and tagline, with the Settings gear top-right.
 struct CourseSelectHeader: View {
     let onSettings: () -> Void
 
@@ -27,8 +26,6 @@ struct CourseSelectHeader: View {
         }
     }
 
-    /// Same glass circle and size as the map buttons, but white so it reads on the gradient
-    /// (with the thinnest material before iOS 26, so the gradient shows through the disc).
     private var settingsButton: some View {
         Button {
             onSettings()

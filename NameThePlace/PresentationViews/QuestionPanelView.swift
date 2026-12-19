@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Floating MCQ card shown during `.questionShown` and `.answered` session states.
 struct QuestionPanelView: View {
     let question: Question
     let onAnswer: (String) -> Void
@@ -17,8 +16,6 @@ struct QuestionPanelView: View {
                 .accessibilityFocused($isPromptFocused)
 
             Grid(horizontalSpacing: 10, verticalSpacing: 10) {
-                // One answer per row at accessibility sizes, where two side by side would wrap
-                // every name onto several lines.
                 if isSingleColumn {
                     ForEach(question.options, id: \.id) { place in
                         GridRow { answerButton(for: place) }
@@ -36,8 +33,7 @@ struct QuestionPanelView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
         }
-        // Cap the text size so the panel never grows tall enough to bury the map, while still
-        // reaching twice the default size.
+        // Capped so the panel never buries the map, while still reaching twice the default size.
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         .padding(20).background(theme.panelBackground, in: RoundedRectangle(cornerRadius: 20)).shadow(
             color: .black.opacity(0.12),
@@ -110,8 +106,7 @@ private struct AnswerButton: View {
     let onTap: () -> Void
 
     @State private var isShaking = false
-    // Floor every button to roughly a two-line answer so single-line rows don't sit shorter
-    // than rows with a wrapped answer. Scaled so it tracks Dynamic Type.
+    // Floors every button to about a two-line answer, so single-line rows match wrapped ones.
     @ScaledMetric(relativeTo: .callout) private var minButtonHeight: CGFloat = 68
 
     var body: some View {
@@ -158,8 +153,6 @@ private struct AnswerButton: View {
         }
     }
 
-    // Right/wrong get a light tint, a strong border and dark text plus a ✓/✗, so the result
-    // reads at a glance without heavy solid blocks; untouched options recede.
     private var fillColor: Color {
         switch state {
         case .unanswered: .primary.opacity(0.06)

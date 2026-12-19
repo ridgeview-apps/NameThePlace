@@ -5,7 +5,7 @@ struct CourseCompleteView: View {
     let correctCount: Int
     let totalCount: Int
     let missedEntries: [(name: String, flagEmoji: String?)]
-    /// The mode just played; the Shuffle suggestion only follows an in-order run.
+    /// The Shuffle suggestion only follows an in-order run.
     let playbackMode: PlaybackMode
     let onReplay: () -> Void
     let onShuffle: () -> Void
@@ -14,13 +14,10 @@ struct CourseCompleteView: View {
     @Environment(\.mapTheme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var detent: PresentationDetent = .medium
-    /// Height of the collapsed strip, scaled so the score and buttons still fit with larger text.
     @ScaledMetric(relativeTo: .headline) private var collapsedHeight: CGFloat = 150
 
     private var isPerfect: Bool { correctCount == totalCount }
 
-    /// Swiping the sheet down collapses it to this strip instead of dismissing it, so the
-    /// finished map never sits on screen without a visible way to play on.
     private var collapsedDetent: PresentationDetent { .height(collapsedHeight) }
 
     var body: some View {
@@ -33,7 +30,6 @@ struct CourseCompleteView: View {
         }
         .presentationDetents([collapsedDetent, .medium, .large], selection: $detent)
         .presentationDragIndicator(.visible)
-        // Opaque so map fills don't bleed through behind the text.
         .presentationBackground(theme.panelBackground)
         .presentationBackgroundInteraction(.enabled(upThrough: collapsedDetent))
         .interactiveDismissDisabled()
@@ -43,13 +39,11 @@ struct CourseCompleteView: View {
         }
     }
 
-    /// Score and both CTAs on their own, leaving the map behind free to pan and zoom.
     private var collapsedContent: some View {
         VStack(spacing: 12) {
             Text(isPerfect ? .courseCompletePerfectScore : .courseCompleteScore(correctCount, totalCount))
                 .font(.system(.headline, design: .rounded))
                 .foregroundStyle(isPerfect ? theme.correctBadge : Color.primary)
-            // Side by side when they fit, stacked once larger text makes them too wide.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
                     playAgainButton
@@ -68,8 +62,8 @@ struct CourseCompleteView: View {
 
     @ViewBuilder private var expandedContent: some View {
         if dynamicTypeSize.isAccessibilitySize {
-            // At accessibility sizes the header and footer alone fill the screen, so the whole
-            // sheet scrolls as one column instead.
+            // At accessibility sizes the header and footer alone fill the screen, so the whole sheet
+            // scrolls as one column.
             ScrollView {
                 VStack(spacing: 0) {
                     header
@@ -83,9 +77,6 @@ struct CourseCompleteView: View {
             }
             .scrollBottomFade()
         } else {
-            // Fixed compact header + fixed footer, with only the review list scrolling
-            // between them. This keeps the score and the CTAs visible at the .medium
-            // detent no matter how many answers there are to review.
             VStack(spacing: 0) {
                 header
 
@@ -109,8 +100,8 @@ struct CourseCompleteView: View {
                 .font(.caption.bold())
                 .foregroundStyle(.secondary)
         } icon: {
-            // Matches the missed-place badge on the map (PlaceVisualState.visitedIcon),
-            // with the lighter answer red in Dark Mode, where the badge red is too dark.
+            // The map's missed-badge colour, with the lighter answer red in Dark Mode, where the badge red
+            // is too dark.
             Image(systemName: "exclamationmark.circle.fill")
                 .foregroundStyle(Color(light: theme.missedBadge, dark: .answerWrong))
         }
@@ -197,9 +188,6 @@ struct CourseCompleteView: View {
     }
 }
 
-/// Full-width capsule CTA drawn in the theme's ink: solid ink with paper-coloured text when
-/// filled, or an ink outline otherwise. Reads like print on the paper sheet, where tinted
-/// system bordered styles came out muddy.
 private struct InkButtonStyle: ButtonStyle {
     let ink: Color
     let paper: Color

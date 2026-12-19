@@ -1,11 +1,8 @@
 import SwiftUI
 
-// Stand-ins for iOS 26 APIs while older iOS versions are still supported: each uses the iOS 26
-// API where it can. Keep `#available` checks here, so they can all go when the minimum moves up.
 
 extension View {
-    /// A circular Liquid Glass button on iOS 26+, a `material` disc with a soft shadow on earlier
-    /// versions. A thinner material lets more of a dark background show through, closer to glass.
+    /// Liquid Glass on iOS 26+; a `material` disc with a soft shadow before.
     @ViewBuilder func circularGlassButtonOrMaterial(material: Material = .regularMaterial) -> some View {
         if #available(iOS 26.0, *) {
             self.buttonStyle(.glass).buttonBorderShape(.circle)
