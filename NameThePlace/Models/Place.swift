@@ -5,9 +5,7 @@ enum PlaceKind: String, Codable, Sendable {
     case capital
     case city
     case lake
-    /// Non-interactive context land (e.g. Scotland/Wales around the English
-    /// counties): rendered as neutral fill, never questioned, labelled, or used
-    /// as a distractor.
+    /// Context land only: never questioned, labelled or used as a distractor.
     case backdrop
 }
 
@@ -70,10 +68,9 @@ struct BoundingBox: Hashable, Codable, Sendable {
         )
     }
 
-    /// Returns this box with its longitude range recomputed as the narrowest interval
-    /// covering `longitudes`, wrapping across the antimeridian when that is shorter.
-    /// Repairs naive min/max boxes such as Alaska's, whose Aleutian Islands straddle 180°
-    /// and otherwise produce a box spanning almost the whole globe.
+    /// Narrowest longitude range covering `longitudes`, crossing the antimeridian when that's
+    /// shorter. Naive min/max boxes such as Alaska's (the Aleutians straddle 180°) span almost
+    /// the whole globe.
     func tightenedLongitudes(covering longitudes: [Double]) -> BoundingBox {
         let sorted = longitudes.sorted()
         guard let first = sorted.first, let last = sorted.last else { return self }
@@ -112,10 +109,8 @@ struct BoundingBox: Hashable, Codable, Sendable {
     }
 }
 
-/// A closed ring of coordinates forming a polygon boundary or hole.
 typealias Ring = [Coordinate]
 
-/// One polygon: an exterior ring plus zero or more interior holes.
 struct Polygon: Sendable {
     let exterior: Ring
     let holes: [Ring]
@@ -126,28 +121,18 @@ struct Polygon: Sendable {
     }
 }
 
-/// Place geometry at multiple resolution tiers for zoom-level-aware rendering.
-/// Nil tiers fall back to the next available resolution at render time.
 struct TieredGeometry: Sendable {
-    /// Full source resolution — use when zoomed into a single country/state.
     let high: [Polygon]?
-    /// Lightly simplified — use for regional views.
     let mid: [Polygon]?
-    /// Heavily simplified — use for continental / world overview.
     let low: [Polygon]?
 
-    /// RDP tolerances (degrees) for the coarse tiers. Both are far below one screen
-    /// pixel at the zoom levels that select them, so simplification is invisible.
+    /// Degrees.
     private static let midTolerance = 0.03
     private static let lowTolerance = 0.12
 
-    /// `zoomScale` breakpoints (see `CameraState.zoomScale`): below `lowMax` the whole
-    /// continent/world is on screen, up to `midMax` is a regional view, and above that
-    /// a single country/state fills the screen and full detail is worth the cost.
     private static let lowMax = 700.0
     private static let midMax = 5_000.0
 
-    /// Builds the tiers from full-resolution polygons, simplifying once at load.
     static func tiered(from polygons: [Polygon]?) -> TieredGeometry {
         guard let polygons else { return TieredGeometry(high: nil, mid: nil, low: nil) }
         return TieredGeometry(
@@ -170,37 +155,27 @@ struct Place: Identifiable, Sendable {
     let id: String
     let name: String
     let kind: PlaceKind
-    /// Capital city or point of interest. Used as the pin for capital/city questions.
-    let centroid: Coordinate
+    let location: Coordinate
     let bbox: BoundingBox
     let geometry: TieredGeometry
-    /// Visual center of the place for label and trail purposes.
-    /// Required for countries (enforced at load time); nil for capitals/cities (pin IS the centroid).
+    /// Required for countries (checked at load); nil for capitals and cities, which pin at `location`.
     let labelAnchor: Coordinate?
-    /// ISO 3166-1 alpha-2 country code (e.g. "DE"). Present on country and capital places.
+    /// Set on countries and capitals only.
     let isoAlpha2: String?
-    /// Secondary label shown beneath the name, e.g. parent country name for capitals.
-    /// Nil means no subtitle — render name only.
     let subtitle: String?
-    /// Which side of the pin the visited label appears on. Defaults to below.
     let labelDirection: LabelDirection
 
-    /// The map pin coordinate: labelAnchor for countries, centroid for capitals/cities.
-    var pinCoordinate: Coordinate { labelAnchor ?? centroid }
+    var pinCoordinate: Coordinate { labelAnchor ?? location }
 
-    /// Label shown on the map after a place is answered. Includes subtitle when present.
     var visitedLabel: String {
         guard let subtitle else { return name }
         return "\(name), \(subtitle)"
     }
 
-    /// True when the place's bounding box is too small for a polygon pulse to be visible
-    /// at any useful geographic zoom level (bbox span < 0.05° in both axes).
     var isMicroState: Bool {
         (bbox.maxLatitude - bbox.minLatitude) < 0.05 && (bbox.maxLongitude - bbox.minLongitude) < 0.05
     }
 
-    /// Unicode flag emoji derived from isoAlpha2 (e.g. "DE" → "🇩🇪"), or nil if unavailable.
     var flagEmoji: String? {
         guard let code = isoAlpha2, code.count == 2 else { return nil }
         let scalars = code.uppercased().unicodeScalars.compactMap {

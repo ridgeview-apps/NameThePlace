@@ -106,7 +106,7 @@ private struct GeoJSONFeature: Decodable {
             id: properties.id,
             name: properties.name,
             kind: kind,
-            centroid: centroid,
+            location: centroid,
             bbox: bbox,
             geometry: tiered,
             labelAnchor: labelAnchor,

@@ -68,7 +68,7 @@ Node {
 
 Place {
   id, name, kind                 // kind: country / capital / city / ...
-  centroid, bbox
+  location, bbox                 // GeoJSON `centroid`; capital coordinates for countries
   geometry                       // polygon/multipolygon, per zoom tier (nil for capitals — point-only)
   labelAnchor?: Coordinate       // explicit visual label position; required for countries, nil for capitals/cities
   isoAlpha2?: String             // ISO 3166-1 alpha-2 code; present on countries and capitals (parent country's code)
@@ -76,7 +76,7 @@ Place {
   labelDirection: LabelDirection // which side of the pin the visited label appears on (default .below)
 
   // Computed
-  pinCoordinate                  // labelAnchor ?? centroid — used for trail nodes and visited icon placement
+  pinCoordinate                  // labelAnchor ?? location — used for trail nodes and visited icon placement
   visitedLabel                   // "name, subtitle" if subtitle present, else just name
   flagEmoji?                     // Unicode flag from isoAlpha2 (e.g. "DE" → "🇩🇪")
 }
@@ -149,8 +149,8 @@ idle
 
 ## 9. Distractor Selection
 
-- **Default algorithm:** nearest *N* places to the correct answer by centroid distance, filtered by `kind`/sovereignty (excludes dependencies/territories unless deliberately included).
-- **Per-node overrides:** only for known-weak cases — isolated islands, micro-states (Vatican, San Marino, Monaco), or places with few reasonable neighbors within the dataset. Overrides are the exception, not the default authoring requirement, to keep route configuration lightweight.
+- **Default algorithm:** nearest *N* places to the correct answer by `location` distance, filtered by `kind`/sovereignty (excludes dependencies/territories unless deliberately included).
+- **Per-node overrides:** only for known-weak cases — isolated islands, micro-states (Vatican, San Marino, Monaco), or places with few reasonable neighbors within the dataset. `distractorExcludeIds` drops geographically misleading neighbours before the nearest-*N* pick (e.g. Vatican from Italy's pool and vice versa). Overrides are the exception, not the default authoring requirement, to keep route configuration lightweight.
 - **Recency exclusion:** the immediately-previous node's place is excluded from the *next* question's distractor pool only (sliding window of 1) — avoids awkward immediate repetition without artificially shrinking pools later in a route.
 
 ## 10. Answer Handling
@@ -171,7 +171,7 @@ Future refinement: use `horizontalSizeClass` to switch to a side-by-side layout 
 
 MVP: multiple choice ("Name the country," 4 options). Candidate future types: tap-the-country-on-the-map, type-the-name, capital-to-country matching. Open question: whether a node supports multiple question types (rotating/random) or is locked to one type per course.
 
-**"Name the capital" question type (`mcqCapitalName`) — implemented.** Camera frames the parent country polygon (achieved by unioning the capital's bbox with the context country's bbox in `currentFrameBBox`); a pulsing ring marker (`CurrentPlaceMarker`) appears at the capital's `centroid`; MCQ options are capital city names. The parent country is highlighted in the `.context` visual state during the question. After answering, the capital pin gains a visited label ("Paris, France") and the parent country polygon colours to `.contextVisitedCorrect` or `.contextVisitedMissed` — same fill as visited, but no badge icon, to avoid a double-badge appearance. `showContextLabels` on the course can optionally show the country name label on-map during the question (useful when the country name is not the unknown — e.g. a course where country names are always revealed).
+**"Name the capital" question type (`mcqCapitalName`) — implemented.** Camera frames the parent country polygon (achieved by unioning the capital's bbox with the context country's bbox in `currentFrameBBox`); a pulsing ring marker (`CurrentPlaceMarker`) appears at the capital's `location`; MCQ options are capital city names. The parent country is highlighted in the `.context` visual state during the question. After answering, the capital pin gains a visited label ("Paris, France") and the parent country polygon colours to `.contextVisitedCorrect` or `.contextVisitedMissed` — same fill as visited, but no badge icon, to avoid a double-badge appearance. `showContextLabels` on the course can optionally show the country name label on-map during the question (useful when the country name is not the unknown — e.g. a course where country names are always revealed).
 
 ## 13. Extensibility to Other Domains
 
@@ -192,7 +192,7 @@ The initial MVP target was one hardcoded Europe route, a custom `Canvas` rendere
 
 Decisions made during the MVP that constrain future work and aren't obvious from the code:
 
-**Capital coordinates as centroid.** The `centroid` field on `Place` stores the capital city's coordinates, not the geographic centroid. This was chosen so the route trail connects capital-to-capital (more natural for a geography game) and so the data is ready for a "Name the capital" question type without a schema change.
+**Capital coordinates as location.** For countries, the `location` field on `Place` (the GeoJSON `centroid` property) stores the capital city's coordinates, not the geographic centroid. This was chosen so the route trail connects capital-to-capital (more natural for a geography game) and so the data is ready for a "Name the capital" question type without a schema change.
 
 **Canvas re-render tracking.** SwiftUI `Canvas` rendering closures execute outside the `@Observable` tracking window, so they don't register read dependencies. Reading `camera.center` and `camera.zoomScale` explicitly in the view `body` — not inside the Canvas closure — is what causes re-renders when the camera moves. Do not move these reads inside the Canvas closure, and do not remove them as "unused."
 
@@ -204,7 +204,7 @@ Decisions made during the MVP that constrain future work and aren't obvious from
 
 **Natural Earth ADM0_A3 vs. ISO_A3/ISO_A2.** France and Norway have `ISO_A3 = -99` and `ISO_A2 = -99` in the Natural Earth dataset — a known data issue. The pipeline filters on `ADM0_A3` (not `ISO_A3`) and derives `isoAlpha2` via a hardcoded `ISO2_OVERRIDES` dict in `generate-country-places.py` (not `ISO_A2` directly). Do not remove that dict or change it to read from `ISO_A2` — France and Norway will silently lose their flag emoji.
 
-**`labelAnchor` and `pinCoordinate`.** All country `Place` entries must supply a `labelAnchor` — the human-curated visual center used for label placement and trail nodes. This is enforced at load time (`PlaceLoader` throws if a country is missing it). Algorithmic centroid computation (bbox center, vertex average, Shoelace area-weighted centroid) was tried and rejected because geographically concave countries (Norway, Finland) produce centers that fall outside or near the edge of the country's polygon. `pinCoordinate` is `labelAnchor ?? centroid` — for countries it returns the curated label position; for capitals and cities it returns the capital/city coordinate.
+**`labelAnchor` and `pinCoordinate`.** All country `Place` entries must supply a `labelAnchor` — the human-curated visual center used for label placement and trail nodes. This is enforced at load time (`PlaceLoader` throws if a country is missing it). Algorithmic centroid computation (bbox center, vertex average, Shoelace area-weighted centroid) was tried and rejected because geographically concave countries (Norway, Finland) produce centers that fall outside or near the edge of the country's polygon. `pinCoordinate` is `labelAnchor ?? location` — for countries it returns the curated label position; for capitals and cities it returns the capital/city coordinate.
 
 **`subtitle` and `visitedLabel`.** `subtitle` is an optional data field (e.g. `"France"` on the Paris capital entry). `visitedLabel` is the computed display string: `"name, subtitle"` when present, else `name`. This allows a "Europe Capitals" course to reveal "Paris, France" after answering, while a hypothetical "French Cities" course would set no subtitle and reveal just city names. The field is data-driven — no question-type awareness in the render code.
 

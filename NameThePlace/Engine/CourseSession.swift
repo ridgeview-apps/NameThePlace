@@ -199,7 +199,7 @@ enum PlaybackMode: String, Codable, Sendable {
 
     private func bboxIncludingCentroid(of place: Place) -> BoundingBox {
         let b = place.bbox
-        let c = place.centroid
+        let c = place.location
         let centroidBox = BoundingBox(
             minLatitude: c.latitude,
             maxLatitude: c.latitude,
@@ -353,8 +353,8 @@ enum PlaybackMode: String, Codable, Sendable {
 
     private func nearestDistractorCandidates(for place: Place, excluding excluded: Set<String>) -> [Place] {
         places.values.filter { $0.kind == place.kind && !excluded.contains($0.id) }.sorted {
-            euclideanDistance(from: place.centroid, to: $0.centroid)
-                < euclideanDistance(from: place.centroid, to: $1.centroid)
+            euclideanDistance(from: place.location, to: $0.location)
+                < euclideanDistance(from: place.location, to: $1.location)
         }
     }
 

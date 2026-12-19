@@ -1,25 +1,19 @@
 import Foundation
 
-/// A single playable course, with its own free/premium flag.
 struct CourseEntry: Hashable {
-    /// Bundle resource name (no extension) of the Course JSON file.
+    /// Bundle resource name, without extension.
     let resource: String
-    /// Short label shown in the category list (e.g. "Europe"), where the category already
-    /// says what is being named.
     let title: LocalizedStringResource
     let symbol: String
-    /// True if this course requires the IAP to play.
     let isPremium: Bool
 }
 
-/// A run of courses within a category, optionally under a header.
 struct CourseSection: Identifiable, Hashable {
     let id: String
     let title: LocalizedStringResource?
     let courses: [CourseEntry]
 }
 
-/// A top-level browse category, grouped by what the player is asked to name.
 struct CourseCategory: Identifiable, Hashable {
     let id: String
     let title: LocalizedStringResource
@@ -48,7 +42,6 @@ extension CourseCategory {
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
-/// The catalogue is hardcoded here; wire to a JSON catalogue if it grows unwieldy.
 enum CourseCatalogue {
     static let categories: [CourseCategory] = [countries, capitals, regions]
 

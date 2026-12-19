@@ -1,11 +1,8 @@
 import Foundation
 
-/// Hidden testing options, changed on the Feature Flags screen (tap the App Version row in
-/// Settings 10 times) and saved by `FeatureFlagsStore`.
 struct FeatureFlags: Codable, Equatable, Sendable {
     static let `default` = FeatureFlags()
 
-    /// Speeds up camera animations and shortens the answer-feedback pause.
     var isFastPlayEnabled: Bool
     var isPaywallBypassed: Bool
 
@@ -22,9 +19,8 @@ struct FeatureFlags: Codable, Equatable, Sendable {
         case isPaywallBypassed
     }
 
-    // Decoding each flag separately means a flag that's missing (newly added) or no longer
-    // valid falls back to its default without resetting the others. Keys for removed flags
-    // (e.g. the old map theme and accent) are ignored.
+    // Decoding each flag separately means a missing or invalid flag falls back to its
+    // default without resetting the others.
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let defaults = FeatureFlags.default

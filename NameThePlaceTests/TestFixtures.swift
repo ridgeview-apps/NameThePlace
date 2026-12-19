@@ -18,7 +18,7 @@ func makePlace(
         id: id,
         name: name,
         kind: kind,
-        centroid: Coordinate(latitude: lat, longitude: lon),
+        location: Coordinate(latitude: lat, longitude: lon),
         bbox: testBBox,
         geometry: testGeometry,
         labelAnchor: nil,

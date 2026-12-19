@@ -25,6 +25,7 @@ Pre-launch. The gameplay loop, persistence, purchases and CI are in place. Open 
 ## Adding a course
 
 - Add it through the generated-data pipeline (see "Data pipeline" below): a deterministic generator script, the bundled resources, the course config, a `CourseCatalogue` entry, any `verify_data.py` updates, then `verify_data.py`, build and tests.
+- **`CourseEntry.title`** — a short label (e.g. "Europe"); the category already says what's being named.
 - **Subnational courses** — make the place-type decision explicit before generating data (e.g. council areas vs historic counties vs ceremonial/traditional counties).
 - **Any new premium course** — also update `PresentationViews/Paywall/FullVersionFeatures.swift`, the paywall's hand-maintained list of what the Full Version includes.
 
@@ -59,7 +60,7 @@ Hard-won rules — violate these and you will regress jitter:
 - **Don't add a draw pass that rebuilds paths already built elsewhere in the same frame.** `makePath` reprojects every vertex; each extra pass over `places` / `backgroundPlaces` multiplies that cost. Reuse paths within a frame and always cull off-screen features first (`isVisible`).
 - **Keep the viewport culling, and never cull antimeridian boxes.** The guard is `crossesAntimeridian || longitudeSpan > 180` — Alaska's bbox is the unflagged `[-179…179]` degenerate case.
 - **Don't touch the animation pacing.** Replacing the `Task.sleep(16ms)` loops with a `CADisplayLink`/vsync frame clock was tried and made jitter *worse*. Attack per-frame *work*, not pacing.
-- **Preserve the tiered-geometry LOD.** `TieredGeometry` mid/low tiers are populated at load by `GeometrySimplifier` (RDP) and switched by `zoomScale` (lowMax=700, midMax=5000). Overview/course-start pans rely on the simplified tiers; disabling them brings back full-resolution jitter.
+- **Preserve the tiered-geometry LOD.** `TieredGeometry` mid/low tiers are populated at load by `GeometrySimplifier` (RDP) and switched by `zoomScale` (lowMax=700, midMax=5000): below `lowMax` a continent or the world is on screen, up to `midMax` is a regional view, and above that one country or state fills the screen and full detail is worth the cost. The RDP tolerances (0.03° mid, 0.12° low) are far below one screen pixel at the zooms that select them, so the simplification is invisible. Overview/course-start pans rely on the simplified tiers; disabling them brings back full-resolution jitter.
 
 **Always validate a rendering change by panning and zooming a dense course (e.g. a full continent), not just by looking at a still frame.**
 
