@@ -18,7 +18,6 @@ struct GameStoreTests {
 
     init() throws {
         progress = ProgressStore(modelContext: modelContainer.mainContext)
-        // A fresh, empty suite per test, so tests never touch the app's real defaults.
         let userDefaults = try #require(UserDefaults(suiteName: "GameStoreTests-\(UUID().uuidString)"))
         featureFlags = FeatureFlagsStore(userDefaults: userDefaults)
         reviewPrompt = ReviewPromptStore(userDefaults: userDefaults, appVersion: "1.0")
@@ -391,7 +390,6 @@ struct GameStoreTests {
         return game
     }
 
-    /// Answers the current question and moves on to the next one, or finishes the course.
     private func answer(_ session: CourseSession, correctly: Bool) {
         session.showQuestion()
         let correctId = session.currentPlace?.id
@@ -400,7 +398,6 @@ struct GameStoreTests {
         session.continueToNext()
     }
 
-    /// Answers every remaining question correctly and finishes the course.
     private func finish(_ game: GameStore) throws {
         let session = try #require(game.session)
         while session.state != .finished {
@@ -418,7 +415,6 @@ struct GameStoreTests {
         await game.handleStateChange(session.state)?.value
     }
 
-    /// A finished two-question course whose last answer left an arrival label behind.
     private func makeFinishedGameWithArrivalLabel() async throws -> GameStore {
         featureFlags.flags.isFastPlayEnabled = true
         let game = try makeGame(nodeCount: 2)
