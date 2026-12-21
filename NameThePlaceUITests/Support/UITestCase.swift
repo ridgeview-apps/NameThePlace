@@ -1,6 +1,6 @@
 import XCTest
 
-class UITestCase: XCTestCase {
+nonisolated class UITestCase: XCTestCase {
 
     override func setUpWithError() throws {
         try super.setUpWithError()

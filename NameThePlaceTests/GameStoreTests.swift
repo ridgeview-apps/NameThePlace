@@ -6,7 +6,6 @@ import Testing
 
 /// Drives the session by hand and calls `handleStateChange` the way `GameScreen`'s
 /// `.onChange` does, so no camera flights or feedback pauses run on their own.
-@MainActor
 struct GameStoreTests {
 
     private struct LoadError: Error {}

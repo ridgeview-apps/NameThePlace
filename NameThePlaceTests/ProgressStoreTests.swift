@@ -4,7 +4,6 @@ import Testing
 
 @testable import NameThePlace
 
-@MainActor
 struct ProgressStoreTests {
 
     private let modelContainer = ModelContainer.appContainer(isStoredInMemoryOnly: true)

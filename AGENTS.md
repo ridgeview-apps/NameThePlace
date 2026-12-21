@@ -125,6 +125,7 @@ When changing a `labelAnchor`, verify the point is **on-land** (point-in-polygon
 ## Tech stack
 
 - Swift 6, strict concurrency checking on. Use async/await and actors, not completion-handler patterns.
+- Every target defaults to `MainActor` isolation, so test suites don't need `@MainActor`. `XCTestCase` subclasses in the UI tests must be marked `nonisolated`, because otherwise their inherited initialisers and `setUpWithError()` clash with XCTest's nonisolated ones; mark their methods `@MainActor` instead.
 - SwiftUI only — no UIKit unless something is genuinely impossible in SwiftUI. iOS 18+ deployment target.
 - No MapKit, no third-party mapping SDK. The map is a custom `Canvas`-based renderer with a hand-rolled lat/lon → screen projection (Web Mercator). See `docs/decisions.md` (Map) for why MapKit was rejected — do not reintroduce it.
 - No third-party dependencies for the MVP. If SPM packages are added later, note them here.

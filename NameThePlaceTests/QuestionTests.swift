@@ -2,7 +2,6 @@ import Foundation
 import Testing
 @testable import NameThePlace
 
-@MainActor
 struct QuestionTests {
 
     private func questionAtFirstNode() throws -> (CourseSession, Question) {

@@ -1,6 +1,6 @@
 import XCTest
 
-final class ScreenshotTests: ScreenshotTestCase {
+nonisolated final class ScreenshotTests: ScreenshotTestCase {
 
     private let mapSettleTime: TimeInterval = 2
 

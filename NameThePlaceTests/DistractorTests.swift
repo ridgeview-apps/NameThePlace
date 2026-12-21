@@ -1,7 +1,6 @@
 import Testing
 @testable import NameThePlace
 
-@MainActor
 struct DistractorTests {
 
     private func question(node: Node) throws -> Question {

@@ -45,7 +45,6 @@ func makeNode(
     )
 }
 
-@MainActor
 func makeCourse(nodes: [Node], showContextLabels: Bool = false) throws -> Course {
     let nodesJSON = String(decoding: try JSONEncoder().encode(nodes), as: UTF8.self)
     let json = """

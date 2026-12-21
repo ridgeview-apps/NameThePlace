@@ -3,7 +3,6 @@ import Testing
 
 @testable import NameThePlace
 
-@MainActor
 struct FeatureFlagsStoreTests {
 
     private let userDefaults: UserDefaults
