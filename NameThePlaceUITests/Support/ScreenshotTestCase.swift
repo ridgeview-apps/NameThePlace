@@ -1,6 +1,6 @@
 import XCTest
 
-class ScreenshotTestCase: UITestCase {
+nonisolated class ScreenshotTestCase: UITestCase {
 
     private var captureCount = 0
 

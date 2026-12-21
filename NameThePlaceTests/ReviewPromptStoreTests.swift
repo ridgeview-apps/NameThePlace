@@ -3,7 +3,6 @@ import Testing
 
 @testable import NameThePlace
 
-@MainActor
 struct ReviewPromptStoreTests {
 
     private let userDefaults: UserDefaults

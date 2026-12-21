@@ -4,7 +4,6 @@ import Testing
 
 @testable import NameThePlace
 
-@MainActor
 struct PurchaseStoreTests {
 
     private let userDefaults: UserDefaults

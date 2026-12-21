@@ -1,7 +1,6 @@
 import Testing
 @testable import NameThePlace
 
-@MainActor
 struct CourseSessionTests {
 
     private func session(
